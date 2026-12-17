@@ -26,7 +26,7 @@ export async function POST(
     );
   }
   const confirmed = decisionRaw;
-  const feedback = String(body.feedback || '').trim();
+  const feedback = String(body.feedback || '').trim().slice(0, 500);
 
   const state = await loadState(true);
   const report = state.reports.find((r) => r.id === id);

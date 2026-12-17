@@ -19,7 +19,7 @@ export async function PATCH(
   const { id } = await context.params;
   const body = await req.json().catch(() => ({}));
   const nextStatus = body.status;
-  const notes = String(body.notes ?? body.note ?? '').trim();
+  const notes = String(body.notes ?? body.note ?? '').trim().slice(0, 500);
 
   const allowed = ['reported', 'triaged', 'assigned', 'in_progress', 'reopened'];
   if (!allowed.includes(nextStatus)) {
@@ -30,6 +30,9 @@ export async function PATCH(
   const report = state.reports.find((r) => r.id === id);
   const actor = state.users.find((u) => u.id === payload.sub);
   if (!report) return NextResponse.json({ error: 'Report not found' }, { status: 404 });
+  if (report.status === 'verified_resolved' && nextStatus !== 'reopened') {
+    return NextResponse.json({ error: 'Ticket is already verified closed' }, { status: 409 });
+  }
 
   const now = new Date().toISOString();
   report.status = nextStatus;

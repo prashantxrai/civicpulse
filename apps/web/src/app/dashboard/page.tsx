@@ -3,6 +3,7 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import Link from 'next/link';
 import { ShieldCheck } from 'lucide-react';
+import { AnimatedCounter } from '@/components/AnimatedCounter';
 import { SeverityBadge, StatusBadge } from '@/components/StatusBadge';
 import {
   apiFetch,
@@ -118,25 +119,25 @@ export default function AuthorityDashboardPage() {
         <div className="p-5">
           <p className="text-xs text-slate-400">Needs dispatch</p>
           <p className="mt-2 font-mono text-3xl font-semibold text-white">
-            {analytics?.summary.unassigned_queue ?? 0}
+            <AnimatedCounter value={analytics?.summary.unassigned_queue ?? 0} />
           </p>
         </div>
         <div className="p-5">
           <p className="text-xs text-slate-400">Urgent hazards</p>
           <p className="mt-2 font-mono text-3xl font-semibold text-rose-400">
-            {analytics?.summary.urgent_open ?? 0}
+            <AnimatedCounter value={analytics?.summary.urgent_open ?? 0} />
           </p>
         </div>
         <div className="p-5">
           <p className="text-xs text-slate-400">Awaiting citizen sign-off</p>
           <p className="mt-2 font-mono text-3xl font-semibold text-amber-300">
-            {analytics?.summary.pending_verification ?? 0}
+            <AnimatedCounter value={analytics?.summary.pending_verification ?? 0} />
           </p>
         </div>
         <div className="p-5">
           <p className="text-xs text-slate-400">Verified resolution rate</p>
           <p className="mt-2 font-mono text-3xl font-semibold text-emerald-400">
-            {analytics?.summary.resolution_rate_pct ?? 0}%
+            <AnimatedCounter value={analytics?.summary.resolution_rate_pct ?? 0} suffix="%" />
           </p>
         </div>
       </section>

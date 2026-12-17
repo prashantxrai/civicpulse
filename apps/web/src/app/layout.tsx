@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from 'next';
 import './globals.css';
 import { Navbar } from '@/components/Navbar';
 import { PwaManager } from '@/components/PwaManager';
+import { ScrollProgressPill } from '@/components/ScrollProgressPill';
 import { SmoothScroll } from '@/components/SmoothScroll';
 import { AuthProvider } from '@/lib/auth';
 
@@ -48,6 +49,7 @@ export default function RootLayout({
       </head>
       <body className="min-h-screen bg-[#060912] text-white antialiased">
         <div className="spatial-backdrop" aria-hidden="true" />
+        <ScrollProgressPill />
         <SmoothScroll />
         <PwaManager />
         <AuthProvider>

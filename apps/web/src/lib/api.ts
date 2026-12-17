@@ -180,8 +180,19 @@ export interface AppNotification {
 
 export function mediaUrl(pathOrUrl: string | null | undefined): string | null {
   if (!pathOrUrl) return null;
-  if (pathOrUrl.startsWith('http://') || pathOrUrl.startsWith('https://')) return pathOrUrl;
-  return `${API_BASE}${pathOrUrl}`;
+  const trimmed = pathOrUrl.trim();
+  if (trimmed.startsWith('/') && !trimmed.startsWith('//')) {
+    return `${API_BASE}${trimmed}`;
+  }
+  try {
+    const parsed = new URL(trimmed);
+    if (parsed.protocol === 'https:' || (parsed.protocol === 'http:' && parsed.hostname === 'localhost')) {
+      return trimmed;
+    }
+  } catch {
+    return null;
+  }
+  return null;
 }
 
 export function getStoredToken(): string | null {

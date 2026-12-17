@@ -4,6 +4,7 @@ import { analyzeReportImage, computeImageEmbedding, findDuplicates } from '@/lib
 import { extractBearerToken, verifyToken } from '@/lib/server/auth';
 import { findNearestWard } from '@/lib/server/gis';
 import { saveUploadedPhoto, UploadValidationError } from '@/lib/server/media';
+import { checkRateLimit, getClientIp } from '@/lib/server/rateLimit';
 import { loadState, pushNotification, saveState, stripEmbedding } from '@/lib/server/store';
 
 export const runtime = 'nodejs';
@@ -40,6 +41,18 @@ export async function GET(req: NextRequest) {
 }
 
 export async function POST(req: NextRequest) {
+  const rl = checkRateLimit({
+    key: `create-report:${getClientIp(req)}`,
+    limit: 12,
+    windowMs: 600_000,
+  });
+  if (!rl.allowed) {
+    return NextResponse.json(
+      { error: 'Submission rate limit reached. Please wait a few minutes before submitting again.' },
+      { status: 429, headers: { 'Retry-After': String(rl.retryAfterSec) } }
+    );
+  }
+
   const token = extractBearerToken(req);
   const payload = token ? verifyToken(token) : null;
   if (!payload) {
@@ -54,13 +67,15 @@ export async function POST(req: NextRequest) {
 
   const form = await req.formData();
   const photo = form.get('image') || form.get('photo');
-  const titleInput = String(form.get('title') || '').trim();
-  const description = String(form.get('description') || '').trim();
-  const categoryInput = String(form.get('category') || '').trim();
-  const severityInput = String(form.get('severity') || '').trim();
-  const address = String(form.get('address') || 'Bengaluru Street Corridor').trim();
-  const lat = Number(form.get('lat')) || 12.9784;
-  const lng = Number(form.get('lng')) || 77.6408;
+  const titleInput = String(form.get('title') || '').trim().slice(0, 160);
+  const description = String(form.get('description') || '').trim().slice(0, 1500);
+  const categoryInput = String(form.get('category') || '').trim().slice(0, 48);
+  const severityInput = String(form.get('severity') || '').trim().slice(0, 16);
+  const address = String(form.get('address') || 'Bengaluru Street Corridor').trim().slice(0, 200);
+  const rawLat = Number(form.get('lat'));
+  const rawLng = Number(form.get('lng'));
+  const lat = Number.isFinite(rawLat) && rawLat >= -90 && rawLat <= 90 ? rawLat : 12.9784;
+  const lng = Number.isFinite(rawLng) && rawLng >= -180 && rawLng <= 180 ? rawLng : 77.6408;
 
   let imageUrl: string | null = '/uploads/seed/pothole_before.png';
   let buffer: Buffer | null = null;
@@ -146,6 +161,13 @@ export async function POST(req: NextRequest) {
   };
 
   state.reports.unshift(newReport);
+  if (state.reports.length > 120) {
+    // Preserve core seeded reports when pruning old overflow entries
+    const keepSeed = state.reports.filter((r) => /^rep-10(0[1-9]|1[0-4])$/.test(r.id));
+    const live = state.reports.filter((r) => !/^rep-10(0[1-9]|1[0-4])$/.test(r.id)).slice(0, 100);
+    state.reports = [...live, ...keepSeed];
+  }
+  state.events = state.events.slice(0, 400);
   user.civic_score += 25;
   state.events.unshift({
     id: `evt-${crypto.randomUUID().slice(0, 8)}`,

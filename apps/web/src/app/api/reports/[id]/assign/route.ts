@@ -18,9 +18,10 @@ async function handleAssign(
 
   const { id } = await context.params;
   const body = await req.json().catch(() => ({}));
-  const workerId = String(body.worker_id || '').trim();
-  const slaHours = Number(body.sla_hours) || 24;
-  const notes = String(body.notes ?? body.note ?? '').trim();
+  const workerId = String(body.worker_id || '').trim().slice(0, 64);
+  const rawSla = Number(body.sla_hours);
+  const slaHours = Number.isFinite(rawSla) && rawSla >= 1 && rawSla <= 720 ? rawSla : 24;
+  const notes = String(body.notes ?? body.note ?? '').trim().slice(0, 500);
 
   const state = await loadState(true);
   const report = state.reports.find((r) => r.id === id);
@@ -28,6 +29,9 @@ async function handleAssign(
   const actor = state.users.find((u) => u.id === payload.sub);
 
   if (!report) return NextResponse.json({ error: 'Report not found' }, { status: 404 });
+  if (report.status === 'verified_resolved') {
+    return NextResponse.json({ error: 'Closed verified tickets must be reopened first' }, { status: 409 });
+  }
   if (!worker) return NextResponse.json({ error: 'Field engineer not found' }, { status: 400 });
 
   const now = new Date().toISOString();

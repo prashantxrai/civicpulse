@@ -28,6 +28,21 @@ export interface CivicMapProps {
   onPickCoords?: (coords: { lat: number; lng: number }) => void;
 }
 
+function escapeHtml(raw: unknown): string {
+  return String(raw ?? '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+
+function safeHref(raw: unknown): string {
+  const s = String(raw ?? '').trim();
+  if (/^[a-zA-Z0-9_-]+$/.test(s)) return s;
+  return encodeURIComponent(s);
+}
+
 const SEVERITY_COLORS: Record<string, string> = {
   critical: '#ff453a',
   high: '#ff9f0a',
@@ -153,7 +168,7 @@ export default function CivicMapInner({
           fillOpacity: 0.08,
         });
         circle.bindTooltip(
-          `<div style="font-size:12px;"><strong>${w.name}</strong> (${w.code})<br/>${w.open_reports} open, ${w.resolved_reports} resolved</div>`,
+          `<div style="font-size:12px;"><strong>${escapeHtml(w.name)}</strong> (${escapeHtml(w.code)})<br/>${Number(w.open_reports) || 0} open, ${Number(w.resolved_reports) || 0} resolved</div>`,
           { sticky: true }
         );
         circle.addTo(group);
@@ -172,8 +187,8 @@ export default function CivicMapInner({
         });
         ring.bindTooltip(
           `<div style="font-size:12px;line-height:1.45;">
-            <strong style="color:${color};">${hs.cluster_id} — ${hs.ward_name}</strong><br/>
-            ${hs.issue_count} clustered reports, avg urgency <strong>${hs.avg_urgency}/100</strong>
+            <strong style="color:${color};">${escapeHtml(hs.cluster_id)} — ${escapeHtml(hs.ward_name)}</strong><br/>
+            ${Number(hs.issue_count) || 0} clustered reports, avg urgency <strong>${Number(hs.avg_urgency) || 0}/100</strong>
           </div>`,
           { sticky: true }
         );
@@ -196,20 +211,28 @@ export default function CivicMapInner({
 
       const marker = L.marker([r.lat, r.lng], { icon });
       const imgSrc = mediaUrl(r.image_url);
-      const safeTitle = r.title.replace(/"/g, '&quot;');
+      const safeTitle = escapeHtml(r.title);
+      const safeTicket = escapeHtml(r.ticket_code);
+      const safeWard = escapeHtml(r.ward_name);
+      const safeCat = escapeHtml(CATEGORY_LABELS[r.category] || r.category);
+      const safeStatus = escapeHtml(STATUS_LABELS[r.status] || r.status);
+      const safeScore = Number(r.urgency_score) || 0;
+      const safeImg = imgSrc ? escapeHtml(imgSrc) : null;
+      const safeId = safeHref(r.id);
+
       const popupHtml = `
         <div style="width:260px;">
-          ${imgSrc ? `<img src="${imgSrc}" alt="${safeTitle}" style="width:100%;height:112px;object-fit:cover;display:block;border-bottom:1px solid rgba(255,255,255,0.12);" />` : ''}
+          ${safeImg ? `<img src="${safeImg}" alt="${safeTitle}" style="width:100%;height:112px;object-fit:cover;display:block;border-bottom:1px solid rgba(255,255,255,0.12);" />` : ''}
           <div style="padding:14px;">
             <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:5px;">
-              <span style="font-family:'IBM Plex Mono',monospace;font-size:11px;color:#38bdf8;">${r.ticket_code}</span>
-              <span style="font-family:'IBM Plex Mono',monospace;font-size:11px;color:${color};">${r.urgency_score}/100</span>
+              <span style="font-family:'IBM Plex Mono',monospace;font-size:11px;color:#38bdf8;">${safeTicket}</span>
+              <span style="font-family:'IBM Plex Mono',monospace;font-size:11px;color:${color};">${safeScore}/100</span>
             </div>
-            <div style="font-size:13px;font-weight:600;color:#f8fafc;line-height:1.35;margin-bottom:4px;">${r.title}</div>
-            <div style="font-size:11px;color:#94a3b8;margin-bottom:10px;">${CATEGORY_LABELS[r.category] || r.category}, ${r.ward_name}</div>
+            <div style="font-size:13px;font-weight:600;color:#f8fafc;line-height:1.35;margin-bottom:4px;">${safeTitle}</div>
+            <div style="font-size:11px;color:#94a3b8;margin-bottom:10px;">${safeCat}, ${safeWard}</div>
             <div style="display:flex;justify-content:space-between;align-items:center;border-top:1px solid rgba(255,255,255,0.1);padding-top:9px;">
-              <span style="font-size:11px;color:#cbd5e1;">${STATUS_LABELS[r.status] || r.status}</span>
-              <a href="/reports/${r.id}" style="font-size:12px;font-weight:600;color:#ffffff;text-decoration:none;">Inspect</a>
+              <span style="font-size:11px;color:#cbd5e1;">${safeStatus}</span>
+              <a href="/reports/${safeId}" style="font-size:12px;font-weight:600;color:#ffffff;text-decoration:none;">Inspect</a>
             </div>
           </div>
         </div>

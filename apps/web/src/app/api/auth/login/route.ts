@@ -1,14 +1,27 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { sanitizeUser, signToken, verifyPassword } from '@/lib/server/auth';
+import { checkRateLimit, getClientIp } from '@/lib/server/rateLimit';
 import { loadState } from '@/lib/server/store';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
 
 export async function POST(req: NextRequest) {
+  const rl = checkRateLimit({
+    key: `login:${getClientIp(req)}`,
+    limit: 15,
+    windowMs: 60_000,
+  });
+  if (!rl.allowed) {
+    return NextResponse.json(
+      { error: 'Too many sign-in attempts. Please wait a minute and try again.' },
+      { status: 429, headers: { 'Retry-After': String(rl.retryAfterSec) } }
+    );
+  }
+
   const body = await req.json().catch(() => ({}));
-  const email = String(body.email || '').trim().toLowerCase();
-  const password = String(body.password || '');
+  const email = String(body.email || '').trim().toLowerCase().slice(0, 120);
+  const password = String(body.password || '').slice(0, 128);
   if (!email || !password) {
     return NextResponse.json({ error: 'Email and password are required' }, { status: 400 });
   }

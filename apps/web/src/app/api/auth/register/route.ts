@@ -1,22 +1,37 @@
 import crypto from 'node:crypto';
 import { NextRequest, NextResponse } from 'next/server';
 import { hashPassword, sanitizeUser, signToken } from '@/lib/server/auth';
+import { checkRateLimit, getClientIp } from '@/lib/server/rateLimit';
 import { loadState, saveState } from '@/lib/server/store';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
 
+const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
 export async function POST(req: NextRequest) {
+  const rl = checkRateLimit({
+    key: `register:${getClientIp(req)}`,
+    limit: 10,
+    windowMs: 600_000,
+  });
+  if (!rl.allowed) {
+    return NextResponse.json(
+      { error: 'Too many account registrations from this network. Please try again later.' },
+      { status: 429, headers: { 'Retry-After': String(rl.retryAfterSec) } }
+    );
+  }
+
   const body = await req.json().catch(() => ({}));
-  const name = String(body.name || '').trim();
-  const email = String(body.email || '').trim().toLowerCase();
-  const password = String(body.password || '');
+  const name = String(body.name || '').trim().slice(0, 80);
+  const email = String(body.email || '').trim().toLowerCase().slice(0, 120);
+  const password = String(body.password || '').slice(0, 128);
   // Public self-registration always creates citizen accounts; municipal roles are provisioned server-side.
   const role = 'citizen' as const;
 
-  if (!name || !email || password.length < 6) {
+  if (!name || !EMAIL_RE.test(email) || password.length < 6) {
     return NextResponse.json(
-      { error: 'Name, valid email, and password (6+ chars) are required' },
+      { error: 'Name, valid email, and password (6–128 chars) are required' },
       { status: 400 }
     );
   }
@@ -31,14 +46,15 @@ export async function POST(req: NextRequest) {
     name,
     email,
     role,
-    phone: body.phone ? String(body.phone) : null,
-    department: body.department ? String(body.department) : null,
+    phone: body.phone ? String(body.phone).slice(0, 32) : null,
+    department: null,
     ward_id: 'ward-01',
     civic_score: 50,
     password_hash: hashPassword(password),
   };
 
   state.users.push(newUser);
+  state.users = state.users.slice(-200);
   await saveState(state);
 
   const token = signToken(newUser);

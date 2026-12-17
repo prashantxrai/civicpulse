@@ -23,7 +23,9 @@ import {
   Sparkles,
   ThumbsUp,
 } from 'lucide-react';
+import { AnimatedCounter } from '@/components/AnimatedCounter';
 import { CivicMap } from '@/components/CivicMap';
+import { LiveLoopMotion } from '@/components/LiveLoopMotion';
 import { MagneticWrap } from '@/components/MagneticWrap';
 import { SpotlightCard } from '@/components/SpotlightCard';
 import { SeverityBadge, StatusBadge } from '@/components/StatusBadge';
@@ -64,6 +66,9 @@ export default function HomePage() {
   const [filtersOpen, setFiltersOpen] = useState(false);
   const [selectedReportId, setSelectedReportId] = useState<string | null>(null);
   const [upvotingId, setUpvotingId] = useState<string | null>(null);
+  const [heroSlideIdx, setHeroSlideIdx] = useState(0);
+  const [heroPaused, setHeroPaused] = useState(false);
+  const [feedMode, setFeedMode] = useState<'all' | 'urgent' | 'verified'>('all');
 
   const loadData = useCallback(async () => {
     setLoading(true);
@@ -158,8 +163,29 @@ export default function HomePage() {
   };
 
   const summary = analytics?.summary;
-  const featured = reports[0] || null;
+  const topIncidents = reports.slice(0, 3);
+  const featured = topIncidents[heroSlideIdx % Math.max(1, topIncidents.length)] || null;
   const activeFilterCount = [category, severity, status, wardId].filter((v) => v !== 'all').length;
+
+  useEffect(() => {
+    if (heroPaused || topIncidents.length < 2) return;
+    const timer = setInterval(() => {
+      setHeroSlideIdx((prev) => (prev + 1) % topIncidents.length);
+    }, 5500);
+    return () => clearInterval(timer);
+  }, [heroPaused, topIncidents.length]);
+
+  const feedReports = reports.filter((r) => {
+    if (feedMode === 'urgent') return r.is_urgent || r.severity === 'critical';
+    if (feedMode === 'verified') return r.status === 'verified_resolved';
+    return true;
+  });
+
+  const jumpToMapReport = (reportId: string) => {
+    setSelectedReportId(reportId);
+    const el = document.getElementById('live-map');
+    el?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  };
 
   return (
     <div ref={pageRef} className="min-h-screen">
@@ -196,7 +222,7 @@ export default function HomePage() {
             <div className="space-y-6 lg:col-span-7">
               <div className="hero-stagger flex flex-wrap items-center gap-2.5">
                 <span className="vg-pill inline-flex items-center gap-2 px-3.5 py-1.5 text-xs font-medium text-white">
-                  <span className="h-2 w-2 rounded-full bg-[#30d158] shadow-[0_0_10px_#30d158]" />
+                  <span className="radar-dot h-2 w-2 rounded-full bg-[#30d158] shadow-[0_0_10px_#30d158]" />
                   Bengaluru Municipal Intelligence
                 </span>
                 {analytics?.ai_engine.reachable && (
@@ -235,16 +261,42 @@ export default function HomePage() {
               </div>
             </div>
 
-            {/* Right: 3D Tilted Interactive Liquid Glass Live Incident Card */}
-            <div className="hero-stagger lg:col-span-5">
+            {/* Right: 3D Tilted Interactive Liquid Glass Live Incident Switcher */}
+            <div
+              className="hero-stagger lg:col-span-5"
+              onMouseEnter={() => setHeroPaused(true)}
+              onMouseLeave={() => setHeroPaused(false)}
+            >
               {featured ? (
                 <TiltedGlassCard className="p-4 sm:p-5">
                   <div className="mb-3 flex items-center justify-between gap-2">
                     <span className="inline-flex items-center gap-2 text-xs font-medium text-white/80">
-                      <span className="h-2 w-2 rounded-full bg-[#ff453a]" />
-                      Live top-priority incident
+                      <span className="radar-dot h-2 w-2 rounded-full bg-[#ff453a]" />
+                      Priority triage feed
                     </span>
-                    <span className="font-mono text-xs text-[#64d2ff]">{featured.ticket_code}</span>
+                    <div className="flex items-center gap-1.5">
+                      {topIncidents.map((inc, idx) => (
+                        <button
+                          key={inc.id}
+                          type="button"
+                          onClick={() => {
+                            setHeroSlideIdx(idx);
+                            setHeroPaused(true);
+                          }}
+                          aria-label={`Show priority incident ${idx + 1}`}
+                          className={`cursor-pointer rounded-full px-2 py-0.5 font-mono text-[10px] transition ${
+                            idx === heroSlideIdx % topIncidents.length
+                              ? 'bg-[#64d2ff] font-semibold text-slate-950'
+                              : 'bg-white/10 text-white/70 hover:bg-white/20'
+                          }`}
+                        >
+                          0{idx + 1}
+                        </button>
+                      ))}
+                      <span className="ml-1 font-mono text-xs text-[#64d2ff]">
+                        {featured.ticket_code}
+                      </span>
+                    </div>
                   </div>
 
                   {featured.image_url && (
@@ -252,16 +304,24 @@ export default function HomePage() {
                       <img
                         src={mediaUrl(featured.image_url) || ''}
                         alt={featured.title}
-                        className="h-full w-full object-cover"
+                        className="h-full w-full object-cover transition-transform duration-700"
                       />
+                      {/* Vision AI Corner Reticle & Live Scan Sweep */}
+                      <div aria-hidden="true" className="pointer-events-none absolute inset-0">
+                        <div className="scan-sweep-line absolute inset-x-0 h-12 bg-gradient-to-b from-transparent via-[#64d2ff]/25 to-transparent" />
+                        <span className="absolute top-3 left-3 h-4 w-4 rounded-tl-md border-t-2 border-l-2 border-[#64d2ff]/70" />
+                        <span className="absolute top-3 right-3 h-4 w-4 rounded-tr-md border-t-2 border-r-2 border-[#64d2ff]/70" />
+                        <span className="absolute bottom-3 left-3 h-4 w-4 rounded-bl-md border-b-2 border-l-2 border-[#64d2ff]/70" />
+                        <span className="absolute right-3 bottom-3 h-4 w-4 rounded-br-md border-r-2 border-b-2 border-[#64d2ff]/70" />
+                      </div>
                       <div className="absolute inset-x-0 bottom-0 h-20 bg-gradient-to-t from-black/80 to-transparent" />
-                      <div className="absolute top-3 left-3">
+                      <div className="absolute top-4 left-4">
                         <SeverityBadge severity={featured.severity} />
                       </div>
-                      <div className="vg-pill absolute top-3 right-3 px-3 py-1 font-mono text-xs font-semibold text-white">
+                      <div className="vg-pill absolute top-4 right-4 px-3 py-1 font-mono text-xs font-semibold text-white">
                         AI {featured.urgency_score}/100
                       </div>
-                      <div className="absolute right-3 bottom-3 left-3 flex items-center justify-between text-xs text-white/90">
+                      <div className="absolute right-4 bottom-3 left-4 flex items-center justify-between text-xs text-white/90">
                         <span className="flex items-center gap-1.5 font-medium">
                           <MapPin className="h-3.5 w-3.5 text-[#64d2ff]" />
                           {featured.ward_name}
@@ -274,16 +334,27 @@ export default function HomePage() {
                   )}
 
                   <div className="mt-4 space-y-3">
-                    <h2 className="text-base font-semibold text-white">{featured.title}</h2>
+                    <h2 className="line-clamp-1 text-base font-semibold text-white">
+                      {featured.title}
+                    </h2>
                     <div className="flex items-center justify-between gap-2 border-t border-white/12 pt-3">
                       <StatusBadge status={featured.status} />
-                      <Link
-                        href={`/reports/${featured.id}`}
-                        className="inline-flex items-center gap-1 text-xs font-semibold text-[#64d2ff] hover:text-white"
-                      >
-                        Inspect live
-                        <ArrowUpRight className="h-3.5 w-3.5" />
-                      </Link>
+                      <div className="flex items-center gap-3">
+                        <button
+                          type="button"
+                          onClick={() => jumpToMapReport(featured.id)}
+                          className="cursor-pointer text-xs font-medium text-white/75 transition hover:text-white"
+                        >
+                          Locate on map
+                        </button>
+                        <Link
+                          href={`/reports/${featured.id}`}
+                          className="inline-flex items-center gap-1 text-xs font-semibold text-[#64d2ff] hover:text-white"
+                        >
+                          Inspect live
+                          <ArrowUpRight className="h-3.5 w-3.5" />
+                        </Link>
+                      </div>
                     </div>
                   </div>
                 </TiltedGlassCard>
@@ -308,7 +379,7 @@ export default function HomePage() {
             <div className="px-6 py-4">
               <p className="text-xs text-white/60">Open civic issues</p>
               <p className="mt-1 font-mono text-3xl font-semibold text-white">
-                {summary?.open_reports ?? '—'}
+                <AnimatedCounter value={summary?.open_reports} />
               </p>
               <p className="mt-0.5 text-xs text-white/55">
                 {summary?.unassigned_queue ?? 0} awaiting field dispatch
@@ -317,23 +388,23 @@ export default function HomePage() {
             <div className="px-6 py-4">
               <p className="text-xs text-white/60">Urgent hazards</p>
               <p className="mt-1 font-mono text-3xl font-semibold text-[#ff453a]">
-                {summary?.urgent_open ?? '—'}
+                <AnimatedCounter value={summary?.urgent_open} />
               </p>
               <p className="mt-0.5 text-xs text-white/55">Fast-track SLA under 12 hours</p>
             </div>
             <div className="px-6 py-4">
               <p className="text-xs text-white/60">DBSCAN hotspots</p>
               <p className="mt-1 font-mono text-3xl font-semibold text-[#64d2ff]">
-                {summary?.hotspot_count ?? '—'}
+                <AnimatedCounter value={summary?.hotspot_count} />
               </p>
               <p className="mt-0.5 text-xs text-white/55">Spatial clusters across 8 wards</p>
             </div>
             <div className="px-6 py-4">
               <p className="text-xs text-white/60">Citizen-verified fixes</p>
               <p className="mt-1 font-mono text-3xl font-semibold text-[#30d158]">
-                {summary?.verified_resolved ?? '—'}
+                <AnimatedCounter value={summary?.verified_resolved} />
                 <span className="ml-2 text-base font-medium text-[#30d158]/80">
-                  {summary?.resolution_rate_pct ?? 0}%
+                  <AnimatedCounter value={summary?.resolution_rate_pct ?? 0} suffix="%" />
                 </span>
               </p>
               <p className="mt-0.5 text-xs text-white/55">
@@ -364,6 +435,8 @@ export default function HomePage() {
             <ArrowUpRight className="h-4 w-4 text-[#64d2ff]" />
           </Link>
         </div>
+
+        <LiveLoopMotion />
 
         {/* Asymmetric Apple-Style Liquid Glass Spotlight Bento Grid */}
         <div className="grid grid-cols-1 gap-5 lg:grid-cols-12">
@@ -848,10 +921,30 @@ export default function HomePage() {
           <div>
             <h2 className="font-display text-3xl font-semibold text-white">Tracked reports</h2>
             <p className="mt-1 text-sm text-white/60">
-              {reports.length} live civic reports across Bengaluru wards, ranked by AI urgency.
+              {feedReports.length} of {reports.length} Bengaluru civic reports, ranked by AI urgency.
             </p>
           </div>
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2">
+            <div className="ios-seg-track flex items-center">
+              {(
+                [
+                  { id: 'all', label: 'All' },
+                  { id: 'urgent', label: 'Critical' },
+                  { id: 'verified', label: 'Verified' },
+                ] as const
+              ).map((tab) => (
+                <button
+                  key={tab.id}
+                  type="button"
+                  onClick={() => setFeedMode(tab.id)}
+                  className={`cursor-pointer rounded-full px-3.5 py-1 text-xs font-medium transition ${
+                    feedMode === tab.id ? 'ios-seg-active' : 'text-white/65 hover:text-white'
+                  }`}
+                >
+                  {tab.label}
+                </button>
+              ))}
+            </div>
             {wardId !== 'all' && (
               <button
                 type="button"
@@ -872,7 +965,7 @@ export default function HomePage() {
         </div>
 
         <div className="grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-3">
-          {reports.map((r) => {
+          {feedReports.map((r) => {
             const imgSrc = mediaUrl(r.image_url);
             return (
               <SpotlightCard key={r.id} className="group">

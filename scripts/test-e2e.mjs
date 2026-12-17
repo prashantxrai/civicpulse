@@ -48,9 +48,10 @@ let citizenToken = '';
 let authorityToken = '';
 let fieldToken = '';
 
-await test('GET / returns HTTP security headers cleanly', async () => {
+await test('GET / returns CSP & HTTP security headers cleanly', async () => {
   const res = await netFetch(`${BASE}/`);
   assert(res.ok, `Expected 200, got ${res.status}`);
+  assert(Boolean(res.headers.get('content-security-policy')), 'Missing Content-Security-Policy');
   assert(
     res.headers.get('x-content-type-options') === 'nosniff',
     'Missing X-Content-Type-Options: nosniff'
@@ -176,6 +177,43 @@ await test('PWA assets (/manifest.webmanifest, /sw.js, icons) serve 200 OK', asy
   assert(manifest.display === 'standalone', 'Manifest display !== standalone');
   assert(swRes.ok, `sw.js failed (${swRes.status})`);
   assert(iconRes.ok, `icon-192.png failed (${iconRes.status})`);
+});
+
+await test('Security: SSRF push endpoint & RBAC/state-regression bypasses blocked', async () => {
+  const ssrfRes = await netFetch(`${BASE}/api/notifications/subscribe`, {
+    method: 'POST',
+    headers: {
+      Authorization: `Bearer ${citizenToken}`,
+      'Content-Type': 'application/json',
+    },
+    body: JSON.stringify({
+      subscription: {
+        endpoint: 'https://169.254.169.254/latest/meta-data',
+        keys: { p256dh: 'abc', auth: 'def' },
+      },
+    }),
+  });
+  assert(ssrfRes.status === 400, `Expected 400 SSRF block, got ${ssrfRes.status}`);
+
+  const rbacRes = await netFetch(`${BASE}/api/reports/rep-1009/assign`, {
+    method: 'PATCH',
+    headers: {
+      Authorization: `Bearer ${citizenToken}`,
+      'Content-Type': 'application/json',
+    },
+    body: JSON.stringify({ worker_id: 'usr-field-1' }),
+  });
+  assert(rbacRes.status === 403, `Expected 403 citizen RBAC block, got ${rbacRes.status}`);
+
+  const lockRes = await netFetch(`${BASE}/api/reports/rep-1009/assign`, {
+    method: 'PATCH',
+    headers: {
+      Authorization: `Bearer ${authorityToken}`,
+      'Content-Type': 'application/json',
+    },
+    body: JSON.stringify({ worker_id: 'usr-field-1' }),
+  });
+  assert(lockRes.status === 409, `Expected 409 closed-ticket guard, got ${lockRes.status}`);
 });
 
 if (RUN_WRITE_TESTS) {

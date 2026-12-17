@@ -1,7 +1,13 @@
 'use client';
 
-import React, { useState } from 'react';
-import { CheckCircle2, Columns2, ShieldAlert, SlidersHorizontal } from 'lucide-react';
+import React, { useRef, useState } from 'react';
+import {
+  CheckCircle2,
+  Columns2,
+  MoveHorizontal,
+  ShieldAlert,
+  SlidersHorizontal,
+} from 'lucide-react';
 import { mediaUrl, type VerificationAnalysis } from '@/lib/api';
 
 interface BeforeAfterCompareProps {
@@ -17,11 +23,21 @@ export function BeforeAfterCompare({
 }: BeforeAfterCompareProps) {
   const [sliderPos, setSliderPos] = useState(50);
   const [sideBySide, setSideBySide] = useState(false);
+  const [dragging, setDragging] = useState(false);
+  const stageRef = useRef<HTMLDivElement | null>(null);
 
   const beforeSrc = mediaUrl(beforeUrl);
   const afterSrc = mediaUrl(afterUrl);
 
   if (!beforeSrc && !afterSrc) return null;
+
+  const updateFromClientX = (clientX: number) => {
+    const el = stageRef.current;
+    if (!el) return;
+    const rect = el.getBoundingClientRect();
+    const pct = Math.min(100, Math.max(0, ((clientX - rect.left) / rect.width) * 100));
+    setSliderPos(Math.round(pct));
+  };
 
   return (
     <section className="vg-panel p-5 sm:p-6">
@@ -32,7 +48,7 @@ export function BeforeAfterCompare({
           </h2>
           <p className="mt-0.5 text-xs text-slate-400">
             {afterSrc
-              ? 'Drag the scrubber to compare original damage with post-repair verification.'
+              ? 'Drag directly across the image or use the scrubber to compare original damage vs repair.'
               : 'Original geo-tagged photo captured at time of report.'}
           </p>
         </div>
@@ -76,23 +92,40 @@ export function BeforeAfterCompare({
           </div>
         ) : (
           <div className="space-y-3">
-            <div className="relative h-80 w-full overflow-hidden rounded-2xl border border-white/16 bg-slate-950 select-none">
-              <img src={afterSrc} alt="After repair evidence" className="compare-img" />
+            <div
+              ref={stageRef}
+              onPointerDown={(e) => {
+                setDragging(true);
+                e.currentTarget.setPointerCapture(e.pointerId);
+                updateFromClientX(e.clientX);
+              }}
+              onPointerMove={(e) => {
+                if (dragging) updateFromClientX(e.clientX);
+              }}
+              onPointerUp={() => setDragging(false)}
+              onPointerCancel={() => setDragging(false)}
+              className="relative h-80 w-full cursor-ew-resize overflow-hidden rounded-2xl border border-white/16 bg-slate-950 select-none touch-none"
+            >
+              <img src={afterSrc} alt="After repair evidence" className="compare-img pointer-events-none" />
               <div
-                className="absolute inset-0 overflow-hidden"
+                className="pointer-events-none absolute inset-0 overflow-hidden"
                 style={{ clipPath: `inset(0 ${100 - sliderPos}% 0 0)` }}
               >
                 <img src={beforeSrc} alt="Before repair evidence" className="compare-img" />
               </div>
               <div
                 aria-hidden="true"
-                className="pointer-events-none absolute inset-y-0 w-px bg-white/90 shadow-[0_0_16px_rgba(255,255,255,0.85)]"
+                className="pointer-events-none absolute inset-y-0 w-0.5 bg-white/90 shadow-[0_0_16px_rgba(255,255,255,0.85)]"
                 style={{ left: `${sliderPos}%` }}
-              />
-              <span className="vg-pill absolute top-3 left-3 px-2.5 py-0.5 text-[11px] font-medium text-white">
+              >
+                <span className="vg-pill absolute top-1/2 left-1/2 flex h-9 w-9 -translate-x-1/2 -translate-y-1/2 items-center justify-center border border-white/40 bg-slate-900/70 text-white shadow-[0_4px_20px_rgba(0,0,0,0.5)]">
+                  <MoveHorizontal className="h-4 w-4 text-[#64d2ff]" />
+                </span>
+              </div>
+              <span className="vg-pill pointer-events-none absolute top-3 left-3 px-2.5 py-0.5 text-[11px] font-medium text-white">
                 Before
               </span>
-              <span className="absolute top-3 right-3 rounded-full border border-emerald-400/40 bg-emerald-950/80 px-2.5 py-0.5 text-[11px] font-medium text-emerald-200 backdrop-blur-md">
+              <span className="pointer-events-none absolute top-3 right-3 rounded-full border border-emerald-400/40 bg-emerald-950/80 px-2.5 py-0.5 text-[11px] font-medium text-emerald-200 backdrop-blur-md">
                 After
               </span>
             </div>

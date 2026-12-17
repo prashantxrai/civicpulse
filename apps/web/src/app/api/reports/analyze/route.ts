@@ -2,18 +2,34 @@ import { NextRequest, NextResponse } from 'next/server';
 import { analyzeReportImage, computeImageEmbedding, findDuplicates } from '@/lib/server/ai';
 import { findNearestWard } from '@/lib/server/gis';
 import { UploadValidationError, validateImageBuffer } from '@/lib/server/media';
+import { checkRateLimit, getClientIp } from '@/lib/server/rateLimit';
 import { loadState } from '@/lib/server/store';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
 
 export async function POST(req: NextRequest) {
+  const rl = checkRateLimit({
+    key: `analyze:${getClientIp(req)}`,
+    limit: 25,
+    windowMs: 60_000,
+  });
+  if (!rl.allowed) {
+    return NextResponse.json(
+      { error: 'AI analysis rate limit exceeded. Please wait a minute and retry.' },
+      { status: 429, headers: { 'Retry-After': String(rl.retryAfterSec) } }
+    );
+  }
+
   const form = await req.formData();
   const photo = form.get('image') || form.get('photo');
-  const title = String(form.get('title') || '').trim();
-  const description = `${title} ${String(form.get('description') || '').trim()}`.trim();
-  const lat = Number(form.get('lat')) || 12.9784;
-  const lng = Number(form.get('lng')) || 77.6408;
+  const title = String(form.get('title') || '').trim().slice(0, 160);
+  const desc = String(form.get('description') || '').trim().slice(0, 1500);
+  const description = `${title} ${desc}`.trim();
+  const rawLat = Number(form.get('lat'));
+  const rawLng = Number(form.get('lng'));
+  const lat = Number.isFinite(rawLat) && rawLat >= -90 && rawLat <= 90 ? rawLat : 12.9784;
+  const lng = Number.isFinite(rawLng) && rawLng >= -180 && rawLng <= 180 ? rawLng : 77.6408;
 
   let buffer: Buffer | null = null;
   let mimeType = 'image/jpeg';
@@ -30,7 +46,7 @@ export async function POST(req: NextRequest) {
       throw err;
     }
     mimeType = photo.type || 'image/jpeg';
-    filename = photo.name || 'street.jpg';
+    filename = String(photo.name || 'street.jpg').slice(0, 100);
   }
 
   const state = await loadState();

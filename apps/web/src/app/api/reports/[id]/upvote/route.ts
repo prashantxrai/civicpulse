@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { extractBearerToken, verifyToken } from '@/lib/server/auth';
+import { checkRateLimit, getClientIp } from '@/lib/server/rateLimit';
 import { loadState, saveState, stripEmbedding } from '@/lib/server/store';
 
 export const runtime = 'nodejs';
@@ -9,6 +10,18 @@ export async function POST(
   req: NextRequest,
   context: { params: Promise<{ id: string }> }
 ) {
+  const rl = checkRateLimit({
+    key: `upvote:${getClientIp(req)}`,
+    limit: 30,
+    windowMs: 60_000,
+  });
+  if (!rl.allowed) {
+    return NextResponse.json(
+      { error: 'Too many upvote requests. Try again shortly.' },
+      { status: 429, headers: { 'Retry-After': String(rl.retryAfterSec) } }
+    );
+  }
+
   const token = extractBearerToken(req);
   const payload = token ? verifyToken(token) : null;
   if (!payload) {
@@ -25,7 +38,7 @@ export async function POST(
   const voters = state.upvotes[report.id] || [];
   if (!voters.includes(payload.sub)) {
     voters.push(payload.sub);
-    state.upvotes[report.id] = voters;
+    state.upvotes[report.id] = voters.slice(-500);
     report.upvotes += 1;
     report.urgency_score = Math.min(99, Number((report.urgency_score + 0.4).toFixed(1)));
     report.updated_at = new Date().toISOString();
