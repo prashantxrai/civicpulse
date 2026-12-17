@@ -273,8 +273,11 @@ export default function ReportIssuePage() {
     <div className="mx-auto max-w-[1320px] space-y-6 px-4 pt-24 pb-24 sm:px-6 md:pb-12">
       <div className="flex flex-col justify-between gap-4 border-b border-white/10 pb-5 lg:flex-row lg:items-end">
         <div>
-          <h1 className="font-display text-2xl font-bold text-white sm:text-3xl">
-            Report an issue
+          <span className="font-mono text-[10px] uppercase tracking-[0.2em] text-[#64d2ff]">
+            [ 01 ] Vision Triage Intake
+          </span>
+          <h1 className="mt-1.5 font-display text-3xl font-semibold text-white sm:text-4xl">
+            Report an <em className="font-serif-accent">issue</em>
           </h1>
           <p className="mt-1 text-sm text-slate-400">
             Attach a photo and drop a pin. Vision triage scores urgency and checks nearby

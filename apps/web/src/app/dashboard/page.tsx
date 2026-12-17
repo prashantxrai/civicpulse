@@ -161,8 +161,8 @@ export default function AuthorityDashboardPage() {
               All 3 Cities
             </button>
           </div>
-          <h1 className="font-display text-2xl font-bold text-white sm:text-3xl">
-            Authority dispatch
+          <h1 className="font-display text-3xl font-semibold text-white sm:text-4xl">
+            Authority <em className="font-serif-accent">dispatch</em>
           </h1>
           <p className="mt-1 text-sm text-slate-400">
             Assign field engineers, enforce contractor defect warranties, and export audit briefs.

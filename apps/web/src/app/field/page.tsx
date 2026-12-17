@@ -145,7 +145,12 @@ export default function FieldWorkerPage() {
     <div className="mx-auto max-w-5xl space-y-6 px-4 pt-24 pb-24 sm:px-6 md:pb-12">
       <div className="flex flex-col justify-between gap-4 border-b border-white/10 pb-5 sm:flex-row sm:items-end">
         <div>
-          <h1 className="font-display text-2xl font-bold text-white sm:text-3xl">Field ops</h1>
+          <span className="font-mono text-[10px] uppercase tracking-[0.2em] text-[#ff9f0a]">
+            [ Field Execution ] Crew Console
+          </span>
+          <h1 className="mt-1.5 font-display text-3xl font-semibold text-white sm:text-4xl">
+            Field <em className="font-serif-accent">ops</em>
+          </h1>
           <p className="mt-1 text-sm text-slate-400">
             Assigned work orders, coordinates, and post-repair visual verification uploads.
           </p>

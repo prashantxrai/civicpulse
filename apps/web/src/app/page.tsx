@@ -7,6 +7,7 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { useGSAP } from '@gsap/react';
 import {
   ArrowDown,
+  ArrowRight,
   ArrowUpRight,
   Building2,
   Camera,
@@ -24,9 +25,13 @@ import {
   ThumbsUp,
 } from 'lucide-react';
 import { AnimatedCounter } from '@/components/AnimatedCounter';
+import { CityCorridorMarquee } from '@/components/CityCorridorMarquee';
 import { CivicMap } from '@/components/CivicMap';
+import { ClosingStageBanner } from '@/components/ClosingStageBanner';
+import { HERO_SCENES, HeroMediaStage } from '@/components/HeroMediaStage';
 import { LiveLoopMotion } from '@/components/LiveLoopMotion';
 import { MagneticWrap } from '@/components/MagneticWrap';
+import { ManifestoReveal } from '@/components/ManifestoReveal';
 import { SpotlightCard } from '@/components/SpotlightCard';
 import { SeverityBadge, StatusBadge } from '@/components/StatusBadge';
 import { TiltedGlassCard } from '@/components/TiltedGlassCard';
@@ -69,8 +74,10 @@ export default function HomePage() {
   const [selectedReportId, setSelectedReportId] = useState<string | null>(null);
   const [upvotingId, setUpvotingId] = useState<string | null>(null);
   const [heroSlideIdx, setHeroSlideIdx] = useState(0);
+  const [heroSceneIdx, setHeroSceneIdx] = useState(0);
   const [heroPaused, setHeroPaused] = useState(false);
   const [feedMode, setFeedMode] = useState<'all' | 'urgent' | 'verified'>('all');
+  const activeScene = HERO_SCENES[heroSceneIdx];
 
   const cityConfig = getCityConfig(activeCity);
 
@@ -202,31 +209,9 @@ export default function HomePage() {
 
   return (
     <div ref={pageRef} className="min-h-screen">
-      {/* ACT 1: CINEMATIC FULL-VIEWPORT AERIAL BENGALURU HERO + iOS 26 LIQUID GLASS */}
-      <section className="hero-stage relative flex min-h-[100dvh] w-full flex-col justify-between overflow-hidden">
-        {/* Bespoke Blue-Hour Aerial Drone Photograph of Bengaluru */}
-        <div className="pointer-events-none absolute inset-0 overflow-hidden">
-          <img
-            ref={heroBgRef}
-            src="/images/bengaluru-hero.jpg"
-            alt="Blue-hour aerial view of Bengaluru skyline and metro corridor"
-            className="h-full w-full scale-[1.03] object-cover object-center will-change-transform"
-          />
-          <div
-            className="absolute inset-0"
-            style={{
-              background:
-                'linear-gradient(180deg, rgba(6,9,18,0.44) 0%, rgba(6,9,18,0.28) 38%, rgba(6,9,18,0.68) 78%, #060912 100%)',
-            }}
-          />
-          <div
-            className="absolute inset-0"
-            style={{
-              background:
-                'radial-gradient(60% 70% at 18% 45%, rgba(6,9,18,0.58) 0%, transparent 72%)',
-            }}
-          />
-        </div>
+      {/* ACT 1: CINEMATIC FULL-VIEWPORT MOTION STAGE + LIQUID GLASS */}
+      <section className="hero-stage relative flex min-h-[100dvh] w-full flex-col justify-between overflow-hidden bg-[#050811]">
+        <HeroMediaStage activeScene={activeScene} heroBgRef={heroBgRef} />
 
         {/* Hero Main Grid */}
         <div className="relative z-10 mx-auto flex w-full max-w-[1440px] flex-1 items-center px-5 pt-28 pb-10 sm:px-8">
@@ -263,10 +248,11 @@ export default function HomePage() {
                 ))}
               </div>
 
-              <h1 className="hero-stagger font-display text-5xl font-semibold leading-[1.02] tracking-[-0.04em] text-white sm:text-6xl xl:text-[72px]">
-                Every street seen.
-                <br />
-                <span className="text-white/75">Every fix verified.</span>
+              <h1 className="hero-stagger font-display text-5xl font-semibold leading-[1.01] tracking-[-0.045em] text-white sm:text-6xl xl:text-[74px]">
+                <span className="block">Every street seen.</span>
+                <span className="block text-white/85">
+                  Every fix <em className="font-serif-accent">verified.</em>
+                </span>
               </h1>
 
               <p className="hero-stagger max-w-xl text-base leading-relaxed text-white/80 sm:text-lg">
@@ -275,19 +261,46 @@ export default function HomePage() {
                 proof from field crew to citizen sign-off.
               </p>
 
-              <div className="hero-stagger flex flex-wrap items-center gap-3 pt-1">
+              <div className="hero-stagger flex flex-wrap items-center gap-3.5 pt-1">
                 <MagneticWrap>
-                  <Link href="/report" className="vg-btn-primary min-h-12 px-6 text-[15px]">
-                    <Camera className="h-4 w-4" />
-                    Report a Problem
+                  <Link href="/report" className="ms-btn-roll">
+                    <span className="ms-btn-roll__label">
+                      <span className="ms-btn-roll__inner">
+                        <span>Report a Problem</span>
+                        <span aria-hidden="true">Report a Problem</span>
+                      </span>
+                    </span>
+                    <span className="ms-btn-roll__chip" aria-hidden="true">
+                      <ArrowRight className="h-4 w-4" />
+                    </span>
                   </Link>
                 </MagneticWrap>
                 <MagneticWrap>
-                  <a href="#live-map" className="vg-btn-glass min-h-12 px-6 text-[15px]">
+                  <a href="#live-map" className="ms-btn-ghost">
                     Explore Live Map
                     <ArrowDown className="h-4 w-4 text-[#64d2ff]" />
                   </a>
                 </MagneticWrap>
+              </div>
+
+              <div className="hero-stagger flex flex-wrap items-center gap-2 pt-1" role="group" aria-label="Switch ambient stage backdrop">
+                <span className="font-mono text-[10px] uppercase tracking-[0.18em] text-white/45">
+                  Backdrop
+                </span>
+                {HERO_SCENES.map((scene, sIdx) => (
+                  <button
+                    key={scene.id}
+                    type="button"
+                    onClick={() => setHeroSceneIdx(sIdx)}
+                    className={`cursor-pointer rounded-full px-2.5 py-1 font-mono text-[11px] transition ${
+                      heroSceneIdx === sIdx
+                        ? 'bg-white/18 text-white ring-1 ring-white/35'
+                        : 'text-white/55 hover:bg-white/10 hover:text-white/85'
+                    }`}
+                  >
+                    {scene.code} · {scene.label}
+                  </button>
+                ))}
               </div>
             </div>
 
@@ -447,6 +460,10 @@ export default function HomePage() {
         </div>
       </section>
 
+      {/* EDITORIAL MANIFESTO & MUNICIPAL CORRIDOR MARQUEE */}
+      <ManifestoReveal />
+      <CityCorridorMarquee />
+
       {/* ACT 2: INTERACTIVE LIQUID GLASS BENTO ARCHITECTURE */}
       <section
         id="how-it-works"
@@ -454,8 +471,11 @@ export default function HomePage() {
       >
         <div className="flex flex-col justify-between gap-4 md:flex-row md:items-end">
           <div className="max-w-2xl">
-            <h2 className="font-display text-3xl font-semibold tracking-tight text-white sm:text-4xl">
-              From street photo to verified repair.
+            <span className="font-mono text-[11px] uppercase tracking-[0.18em] text-[#64d2ff]">
+              [ 02 ] Unified Governance Loop
+            </span>
+            <h2 className="mt-2 font-display text-3xl font-semibold tracking-tight text-white sm:text-4xl">
+              From street photo to <em className="font-serif-accent">verified</em> repair.
             </h2>
             <p className="mt-2 text-base text-white/65">
               One unified loop connecting citizens, AI vision pipelines, municipal officers, and
@@ -712,6 +732,22 @@ export default function HomePage() {
             heightClass="h-full"
             roundedClass="rounded-none border-0"
           />
+        </div>
+
+        {/* Top-Right GIS Telemetry HUD Strip */}
+        <div className="ms-liquid-glass pointer-events-auto absolute top-6 right-16 z-20 hidden items-center gap-4 rounded-full px-4 py-2 text-xs lg:flex">
+          <span className="inline-flex items-center gap-2 font-mono text-[11px] text-white/85">
+            <span className="radar-dot h-2 w-2 rounded-full bg-[#30d158]" />
+            {cityConfig.authority} LIVE GIS
+          </span>
+          <span className="h-3.5 w-px bg-white/15" />
+          <span className="font-mono text-[11px] text-[#64d2ff]">
+            {hotspots.length} DBSCAN clusters
+          </span>
+          <span className="h-3.5 w-px bg-white/15" />
+          <span className="font-mono text-[11px] text-white/75">
+            Avg urgency {summary?.avg_urgency ?? 0}/100
+          </span>
         </div>
 
         {/* Floating Apple Maps iOS 26 Liquid Glass Sheet */}
@@ -990,9 +1026,14 @@ export default function HomePage() {
       >
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div>
-            <h2 className="font-display text-3xl font-semibold text-white">Tracked reports</h2>
+            <span className="font-mono text-[11px] uppercase tracking-[0.18em] text-[#64d2ff]">
+              [ 03 ] Verified Field Ledger
+            </span>
+            <h2 className="mt-2 font-display text-3xl font-semibold text-white">
+              Tracked <em className="font-serif-accent">incidents</em> &amp; proof
+            </h2>
             <p className="mt-1 text-sm text-white/60">
-              {feedReports.length} of {reports.length} Bengaluru civic reports, ranked by AI urgency.
+              {feedReports.length} of {reports.length} {cityConfig.name} civic reports, ranked by AI urgency.
             </p>
           </div>
           <div className="flex flex-wrap items-center gap-2">
@@ -1046,15 +1087,24 @@ export default function HomePage() {
                       <img
                         src={imgSrc}
                         alt={r.title}
-                        className="h-full w-full object-cover transition duration-500 ease-out group-hover:scale-[1.04]"
+                        className="h-full w-full object-cover transition duration-700 ease-out group-hover:scale-[1.06]"
                       />
                     )}
                     <div className="absolute inset-x-0 bottom-0 h-20 bg-gradient-to-t from-black/85 to-transparent" />
-                    <div className="absolute top-3 left-3">
+                    <div className="absolute top-3 left-3 flex items-center gap-1.5">
                       <SeverityBadge severity={r.severity} />
+                      {r.warranty_breach && (
+                        <span className="rounded-full border border-rose-400/45 bg-rose-500/80 px-2 py-0.5 text-[10px] font-semibold text-white backdrop-blur-md">
+                          Warranty Hold
+                        </span>
+                      )}
                     </div>
                     <span className="vg-pill absolute top-3 right-3 px-2.5 py-0.5 font-mono text-[11px] text-white">
                       {r.urgency_score}
+                    </span>
+                    <span className="ms-mcard-pill absolute right-3 bottom-3" aria-hidden="true">
+                      <span className="ms-mcard-pill__label">Inspect proof</span>
+                      <ArrowRight className="h-3.5 w-3.5" />
                     </span>
                   </div>
 
@@ -1080,6 +1130,9 @@ export default function HomePage() {
           })}
         </div>
       </section>
+
+      {/* ACT 5: CLOSING ARCHITECTURE & PARTICLE WAVE STAGE */}
+      <ClosingStageBanner />
     </div>
   );
 }

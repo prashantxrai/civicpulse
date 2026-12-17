@@ -6,6 +6,7 @@ const cspPolicy = [
   "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
   "font-src 'self' https://fonts.gstatic.com data:",
   "img-src 'self' data: blob: https://tile.openstreetmap.org https://*.tile.openstreetmap.org https://*.public.blob.vercel-storage.com",
+  "media-src 'self' https://d8j0ntlcm91z4.cloudfront.net blob:",
   "connect-src 'self' https://tile.openstreetmap.org https://*.tile.openstreetmap.org https://*.public.blob.vercel-storage.com",
   "worker-src 'self'",
   "manifest-src 'self'",

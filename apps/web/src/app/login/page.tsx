@@ -49,8 +49,11 @@ export default function LoginPage() {
   return (
     <div className="mx-auto max-w-4xl space-y-6 px-4 pt-24 pb-24 sm:px-6 md:pb-12">
       <div className="border-b border-white/10 pb-5">
-        <h1 className="font-display text-2xl font-bold text-white sm:text-3xl">
-          Sign in to CivicPulse
+        <span className="font-mono text-[10px] uppercase tracking-[0.2em] text-[#64d2ff]">
+          [ Access Control ] Municipal RBAC
+        </span>
+        <h1 className="mt-1.5 font-display text-3xl font-semibold text-white sm:text-4xl">
+          Sign in to <em className="font-serif-accent">CivicPulse</em>
         </h1>
         <p className="mt-1 text-sm text-slate-400">
           Switch instantly between demo municipal roles or authenticate with JWT credentials.

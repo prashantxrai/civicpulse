@@ -446,13 +446,275 @@ h3,
   animation: radarPing 2.2s ease-out infinite;
 }
 
+/* Studio Typography & Film Grain Overlay */
+.font-serif-accent {
+  font-family: "Instrument Serif", Georgia, "Times New Roman", serif;
+  font-style: italic;
+  font-weight: 400;
+  font-size: 1.08em;
+  letter-spacing: -0.03em;
+  color: #a9bed8;
+}
+
+.ms-grain {
+  position: fixed;
+  inset: 0;
+  z-index: 90;
+  pointer-events: none;
+  opacity: 0.04;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)' opacity='1'/%3E%3C/svg%3E");
+}
+
+/* Liquid-Glass Luminance Hairline Rim */
+.ms-liquid-glass {
+  position: relative;
+  border: none;
+  background: rgba(16, 22, 36, 0.36);
+  backdrop-filter: blur(24px) saturate(190%);
+  -webkit-backdrop-filter: blur(24px) saturate(190%);
+  box-shadow:
+    0 24px 56px -18px rgba(0, 0, 0, 0.62),
+    inset 0 1px 1px rgba(255, 255, 255, 0.14);
+}
+
+.ms-liquid-glass::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: 1.25px;
+  pointer-events: none;
+  background: linear-gradient(
+    180deg,
+    rgba(255, 255, 255, 0.44) 0%,
+    rgba(255, 255, 255, 0.14) 22%,
+    rgba(255, 255, 255, 0) 44%,
+    rgba(255, 255, 255, 0) 58%,
+    rgba(255, 255, 255, 0.14) 80%,
+    rgba(255, 255, 255, 0.38) 100%
+  );
+  -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  mask-composite: exclude;
+}
+
+/* Text-Roll Primary CTA Button with Rotating Arrow Chip */
+.ms-btn-roll {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 46px;
+  padding: 6px 6px 6px 22px;
+  border-radius: 9999px;
+  background: linear-gradient(180deg, #ffffff 0%, #e6eefc 55%, #cfdef5 100%);
+  color: #090d16;
+  font-weight: 600;
+  font-size: 0.9375rem;
+  letter-spacing: -0.02em;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.95),
+    0 0 28px rgba(100, 210, 255, 0.28),
+    0 12px 30px -10px rgba(0, 0, 0, 0.65);
+  transition: transform 280ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 280ms ease;
+}
+
+.ms-btn-roll:hover {
+  transform: translateY(-2px);
+  box-shadow:
+    inset 0 1px 0 #ffffff,
+    0 0 36px rgba(100, 210, 255, 0.45),
+    0 16px 36px -10px rgba(0, 0, 0, 0.75);
+}
+
+.ms-btn-roll:active {
+  transform: scale(0.97);
+}
+
+.ms-btn-roll__label {
+  display: block;
+  height: 20px;
+  line-height: 20px;
+  overflow: hidden;
+}
+
+.ms-btn-roll__inner {
+  display: flex;
+  flex-direction: column;
+  transition: transform 480ms cubic-bezier(0.25, 0.1, 0.25, 1);
+}
+
+.ms-btn-roll__inner > span {
+  display: block;
+  height: 20px;
+  white-space: nowrap;
+}
+
+.ms-btn-roll:hover .ms-btn-roll__inner,
+.ms-btn-roll:focus-visible .ms-btn-roll__inner {
+  transform: translateY(-50%);
+}
+
+.ms-btn-roll__chip {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 9999px;
+  background: #0a84ff;
+  color: #ffffff;
+  flex: none;
+  box-shadow: 0 4px 12px rgba(10, 132, 255, 0.45);
+}
+
+.ms-btn-roll__chip svg {
+  transition: transform 480ms cubic-bezier(0.25, 0.1, 0.25, 1);
+}
+
+.ms-btn-roll:hover .ms-btn-roll__chip svg,
+.ms-btn-roll:focus-visible .ms-btn-roll__chip svg {
+  transform: rotate(-45deg);
+}
+
+/* Frosted Sweep-Shine Ghost Action Button */
+.ms-btn-ghost {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 46px;
+  padding: 0 22px;
+  border-radius: 9999px;
+  color: #ffffff;
+  font-weight: 500;
+  font-size: 0.9375rem;
+  letter-spacing: -0.015em;
+  border: 1px solid rgba(255, 255, 255, 0.26);
+  background: linear-gradient(
+    135deg,
+    rgba(255, 255, 255, 0.14),
+    rgba(10, 15, 28, 0.52) 48%,
+    rgba(100, 210, 255, 0.12)
+  );
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22);
+  transition: border-color 300ms ease, box-shadow 300ms ease, transform 220ms ease;
+}
+
+.ms-btn-ghost::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background: linear-gradient(
+    115deg,
+    transparent 20%,
+    rgba(255, 255, 255, 0.28) 50%,
+    transparent 80%
+  );
+  transform: translateX(-130%);
+  transition: transform 650ms ease;
+}
+
+.ms-btn-ghost:hover::after {
+  transform: translateX(130%);
+}
+
+.ms-btn-ghost:hover {
+  border-color: rgba(168, 224, 255, 0.7);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.34),
+    0 0 26px rgba(100, 210, 255, 0.24);
+}
+
+/* Expanding Corner Pill & 700ms Media Zoom on Cards */
+.ms-mcard-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 6px;
+  height: 30px;
+  width: 30px;
+  padding: 0 7px;
+  border-radius: 9999px;
+  overflow: hidden;
+  background: rgba(255, 255, 255, 0.92);
+  color: #090d16;
+  font-size: 11px;
+  font-weight: 600;
+  white-space: nowrap;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.38);
+  transition: width 320ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.group:hover .ms-mcard-pill {
+  width: 112px;
+}
+
+.ms-mcard-pill__label {
+  opacity: 0;
+  transform: translateX(4px);
+  transition: opacity 220ms ease 80ms, transform 220ms ease 80ms;
+}
+
+.group:hover .ms-mcard-pill__label {
+  opacity: 1;
+  transform: none;
+}
+
+.ms-mcard-pill svg {
+  flex: none;
+  transition: transform 320ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.group:hover .ms-mcard-pill svg {
+  transform: rotate(-45deg);
+}
+
+/* Opposing Seamless Corridor Marquees */
+@keyframes msMarquee {
+  from {
+    transform: translate3d(0, 0, 0);
+  }
+  to {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+.ms-marquee-track {
+  display: flex;
+  width: max-content;
+  animation: msMarquee 42s linear infinite;
+}
+
+.ms-marquee-track--reverse {
+  animation-direction: reverse;
+  animation-duration: 48s;
+}
+
+.ms-marquee-group:hover .ms-marquee-track {
+  animation-play-state: paused;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .vg-btn-primary,
-  .vg-btn-glass {
+  .vg-btn-glass,
+  .ms-btn-roll,
+  .ms-btn-roll__inner,
+  .ms-btn-roll__chip svg,
+  .ms-btn-ghost::after,
+  .ms-mcard-pill {
     transition: none !important;
   }
   .scan-sweep-line,
-  .radar-dot {
+  .radar-dot,
+  .ms-marquee-track {
     animation: none !important;
   }
 }
