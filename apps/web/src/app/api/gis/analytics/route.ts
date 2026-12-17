@@ -1,4 +1,6 @@
-import { NextResponse } from 'next/server';
+import { NextRequest, NextResponse } from 'next/server';
+import { CITIES, cityNameFromParam, normalizeCityParam } from '@/lib/cities';
+import type { ContractorMetric } from '@/lib/api';
 import { isGeminiEnabled } from '@/lib/server/ai';
 import { detectHotspots } from '@/lib/server/gis';
 import { loadState, stripEmbedding } from '@/lib/server/store';
@@ -6,9 +8,15 @@ import { loadState, stripEmbedding } from '@/lib/server/store';
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
 
-export async function GET() {
+export async function GET(req: NextRequest) {
   const state = await loadState();
-  const cleanReports = state.reports.map(stripEmbedding);
+  const cityParam = normalizeCityParam(req.nextUrl.searchParams.get('city'));
+  const targetCity = cityNameFromParam(cityParam);
+
+  const cityReports = targetCity
+    ? state.reports.filter((r) => (r.city || 'Bengaluru').toLowerCase() === targetCity.toLowerCase())
+    : state.reports;
+  const cleanReports = cityReports.map(stripEmbedding);
 
   const total = cleanReports.length;
   const resolved = cleanReports.filter((r) => r.status === 'verified_resolved');
@@ -25,6 +33,24 @@ export async function GET() {
   const catMap = new Map<string, { category: string; total: number; open: number; resolved: number }>();
   const sevMap = new Map<string, number>();
   const deptMap = new Map<string, { department: string; total: number; resolved: number; open: number }>();
+  const contractorAcc = new Map<
+    string,
+    {
+      contractor_name: string;
+      tickets_handled: number;
+      verified_count: number;
+      warranty_breaches: number;
+      total_budget_inr: number;
+      scores: number[];
+    }
+  >();
+
+  let dupSuppressed = 0;
+  let warrantyBreaches = 0;
+  let frozenPayoutsInr = 0;
+  let auditedContractValueInr = 0;
+  let slaCompliantCount = 0;
+  const nowMs = Date.now();
 
   for (const r of cleanReports) {
     const c = catMap.get(r.category) || { category: r.category, total: 0, open: 0, resolved: 0 };
@@ -40,9 +66,61 @@ export async function GET() {
     if (r.status === 'verified_resolved') d.resolved++;
     else d.open++;
     deptMap.set(r.department, d);
+
+    const dupCount = Array.isArray(r.ai_analysis?.duplicates) ? r.ai_analysis.duplicates.length : 0;
+    const clusteredSupports = Math.floor(Math.max(0, (r.upvotes || 1) - 1) / 5);
+    dupSuppressed += dupCount + clusteredSupports;
+
+    const cost = r.repair_cost_inr || 0;
+    auditedContractValueInr += cost;
+    if (r.warranty_breach) {
+      warrantyBreaches++;
+      frozenPayoutsInr += cost;
+    }
+
+    const isResolvedLike =
+      r.status === 'verified_resolved' || r.status === 'resolved_pending_verification';
+    if (isResolvedLike ? !r.warranty_breach : !r.sla_deadline || Date.parse(r.sla_deadline) >= nowMs) {
+      slaCompliantCount++;
+    }
+
+    if (r.contractor_name) {
+      const existing = contractorAcc.get(r.contractor_name) || {
+        contractor_name: r.contractor_name,
+        tickets_handled: 0,
+        verified_count: 0,
+        warranty_breaches: 0,
+        total_budget_inr: 0,
+        scores: [],
+      };
+      existing.tickets_handled++;
+      if (isResolvedLike) existing.verified_count++;
+      if (r.warranty_breach) existing.warranty_breaches++;
+      existing.total_budget_inr += cost;
+      if (r.verification_analysis?.verification_score != null) {
+        existing.scores.push(r.verification_analysis.verification_score);
+      }
+      contractorAcc.set(r.contractor_name, existing);
+    }
   }
 
+  const contractors: ContractorMetric[] = [...contractorAcc.values()]
+    .map((c) => ({
+      contractor_name: c.contractor_name,
+      tickets_handled: c.tickets_handled,
+      verified_count: c.verified_count,
+      warranty_breaches: c.warranty_breaches,
+      total_budget_inr: c.total_budget_inr,
+      avg_verification_score:
+        c.scores.length > 0
+          ? Number((c.scores.reduce((s, n) => s + n, 0) / c.scores.length).toFixed(1))
+          : null,
+    }))
+    .sort((a, b) => b.warranty_breaches - a.warranty_breaches || b.tickets_handled - a.tickets_handled);
+
   return NextResponse.json({
+    city: cityParam,
+    cities_active: CITIES.length,
     summary: {
       total_reports: total,
       open_reports: open.length,
@@ -54,6 +132,15 @@ export async function GET() {
       hotspot_count: hotspots.length,
       resolution_rate_pct: total > 0 ? Math.round((resolved.length / total) * 100) : 0,
     },
+    roi: {
+      duplicates_prevented: dupSuppressed,
+      truck_rolls_saved_inr: dupSuppressed * 4200,
+      warranty_breaches: warrantyBreaches,
+      frozen_payouts_inr: frozenPayoutsInr,
+      sla_compliance_pct: total > 0 ? Math.round((slaCompliantCount / total) * 100) : 100,
+      audited_contract_value_inr: auditedContractValueInr,
+    },
+    contractors,
     by_category: [...catMap.values()].sort((a, b) => b.total - a.total),
     by_severity: [...sevMap.entries()].map(([severity, count]) => ({ severity, count })),
     by_department: [...deptMap.values()].sort((a, b) => b.total - a.total),

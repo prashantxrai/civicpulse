@@ -85,6 +85,7 @@ export interface CivicReport {
   ward_id: string;
   ward_name: string;
   ward_zone: string;
+  city?: string;
   address: string;
   lat: number;
   lng: number;
@@ -97,6 +98,12 @@ export interface CivicReport {
   assigned_worker_id: string | null;
   assigned_worker_name: string | null;
   upvotes: number;
+  contractor_name?: string | null;
+  repair_cost_inr?: number | null;
+  warranty_days?: number;
+  warranty_expires_at?: string | null;
+  warranty_breach?: boolean;
+  warranty_parent_code?: string | null;
   sla_deadline: string | null;
   resolved_at: string | null;
   citizen_verified: boolean | null;
@@ -149,7 +156,18 @@ export interface WardMetrics {
   avg_open_urgency: number | null;
 }
 
+export interface ContractorMetric {
+  contractor_name: string;
+  tickets_handled: number;
+  verified_count: number;
+  warranty_breaches: number;
+  total_budget_inr: number;
+  avg_verification_score: number | null;
+}
+
 export interface AnalyticsPayload {
+  city?: string;
+  cities_active?: number;
   summary: {
     total_reports: number;
     open_reports: number;
@@ -161,6 +179,15 @@ export interface AnalyticsPayload {
     hotspot_count: number;
     resolution_rate_pct: number;
   };
+  roi?: {
+    duplicates_prevented: number;
+    truck_rolls_saved_inr: number;
+    warranty_breaches: number;
+    frozen_payouts_inr: number;
+    sla_compliance_pct: number;
+    audited_contract_value_inr: number;
+  };
+  contractors?: ContractorMetric[];
   by_category: Array<{ category: string; total: number; open: number; resolved: number }>;
   by_severity: Array<{ severity: string; count: number }>;
   by_department: Array<{ department: string; total: number; resolved: number; open: number }>;

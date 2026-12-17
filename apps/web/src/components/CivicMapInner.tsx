@@ -100,6 +100,17 @@ export default function CivicMapInner({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
+  const prevCenterKeyRef = useRef<string>(`${center[0].toFixed(4)},${center[1].toFixed(4)},${zoom}`);
+
+  useEffect(() => {
+    const map = mapRef.current;
+    if (!map || pickerMode) return;
+    const key = `${center[0].toFixed(4)},${center[1].toFixed(4)},${zoom}`;
+    if (key === prevCenterKeyRef.current) return;
+    prevCenterKeyRef.current = key;
+    map.flyTo(center, zoom, { duration: 1.0 });
+  }, [center, zoom, pickerMode]);
+
   useEffect(() => {
     const map = mapRef.current;
     if (!map || !pickerMode || !onPickCoords) return;

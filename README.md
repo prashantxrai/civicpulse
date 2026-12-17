@@ -25,10 +25,10 @@ Across Indian cities, citizens deal with infrastructure failures every day — p
 
 | Failure Mode Today | How CivicPulse Solves It |
 |---|---|
-| **Departmental Silos** (Roads, Water, Electrical, Solid Waste disconnected) | Unified command platform routing every issue to the responsible Bengaluru ward and wing automatically |
-| **Duplicate Complaint Floods** drowning critical hazards | **64-dim visual embeddings + Haversine distance** match nearby open reports and prompt citizens to upvote instead of filing duplicates |
-| **Unprioritized Queues** where urgent safety risks wait weeks | **Multimodal Vision AI** classifies 8 civic categories, scores urgency (`0–100`), and attaches SLA deadlines (`6h–96h`) |
-| **Paper Closures Without Proof** | Field engineers must upload **after-repair photography**; AI ROI verification blocks recycled photos and sends a **Web Push** prompt for citizen sign-off or ticket reopen |
+| **Departmental Silos** (Roads, Water, Electrical, Solid Waste disconnected) | Multi-city municipal tenant isolation (**Bengaluru · BBMP**, **Pune · PMC**, **Indore · IMC**) routing every issue to the responsible ward and wing automatically |
+| **Duplicate Complaint Floods** drowning critical hazards | **64-dim visual embeddings + Haversine distance** match nearby open reports and consolidate redundant truck dispatches |
+| **Unprioritized Queues** where urgent safety risks wait weeks | **Multimodal Vision AI** classifies 8 civic categories via web PWA or **WhatsApp Cloud API webhook**, scores urgency (`0–100`), and attaches SLA deadlines |
+| **Zero Warranty Accountability After Bad Repairs** | **Contractor Warranty Ledger** enforces 90–180 day defect windows and automatically freezes escrow payout when a failure recurs within `45 m` |
 
 ---
 
@@ -42,9 +42,10 @@ Across Indian cities, citizens deal with infrastructure failures every day — p
 
 1. **Citizen Reporter (`/report`) & Installable PWA**: Upload or capture street photos (compressed client-side for mobile uploads) with live GPS coordinates. Works offline via an **IndexedDB photo & report queue** that auto-syncs once connectivity returns.
 2. **Multimodal AI Engine**: Powered by **Gemini 3.5 Flash Lite Vision** (with automatic deterministic Edge CV fallback) plus 64-dimensional visual embeddings + spatial proximity for duplicate prevention.
-3. **Live GIS Command Map (`/#live-map`)**: Interactive dark-mode Bengaluru street map displaying severity-coded markers, **DBSCAN geographic hotspot clusters**, ward filters, and priority triage cards.
-4. **Authority Dispatch Console (`/dashboard`)**: Executive SLA KPIs, ward-level health breakdown, category distributions, and 1-click field crew assignment.
-5. **Field Engineering Portal (`/field`) & Citizen Verification (`/reports/[id]`)**: GPS navigation links, repair status updates, after-photo upload with recycled-photo detection, interactive draggable **Before/After slider**, and chronological audit trail.
+3. **Live GIS Command Map (`/#live-map`)**: Interactive dark-mode street map with smooth cross-city `flyTo` switching (**Bengaluru · Pune · Indore**), **DBSCAN hotspot clusters**, ward filters, and priority triage cards.
+4. **Authority Dispatch & Contractor Ledger (`/dashboard`)**: Multi-city ROI KPIs (duplicate dispatches avoided, warranty escrow holds, SLA compliance), vendor scorecard, **formula-safe CSV Audit Export**, and **Printable Executive Brief**.
+5. **WhatsApp Intake Webhook & Simulator (`/report` + `/api/webhooks/whatsapp`)**: Zero-install Meta Cloud API webhook (HMAC-SHA256 verified) plus an interactive simulator inside `/report` wired live to the triage engine.
+6. **Field Engineering Portal (`/field`) & Citizen Verification (`/reports/[id]`)**: GPS navigation links, contractor warranty status badges, after-photo AI verification, draggable **Before/After slider**, and chronological audit trail.
 
 ---
 

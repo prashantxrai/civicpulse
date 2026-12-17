@@ -299,7 +299,7 @@ async function createInitialState(): Promise<CivicPulseState> {
     { id: 'notif-3', user_id: 'usr-field-1', report_id: 'rep-1001', title: 'New Dispatch · CP-2026-1001', body: 'Assigned deep water-filled pothole near 100 Feet Road signal (12h SLA).', is_read: false, created_at: hoursAgo(2) },
   ];
 
-  return {
+  const baseState: CivicPulseState = {
     version: 1,
     nextTicketNum: 1015,
     users,
@@ -310,6 +310,82 @@ async function createInitialState(): Promise<CivicPulseState> {
     upvotes: {},
     pushSubscriptions: [],
   };
+  const { state: upgraded } = await ensureV2State(baseState);
+  return upgraded;
+}
+
+async function ensureV2State(state: CivicPulseState): Promise<{ state: CivicPulseState; upgraded: boolean }> {
+  const { BENGALURU_CONTRACTOR_META, createExtraCityReports, EXTRA_CITY_WARDS } = await import('./multiCitySeed');
+  let upgraded = false;
+
+  for (const ward of state.wards) {
+    if (!ward.city) {
+      ward.city = 'Bengaluru';
+      upgraded = true;
+    }
+  }
+
+  const wardIds = new Set(state.wards.map((w) => w.id));
+  for (const extraWard of EXTRA_CITY_WARDS) {
+    if (!wardIds.has(extraWard.id)) {
+      state.wards.push({ ...extraWard });
+      wardIds.add(extraWard.id);
+      upgraded = true;
+    }
+  }
+
+  for (const report of state.reports) {
+    if (!report.city) {
+      const matchedWard = state.wards.find((w) => w.id === report.ward_id);
+      report.city = matchedWard?.city || 'Bengaluru';
+      upgraded = true;
+    }
+    const meta = BENGALURU_CONTRACTOR_META[report.id];
+    if (meta) {
+      if (!report.contractor_name) {
+        report.contractor_name = meta.contractor_name;
+        upgraded = true;
+      }
+      if (report.repair_cost_inr == null) {
+        report.repair_cost_inr = meta.repair_cost_inr;
+        upgraded = true;
+      }
+      if (meta.warranty_days && !report.warranty_days) {
+        report.warranty_days = meta.warranty_days;
+        if (report.status === 'verified_resolved' && !report.warranty_expires_at) {
+          report.warranty_expires_at = hoursFromNow(meta.warranty_days * 24 - 18);
+        }
+        upgraded = true;
+      }
+      if (meta.warranty_breach && !report.warranty_breach) {
+        report.warranty_breach = true;
+        report.warranty_parent_code = meta.warranty_parent_code;
+        upgraded = true;
+      }
+    }
+  }
+
+  const reportIds = new Set(state.reports.map((r) => r.id));
+  for (const extra of createExtraCityReports()) {
+    if (!reportIds.has(extra.id)) {
+      const embedding = await seedEmbeddingForImage(extra.image_url || '/uploads/seed/pothole_before.png');
+      state.reports.push({ ...extra, embedding });
+      reportIds.add(extra.id);
+      upgraded = true;
+    }
+  }
+
+  if (state.nextTicketNum < 3020) {
+    state.nextTicketNum = 3020;
+    upgraded = true;
+  }
+
+  if ((state.version ?? 1) < 2) {
+    state.version = 2;
+    upgraded = true;
+  }
+
+  return { state, upgraded };
 }
 
 export async function loadState(forceRefresh = false): Promise<CivicPulseState> {
@@ -334,9 +410,10 @@ export async function loadState(forceRefresh = false): Promise<CivicPulseState> 
         });
         if (res.ok) {
           const raw = await res.text();
-          const { state, wasEncrypted } = decryptStatePayload(raw);
-          if (state && Array.isArray(state.reports)) {
-            if (!wasEncrypted || latest.pathname === 'civicpulse/state-v1.json') {
+          const { state: rawState, wasEncrypted } = decryptStatePayload(raw);
+          if (rawState && Array.isArray(rawState.reports)) {
+            const { state, upgraded } = await ensureV2State(rawState);
+            if (!wasEncrypted || latest.pathname === 'civicpulse/state-v1.json' || upgraded) {
               await saveState(state);
             } else {
               memoryCache = { state, loadedAt: Date.now() };
@@ -356,9 +433,14 @@ export async function loadState(forceRefresh = false): Promise<CivicPulseState> 
 
   try {
     const raw = await fs.readFile(LOCAL_STATE_PATH, 'utf8');
-    const { state } = decryptStatePayload(raw);
-    if (state && Array.isArray(state.reports)) {
-      memoryCache = { state, loadedAt: Date.now() };
+    const { state: rawState } = decryptStatePayload(raw);
+    if (rawState && Array.isArray(rawState.reports)) {
+      const { state, upgraded } = await ensureV2State(rawState);
+      if (upgraded) {
+        await saveState(state);
+      } else {
+        memoryCache = { state, loadedAt: Date.now() };
+      }
       return state;
     }
   } catch {

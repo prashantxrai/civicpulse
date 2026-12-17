@@ -155,6 +155,51 @@ export default function ReportDetailPage() {
             </dd>
           </div>
         </dl>
+
+        {(report.contractor_name || report.warranty_days || report.warranty_breach) && (
+          <div
+            className={`mt-4 flex flex-wrap items-center justify-between gap-3 rounded-2xl border px-4 py-3 text-xs ${
+              report.warranty_breach
+                ? 'border-rose-400/35 bg-rose-500/10 text-rose-100'
+                : report.status === 'verified_resolved' && report.warranty_days
+                  ? 'border-emerald-400/30 bg-emerald-500/10 text-emerald-100'
+                  : 'border-white/10 bg-white/[0.04] text-slate-200'
+            }`}
+          >
+            <div className="flex flex-wrap items-center gap-2.5">
+              <span
+                className={`inline-block h-2 w-2 rounded-full ${
+                  report.warranty_breach
+                    ? 'bg-rose-400'
+                    : report.status === 'verified_resolved'
+                      ? 'bg-emerald-400'
+                      : 'bg-sky-400'
+                }`}
+              />
+              <span className="font-semibold text-white">
+                {report.warranty_breach
+                  ? 'Warranty Breach · Payout Frozen'
+                  : report.status === 'verified_resolved' && report.warranty_days
+                    ? `${report.warranty_days}-Day Work Warranty Active`
+                    : 'Assigned Work Order'}
+              </span>
+              {report.contractor_name && (
+                <span className="text-slate-300">· Contractor: {report.contractor_name}</span>
+              )}
+              {report.warranty_parent_code && (
+                <span className="font-mono text-rose-200">
+                  · Recurred near {report.warranty_parent_code}
+                </span>
+              )}
+            </div>
+            {report.repair_cost_inr != null && (
+              <span className="font-mono font-semibold text-white">
+                ₹{report.repair_cost_inr.toLocaleString('en-IN')}
+                {report.warranty_breach ? ' Escrow Hold' : ' Budget'}
+              </span>
+            )}
+          </div>
+        )}
       </section>
 
       {message && (

@@ -65,8 +65,8 @@ await test('GET /api/health returns service status, storage, Gemini & Web Push',
   assert(res.ok, `Expected 200, got ${res.status}`);
   const data = await res.json();
   assert(data.ok === true, 'health ok !== true');
-  assert(data.reports_count >= 14, `Expected >=14 reports, got ${data.reports_count}`);
-  assert(data.wards_count === 8, `Expected 8 wards, got ${data.wards_count}`);
+  assert(data.reports_count >= 24, `Expected >=24 multi-city reports, got ${data.reports_count}`);
+  assert(data.wards_count >= 16, `Expected >=16 multi-city wards, got ${data.wards_count}`);
   assert(data.web_push_enabled === true, 'Expected web_push_enabled === true');
 });
 
@@ -214,6 +214,63 @@ await test('Security: SSRF push endpoint & RBAC/state-regression bypasses blocke
     body: JSON.stringify({ worker_id: 'usr-field-1' }),
   });
   assert(lockRes.status === 409, `Expected 409 closed-ticket guard, got ${lockRes.status}`);
+});
+
+await test('Multi-city tenancy (?city=pune, ?city=indore) & contractor ROI analytics return valid data', async () => {
+  const [puneWardsRes, indoreRepRes, analyticsAllRes] = await Promise.all([
+    netFetch(`${BASE}/api/gis/wards?city=pune`),
+    netFetch(`${BASE}/api/reports?city=indore`),
+    netFetch(`${BASE}/api/gis/analytics?city=all`),
+  ]);
+  assert(puneWardsRes.ok, `Pune wards failed (${puneWardsRes.status})`);
+  const puneData = await puneWardsRes.json();
+  assert(puneData.wards.length === 4, `Expected 4 Pune wards, got ${puneData.wards.length}`);
+
+  assert(indoreRepRes.ok, `Indore reports failed (${indoreRepRes.status})`);
+  const indoreData = await indoreRepRes.json();
+  assert(indoreData.reports.length >= 5, `Expected >=5 Indore reports, got ${indoreData.reports.length}`);
+
+  assert(analyticsAllRes.ok, `All-cities analytics failed (${analyticsAllRes.status})`);
+  const anaData = await analyticsAllRes.json();
+  assert(anaData.cities_active === 3, `Expected 3 active cities, got ${anaData.cities_active}`);
+  assert(anaData.roi && anaData.roi.warranty_breaches >= 3, 'Expected >=3 seeded warranty breaches');
+  assert(Array.isArray(anaData.contractors) && anaData.contractors.length >= 5, 'Expected >=5 contractors in ledger');
+});
+
+await test('WhatsApp Cloud API webhook readiness (GET) & sandbox preview triage (POST)', async () => {
+  const getRes = await netFetch(`${BASE}/api/webhooks/whatsapp`);
+  assert(getRes.ok, `GET /api/webhooks/whatsapp failed (${getRes.status})`);
+  const meta = await getRes.json();
+  assert(meta.status === 'ready', `Unexpected webhook status: ${meta.status}`);
+
+  const postRes = await netFetch(`${BASE}/api/webhooks/whatsapp`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      entry: [
+        {
+          changes: [
+            {
+              value: {
+                messages: [
+                  {
+                    from: '919845011223',
+                    type: 'text',
+                    text: { body: 'Uncovered open manhole near Kothrud Paud Road Pune' },
+                    location: { latitude: 18.5082, longitude: 73.8065 },
+                  },
+                ],
+              },
+            },
+          ],
+        },
+      ],
+    }),
+  });
+  assert(postRes.ok || postRes.status === 201, `POST /api/webhooks/whatsapp failed (${postRes.status})`);
+  const reply = await postRes.json();
+  assert(reply.ok === true && reply.ward?.city === 'Pune', 'Expected Pune triage response');
+  assert(typeof reply.reply_text === 'string' && reply.reply_text.includes('Ward:'), 'Missing formatted reply_text');
 });
 
 if (RUN_WRITE_TESTS) {

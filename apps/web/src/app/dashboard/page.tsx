@@ -15,6 +15,13 @@ import {
   type WorkerSummary,
 } from '@/lib/api';
 import { useAuth } from '@/lib/auth';
+import { CITIES, type CityId } from '@/lib/cities';
+
+function sanitizeCsvCell(val: string | number | boolean | null | undefined): string {
+  const s = val == null ? '' : String(val);
+  const formulaSafe = /^[=+\-@\t\r]/.test(s) ? `'${s}` : s;
+  return `"${formulaSafe.replace(/"/g, '""')}"`;
+}
 
 export default function AuthorityDashboardPage() {
   const { user, loginDemo } = useAuth();
@@ -22,6 +29,7 @@ export default function AuthorityDashboardPage() {
   const [workers, setWorkers] = useState<WorkerSummary[]>([]);
   const [wards, setWards] = useState<WardMetrics[]>([]);
   const [analytics, setAnalytics] = useState<AnalyticsPayload | null>(null);
+  const [selectedCity, setSelectedCity] = useState<CityId | 'all'>('bengaluru');
   const [filterTab, setFilterTab] = useState<'queue' | 'active' | 'verify' | 'resolved'>('queue');
   const [selectedWorker, setSelectedWorker] = useState<Record<string, string>>({});
   const [assigningId, setAssigningId] = useState<string | null>(null);
@@ -29,16 +37,16 @@ export default function AuthorityDashboardPage() {
 
   const loadAll = useCallback(async () => {
     const [repRes, workRes, wardRes, anaRes] = await Promise.all([
-      apiFetch<{ reports: CivicReport[] }>('/api/reports'),
+      apiFetch<{ reports: CivicReport[] }>(`/api/reports?city=${selectedCity}`),
       apiFetch<{ workers: WorkerSummary[] }>('/api/auth/workers'),
-      apiFetch<{ wards: WardMetrics[] }>('/api/gis/wards'),
-      apiFetch<AnalyticsPayload>('/api/gis/analytics'),
+      apiFetch<{ wards: WardMetrics[] }>(`/api/gis/wards?city=${selectedCity}`),
+      apiFetch<AnalyticsPayload>(`/api/gis/analytics?city=${selectedCity}`),
     ]);
     setReports(repRes.reports);
     setWorkers(workRes.workers);
     setWards(wardRes.wards);
     setAnalytics(anaRes);
-  }, []);
+  }, [selectedCity]);
 
   useEffect(() => {
     loadAll();
@@ -79,33 +87,121 @@ export default function AuthorityDashboardPage() {
 
   const maxCatTotal = Math.max(1, ...(analytics?.by_category.map((c) => c.total) || [1]));
 
+  const handleExportCsv = () => {
+    const headers = [
+      'Ticket Code',
+      'City',
+      'Ward',
+      'Category',
+      'Severity',
+      'Urgency Score',
+      'Status',
+      'Contractor',
+      'Repair Budget INR',
+      'Warranty Days',
+      'Warranty Breach',
+      'Warranty Parent',
+      'Created At',
+    ];
+    const rows = reports.map((r) => [
+      r.ticket_code,
+      r.city || 'Bengaluru',
+      r.ward_name,
+      CATEGORY_LABELS[r.category] || r.category,
+      r.severity,
+      r.urgency_score,
+      r.status,
+      r.contractor_name || 'Municipal Crew',
+      r.repair_cost_inr ?? 0,
+      r.warranty_days ?? '',
+      r.warranty_breach ? 'YES_HOLD' : 'NO',
+      r.warranty_parent_code || '',
+      r.created_at,
+    ]);
+    const csv = [headers, ...rows]
+      .map((row) => row.map((cell) => sanitizeCsvCell(cell)).join(','))
+      .join('\n');
+    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `civicpulse-${selectedCity}-audit-${new Date().toISOString().slice(0, 10)}.csv`;
+    a.click();
+    URL.revokeObjectURL(url);
+  };
+
   return (
     <div className="mx-auto max-w-[1440px] space-y-6 px-4 pt-24 pb-24 sm:px-6 md:pb-12">
-      <div className="flex flex-col justify-between gap-4 border-b border-white/10 pb-5 sm:flex-row sm:items-end">
+      <div className="flex flex-col justify-between gap-4 border-b border-white/10 pb-5 lg:flex-row lg:items-end">
         <div>
+          <div className="mb-2 flex flex-wrap items-center gap-1.5 print:hidden">
+            {CITIES.map((c) => (
+              <button
+                key={c.id}
+                type="button"
+                onClick={() => setSelectedCity(c.id)}
+                className={`cursor-pointer rounded-full px-3 py-1 text-xs font-medium transition ${
+                  selectedCity === c.id
+                    ? 'bg-sky-400 text-slate-950 font-semibold'
+                    : 'border border-white/12 bg-white/[0.04] text-slate-300 hover:bg-white/10 hover:text-white'
+                }`}
+              >
+                {c.name} · {c.authority}
+              </button>
+            ))}
+            <button
+              type="button"
+              onClick={() => setSelectedCity('all')}
+              className={`cursor-pointer rounded-full px-3 py-1 text-xs font-medium transition ${
+                selectedCity === 'all'
+                  ? 'bg-white text-slate-950 font-semibold'
+                  : 'border border-white/12 bg-white/[0.04] text-slate-300 hover:bg-white/10 hover:text-white'
+              }`}
+            >
+              All 3 Cities
+            </button>
+          </div>
           <h1 className="font-display text-2xl font-bold text-white sm:text-3xl">
             Authority dispatch
           </h1>
           <p className="mt-1 text-sm text-slate-400">
-            Assign field engineers, inspect ward health, and track resolution throughput.
+            Assign field engineers, enforce contractor defect warranties, and export audit briefs.
           </p>
         </div>
 
-        {user?.role !== 'authority' ? (
-          <button
-            type="button"
-            onClick={() => loginDemo('authority')}
-            className="vg-btn-primary"
-          >
-            <ShieldCheck className="h-4 w-4" />
-            Switch to authority
+        <div className="flex flex-wrap items-center gap-2 print:hidden">
+          <button type="button" onClick={handleExportCsv} className="vg-btn-glass min-h-9 px-3.5 text-xs">
+            <svg viewBox="0 0 24 24" className="h-3.5 w-3.5 fill-none stroke-current" strokeWidth={2}>
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+              <polyline points="7 10 12 15 17 10" />
+              <line x1="12" y1="15" x2="12" y2="3" />
+            </svg>
+            Export Audit CSV
           </button>
-        ) : (
-          <div className="vg-pill inline-flex items-center gap-2 px-4 py-2 text-xs text-slate-200">
-            <ShieldCheck className="h-3.5 w-3.5 text-sky-400" />
-            {user.name}
-          </div>
-        )}
+          <button type="button" onClick={() => window.print()} className="vg-btn-glass min-h-9 px-3.5 text-xs">
+            <svg viewBox="0 0 24 24" className="h-3.5 w-3.5 fill-none stroke-current" strokeWidth={2}>
+              <polyline points="6 9 6 2 18 2 18 9" />
+              <path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2" />
+              <rect x="6" y="14" width="12" height="8" />
+            </svg>
+            Print Brief
+          </button>
+          {user?.role !== 'authority' ? (
+            <button
+              type="button"
+              onClick={() => loginDemo('authority')}
+              className="vg-btn-primary min-h-9 text-xs"
+            >
+              <ShieldCheck className="h-4 w-4" />
+              Switch to authority
+            </button>
+          ) : (
+            <div className="vg-pill inline-flex items-center gap-2 px-4 py-2 text-xs text-slate-200">
+              <ShieldCheck className="h-3.5 w-3.5 text-sky-400" />
+              {user.name}
+            </div>
+          )}
+        </div>
       </div>
 
       {banner && (
@@ -139,6 +235,42 @@ export default function AuthorityDashboardPage() {
           <p className="mt-2 font-mono text-3xl font-semibold text-emerald-400">
             <AnimatedCounter value={analytics?.summary.resolution_rate_pct ?? 0} suffix="%" />
           </p>
+        </div>
+      </section>
+
+      {/* ROI & Warranty Impact Strip */}
+      <section className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+        <div className="vg-panel p-4">
+          <p className="text-[11px] uppercase tracking-wider text-slate-400">Duplicate truck rolls saved</p>
+          <p className="mt-1.5 font-mono text-2xl font-semibold text-sky-300">
+            ₹{(analytics?.roi?.truck_rolls_saved_inr ?? 0).toLocaleString('en-IN')}
+          </p>
+          <p className="mt-0.5 text-[11px] text-slate-400">
+            {analytics?.roi?.duplicates_prevented ?? 0} clustered dispatches avoided
+          </p>
+        </div>
+        <div className="vg-panel p-4">
+          <p className="text-[11px] uppercase tracking-wider text-slate-400">Warranty payouts frozen</p>
+          <p className="mt-1.5 font-mono text-2xl font-semibold text-rose-400">
+            ₹{(analytics?.roi?.frozen_payouts_inr ?? 0).toLocaleString('en-IN')}
+          </p>
+          <p className="mt-0.5 text-[11px] text-slate-400">
+            {analytics?.roi?.warranty_breaches ?? 0} repeat-failure breach hold(s)
+          </p>
+        </div>
+        <div className="vg-panel p-4">
+          <p className="text-[11px] uppercase tracking-wider text-slate-400">SLA compliance</p>
+          <p className="mt-1.5 font-mono text-2xl font-semibold text-emerald-400">
+            {analytics?.roi?.sla_compliance_pct ?? 100}%
+          </p>
+          <p className="mt-0.5 text-[11px] text-slate-400">Within target response window</p>
+        </div>
+        <div className="vg-panel p-4">
+          <p className="text-[11px] uppercase tracking-wider text-slate-400">Audited contract book</p>
+          <p className="mt-1.5 font-mono text-2xl font-semibold text-white">
+            ₹{(analytics?.roi?.audited_contract_value_inr ?? 0).toLocaleString('en-IN')}
+          </p>
+          <p className="mt-0.5 text-[11px] text-slate-400">Tracked across active civic work orders</p>
         </div>
       </section>
 
@@ -330,6 +462,74 @@ export default function AuthorityDashboardPage() {
               </tbody>
             </table>
           </div>
+        </div>
+      </section>
+
+      {/* Contractor Warranty & Accountability Ledger */}
+      <section className="vg-panel p-6">
+        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-white/10 pb-3">
+          <div>
+            <h2 className="text-base font-semibold text-white">
+              Contractor warranty &amp; accountability ledger
+            </h2>
+            <p className="text-xs text-slate-400">
+              Any repeat defect within 45 m inside a 180-day SLA automatically freezes contractor escrow release.
+            </p>
+          </div>
+          <span className="vg-pill px-3 py-1 font-mono text-xs text-slate-300">
+            {analytics?.contractors?.length ?? 0} empaneled vendors
+          </span>
+        </div>
+
+        <div className="mt-3 overflow-x-auto">
+          <table className="w-full text-left text-xs">
+            <thead className="border-b border-white/10 text-slate-400">
+              <tr>
+                <th className="pb-2.5 font-medium">Contractor</th>
+                <th className="pb-2.5 text-right font-medium">Tickets</th>
+                <th className="pb-2.5 text-right font-medium">Verified</th>
+                <th className="pb-2.5 text-right font-medium">Warranty Breaches</th>
+                <th className="pb-2.5 text-right font-medium">AI Proof Score</th>
+                <th className="pb-2.5 text-right font-medium">Audited Budget</th>
+                <th className="pb-2.5 text-right font-medium">Standing</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-white/8">
+              {(analytics?.contractors || []).map((c) => (
+                <tr key={c.contractor_name} className="hover:bg-white/[0.03]">
+                  <td className="py-3 font-medium text-white">{c.contractor_name}</td>
+                  <td className="py-3 text-right font-mono text-slate-200">{c.tickets_handled}</td>
+                  <td className="py-3 text-right font-mono text-emerald-400">{c.verified_count}</td>
+                  <td className="py-3 text-right font-mono">
+                    {c.warranty_breaches > 0 ? (
+                      <span className="rounded-full bg-rose-500/20 px-2 py-0.5 text-rose-300">
+                        {c.warranty_breaches} Breach
+                      </span>
+                    ) : (
+                      <span className="text-slate-500">0</span>
+                    )}
+                  </td>
+                  <td className="py-3 text-right font-mono text-sky-300">
+                    {c.avg_verification_score != null ? `${c.avg_verification_score}%` : '—'}
+                  </td>
+                  <td className="py-3 text-right font-mono text-slate-200">
+                    ₹{c.total_budget_inr.toLocaleString('en-IN')}
+                  </td>
+                  <td className="py-3 text-right">
+                    {c.warranty_breaches > 0 ? (
+                      <span className="rounded-full border border-rose-400/35 bg-rose-500/15 px-2.5 py-0.5 text-[11px] font-medium text-rose-200">
+                        Escrow Hold
+                      </span>
+                    ) : (
+                      <span className="rounded-full border border-emerald-400/30 bg-emerald-500/15 px-2.5 py-0.5 text-[11px] font-medium text-emerald-200">
+                        Compliant
+                      </span>
+                    )}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
         </div>
       </section>
     </div>

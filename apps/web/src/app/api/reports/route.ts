@@ -2,7 +2,8 @@ import crypto from 'node:crypto';
 import { NextRequest, NextResponse } from 'next/server';
 import { analyzeReportImage, computeImageEmbedding, findDuplicates } from '@/lib/server/ai';
 import { extractBearerToken, verifyToken } from '@/lib/server/auth';
-import { findNearestWard } from '@/lib/server/gis';
+import { cityNameFromParam, normalizeCityParam } from '@/lib/cities';
+import { findNearestWard, haversineMeters } from '@/lib/server/gis';
 import { saveUploadedPhoto, UploadValidationError } from '@/lib/server/media';
 import { checkRateLimit, getClientIp } from '@/lib/server/rateLimit';
 import { loadState, pushNotification, saveState, stripEmbedding } from '@/lib/server/store';
@@ -12,7 +13,9 @@ export const dynamic = 'force-dynamic';
 
 export async function GET(req: NextRequest) {
   const state = await loadState();
-  const { searchParams } = req.nextUrl;
+  const searchParams = req.nextUrl.searchParams;
+  const cityParam = normalizeCityParam(searchParams.get('city'));
+  const targetCity = cityNameFromParam(cityParam);
   const category = searchParams.get('category');
   const severity = searchParams.get('severity');
   const status = searchParams.get('status');
@@ -20,6 +23,10 @@ export async function GET(req: NextRequest) {
   const search = (searchParams.get('search') || '').trim().toLowerCase();
 
   let list = state.reports.map(stripEmbedding);
+
+  if (targetCity) {
+    list = list.filter((r) => (r.city || 'Bengaluru').toLowerCase() === targetCity.toLowerCase());
+  }
 
   if (category && category !== 'all') list = list.filter((r) => r.category === category);
   if (severity && severity !== 'all') list = list.filter((r) => r.severity === severity);
@@ -118,6 +125,17 @@ export async function POST(req: NextRequest) {
   });
 
   const ward = findNearestWard(lat, lng, state.wards);
+  const nowMs = Date.now();
+  const warrantyParent = state.reports.find((r) => {
+    if (r.status !== 'verified_resolved' || r.category !== category) return false;
+    if (!r.warranty_expires_at || Date.parse(r.warranty_expires_at) <= nowMs) return false;
+    return haversineMeters(lat, lng, r.lat, r.lng) <= 45;
+  });
+  const baseUrgency = analysis.urgency_score ?? 80;
+  const finalUrgency = warrantyParent
+    ? Math.min(98, Number((baseUrgency + 8).toFixed(1)))
+    : baseUrgency;
+
   const ticketNum = state.nextTicketNum++;
   const id = `rep-${ticketNum}`;
   const ticketCode = `CP-2026-${ticketNum}`;
@@ -128,12 +146,13 @@ export async function POST(req: NextRequest) {
   const newReport = {
     id,
     ticket_code: ticketCode,
+    city: ward.city || 'Bengaluru',
     title: titleInput || analysis.suggested_title || 'Civic issue reported',
     description: description || analysis.summary || 'Reported via CivicPulse Citizen Reporter.',
     category,
     severity,
-    urgency_score: analysis.urgency_score ?? 80,
-    is_urgent: severity === 'critical' || (analysis.urgency_score ?? 80) >= 85,
+    urgency_score: finalUrgency,
+    is_urgent: severity === 'critical' || finalUrgency >= 85 || Boolean(warrantyParent),
     status: 'triaged' as const,
     department: analysis.department || 'Municipal Operations',
     ward_id: ward.id,
@@ -151,6 +170,11 @@ export async function POST(req: NextRequest) {
     assigned_worker_id: null,
     assigned_worker_name: null,
     upvotes: 1,
+    contractor_name: warrantyParent?.contractor_name,
+    repair_cost_inr: warrantyParent?.repair_cost_inr ?? 35000,
+    warranty_days: warrantyParent?.warranty_days,
+    warranty_breach: Boolean(warrantyParent),
+    warranty_parent_code: warrantyParent?.ticket_code,
     sla_deadline: slaDeadline,
     resolved_at: null,
     citizen_verified: null,
@@ -162,9 +186,10 @@ export async function POST(req: NextRequest) {
 
   state.reports.unshift(newReport);
   if (state.reports.length > 120) {
-    // Preserve core seeded reports when pruning old overflow entries
-    const keepSeed = state.reports.filter((r) => /^rep-10(0[1-9]|1[0-4])$/.test(r.id));
-    const live = state.reports.filter((r) => !/^rep-10(0[1-9]|1[0-4])$/.test(r.id)).slice(0, 100);
+    // Preserve core seeded reports across cities when pruning overflow entries
+    const keepRegex = /^rep-(10(0[1-9]|1[0-4])|pnq-\d+|idr-\d+)$/;
+    const keepSeed = state.reports.filter((r) => keepRegex.test(r.id));
+    const live = state.reports.filter((r) => !keepRegex.test(r.id)).slice(0, 100);
     state.reports = [...live, ...keepSeed];
   }
   state.events = state.events.slice(0, 400);
@@ -188,6 +213,14 @@ export async function POST(req: NextRequest) {
       title: `New ${severity.toUpperCase()} Report · ${ward.name}`,
       body: `${ticketCode}: ${newReport.title} (AI urgency ${newReport.urgency_score}/100)`,
     });
+    if (warrantyParent) {
+      await pushNotification(state, {
+        user_id: authUser.id,
+        report_id: id,
+        title: `Warranty Breach Alert · ${warrantyParent.contractor_name || ward.name}`,
+        body: `${ticketCode} recurred within 45m of active warranty ticket ${warrantyParent.ticket_code}. Contractor payout frozen.`,
+      });
+    }
   }
 
   await saveState(state);

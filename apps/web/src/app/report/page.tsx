@@ -18,6 +18,7 @@ import { CivicMap } from '@/components/CivicMap';
 import { enqueueOfflineReport } from '@/components/PwaManager';
 import { compressImageFile } from '@/lib/imageCompress';
 import { SeverityBadge } from '@/components/StatusBadge';
+import { WhatsAppSimulator } from '@/components/WhatsAppSimulator';
 import {
   API_BASE,
   apiFetch,
@@ -108,6 +109,7 @@ export default function ReportIssuePage() {
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [mergedSuccess, setMergedSuccess] = useState<string | null>(null);
+  const [showWhatsAppBot, setShowWhatsAppBot] = useState(false);
 
   const runAiAnalysis = useCallback(
     async (file: File | null, t: string, d: string, c: { lat: number; lng: number }) => {
@@ -280,7 +282,7 @@ export default function ReportIssuePage() {
           </p>
         </div>
 
-        <div className="flex shrink-0 flex-wrap items-center gap-2 lg:flex-nowrap">
+        <div className="flex flex-wrap items-center gap-2">
           <span className="text-xs text-slate-400 whitespace-nowrap">Sample:</span>
           {SAMPLE_SCENARIOS.map((s) => (
             <button
@@ -292,8 +294,29 @@ export default function ReportIssuePage() {
               {s.label}
             </button>
           ))}
+          <button
+            type="button"
+            onClick={() => setShowWhatsAppBot((v) => !v)}
+            className={`vg-btn-glass min-h-8 px-3 text-xs ${
+              showWhatsAppBot
+                ? 'border-emerald-400/45 bg-emerald-500/20 text-emerald-200'
+                : 'text-emerald-300'
+            }`}
+          >
+            WhatsApp Bot
+          </button>
         </div>
       </div>
+
+      {showWhatsAppBot && (
+        <WhatsAppSimulator
+          onClose={() => setShowWhatsAppBot(false)}
+          onFillForm={({ description: d, lat, lng }) => {
+            setDescription(d);
+            setCoords({ lat, lng });
+          }}
+        />
+      )}
 
       {mergedSuccess && (
         <div

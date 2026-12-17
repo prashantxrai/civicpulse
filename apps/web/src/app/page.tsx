@@ -41,6 +41,7 @@ import {
   type WardMetrics,
 } from '@/lib/api';
 import { useAuth } from '@/lib/auth';
+import { CITIES, getCityConfig, type CityId } from '@/lib/cities';
 
 gsap.registerPlugin(useGSAP, ScrollTrigger);
 
@@ -58,6 +59,7 @@ export default function HomePage() {
   const [category, setCategory] = useState('all');
   const [severity, setSeverity] = useState('all');
   const [status, setStatus] = useState('all');
+  const [activeCity, setActiveCity] = useState<CityId>('bengaluru');
   const [wardId, setWardId] = useState('all');
   const [search, setSearch] = useState('');
   const [showHotspots, setShowHotspots] = useState(true);
@@ -70,10 +72,21 @@ export default function HomePage() {
   const [heroPaused, setHeroPaused] = useState(false);
   const [feedMode, setFeedMode] = useState<'all' | 'urgent' | 'verified'>('all');
 
+  const cityConfig = getCityConfig(activeCity);
+
+  const handleCityChange = (nextCity: CityId) => {
+    if (nextCity === activeCity) return;
+    setActiveCity(nextCity);
+    setWardId('all');
+    setSelectedReportId(null);
+    setHeroSlideIdx(0);
+  };
+
   const loadData = useCallback(async () => {
     setLoading(true);
     try {
       const qs = new URLSearchParams();
+      qs.set('city', activeCity);
       if (category !== 'all') qs.set('category', category);
       if (severity !== 'all') qs.set('severity', severity);
       if (status !== 'all') qs.set('status', status);
@@ -82,8 +95,8 @@ export default function HomePage() {
 
       const [repRes, wardRes, anaRes] = await Promise.all([
         apiFetch<{ reports: CivicReport[] }>(`/api/reports?${qs.toString()}`),
-        apiFetch<{ wards: WardMetrics[] }>('/api/gis/wards'),
-        apiFetch<AnalyticsPayload>('/api/gis/analytics'),
+        apiFetch<{ wards: WardMetrics[] }>(`/api/gis/wards?city=${activeCity}`),
+        apiFetch<AnalyticsPayload>(`/api/gis/analytics?city=${activeCity}`),
       ]);
       setReports(repRes.reports);
       setWards(wardRes.wards);
@@ -94,7 +107,7 @@ export default function HomePage() {
     } finally {
       setLoading(false);
     }
-  }, [category, severity, status, wardId, search]);
+  }, [activeCity, category, severity, status, wardId, search]);
 
   useEffect(() => {
     loadData();
@@ -223,7 +236,7 @@ export default function HomePage() {
               <div className="hero-stagger flex flex-wrap items-center gap-2.5">
                 <span className="vg-pill inline-flex items-center gap-2 px-3.5 py-1.5 text-xs font-medium text-white">
                   <span className="radar-dot h-2 w-2 rounded-full bg-[#30d158] shadow-[0_0_10px_#30d158]" />
-                  Bengaluru Municipal Intelligence
+                  {cityConfig.name} Municipal Intelligence · {cityConfig.authority}
                 </span>
                 {analytics?.ai_engine.reachable && (
                   <span className="vg-pill inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-[#64d2ff]">
@@ -231,6 +244,23 @@ export default function HomePage() {
                     AI Vision Online
                   </span>
                 )}
+              </div>
+
+              <div className="hero-stagger flex flex-wrap items-center gap-1.5" role="group" aria-label="Select city tenant">
+                {CITIES.map((c) => (
+                  <button
+                    key={c.id}
+                    type="button"
+                    onClick={() => handleCityChange(c.id)}
+                    className={`cursor-pointer rounded-full px-3.5 py-1.5 text-xs font-medium transition ${
+                      activeCity === c.id
+                        ? 'bg-[#64d2ff] font-semibold text-slate-950 shadow-[0_0_20px_rgba(100,210,255,0.45)]'
+                        : 'border border-white/15 bg-white/[0.06] text-white/80 hover:bg-white/15 hover:text-white'
+                    }`}
+                  >
+                    {c.name} · {c.authority}
+                  </button>
+                ))}
               </div>
 
               <h1 className="hero-stagger font-display text-5xl font-semibold leading-[1.02] tracking-[-0.04em] text-white sm:text-6xl xl:text-[72px]">
@@ -397,7 +427,9 @@ export default function HomePage() {
               <p className="mt-1 font-mono text-3xl font-semibold text-[#64d2ff]">
                 <AnimatedCounter value={summary?.hotspot_count} />
               </p>
-              <p className="mt-0.5 text-xs text-white/55">Spatial clusters across 8 wards</p>
+              <p className="mt-0.5 text-xs text-white/55">
+                Spatial clusters across {wards.length || 8} wards
+              </p>
             </div>
             <div className="px-6 py-4">
               <p className="text-xs text-white/60">Citizen-verified fixes</p>
@@ -624,6 +656,41 @@ export default function HomePage() {
             </div>
           </SpotlightCard>
         </div>
+
+        <div className="bento-reveal mt-5 grid grid-cols-2 gap-3 lg:grid-cols-4">
+          <div className="vg-panel px-5 py-4">
+            <p className="text-[11px] uppercase tracking-wider text-white/55">Active city tenants</p>
+            <p className="mt-1 font-mono text-2xl font-semibold text-white">
+              {analytics?.cities_active ?? 3} Cities
+            </p>
+            <p className="text-xs text-white/55">Bengaluru · Pune · Indore</p>
+          </div>
+          <div className="vg-panel px-5 py-4">
+            <p className="text-[11px] uppercase tracking-wider text-white/55">Duplicate trucks avoided</p>
+            <p className="mt-1 font-mono text-2xl font-semibold text-[#64d2ff]">
+              ₹{(analytics?.roi?.truck_rolls_saved_inr ?? 0).toLocaleString('en-IN')}
+            </p>
+            <p className="text-xs text-white/55">
+              {analytics?.roi?.duplicates_prevented ?? 0} dispatches consolidated
+            </p>
+          </div>
+          <div className="vg-panel px-5 py-4">
+            <p className="text-[11px] uppercase tracking-wider text-white/55">Contractor escrow holds</p>
+            <p className="mt-1 font-mono text-2xl font-semibold text-[#ff453a]">
+              ₹{(analytics?.roi?.frozen_payouts_inr ?? 0).toLocaleString('en-IN')}
+            </p>
+            <p className="text-xs text-white/55">
+              {analytics?.roi?.warranty_breaches ?? 0} repeat-defect warranty alerts
+            </p>
+          </div>
+          <div className="vg-panel px-5 py-4">
+            <p className="text-[11px] uppercase tracking-wider text-white/55">Intake channels</p>
+            <p className="mt-1 font-mono text-2xl font-semibold text-[#30d158]">
+              Web + WhatsApp
+            </p>
+            <p className="text-xs text-white/55">Offline PWA &amp; Cloud API webhook</p>
+          </div>
+        </div>
       </section>
 
       {/* ACT 3: FULL-BLEED INTERACTIVE APPLE MAPS LIVE GIS STAGE */}
@@ -636,6 +703,8 @@ export default function HomePage() {
             reports={reports}
             hotspots={hotspots}
             wards={wards}
+            center={cityConfig.center}
+            zoom={cityConfig.zoom}
             showHotspots={showHotspots}
             showWards={showWards}
             selectedReportId={selectedReportId}
@@ -654,7 +723,9 @@ export default function HomePage() {
           <div className="flex items-center justify-between gap-3 border-b border-white/12 px-5 pt-2 pb-3.5">
             <div>
               <h2 className="font-display text-[20px] font-semibold text-white">Live Map</h2>
-              <p className="text-xs text-white/60">Bengaluru · {reports.length} plotted pins</p>
+              <p className="text-xs text-white/60">
+                {cityConfig.name} ({cityConfig.authority}) · {reports.length} plotted pins
+              </p>
             </div>
             <Link href="/report" className="vg-btn-primary min-h-9 px-4 text-xs">
               <Plus className="h-3.5 w-3.5" />
@@ -673,7 +744,7 @@ export default function HomePage() {
                   type="text"
                   value={search}
                   onChange={(e) => setSearch(e.target.value)}
-                  placeholder="Search Bengaluru issues…"
+                  placeholder={`Search ${cityConfig.name} issues…`}
                   aria-label="Search civic reports"
                   className="vg-input vg-input-search min-h-9 py-1.5 text-xs"
                 />
