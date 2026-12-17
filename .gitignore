@@ -1,0 +1,33 @@
+# Dependencies & build outputs
+node_modules/
+.next/
+dist/
+out/
+.turbo/
+.vercel/
+
+# Python virtualenvs & compiled bytecode
+.venv/
+__pycache__/
+*.pyc
+*.pyo
+
+# Secrets & environment files (never commit real keys)
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*credentials*.json
+
+# Local runtime databases, uploads & scratch state
+.civicpulse-state.json
+apps/api/data/*.db
+apps/api/data/*.db-wal
+apps/api/data/*.db-shm
+apps/web/public/uploads/live/
+apps/api/uploads/live/
+
+# OS & editor artifacts
+.DS_Store
+*.log

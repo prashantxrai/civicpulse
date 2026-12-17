@@ -1,0 +1,251 @@
+export const API_BASE = process.env.NEXT_PUBLIC_API_URL || '';
+
+export type UserRole = 'citizen' | 'authority' | 'field_worker';
+
+export interface User {
+  id: string;
+  name: string;
+  email: string;
+  role: UserRole;
+  phone?: string | null;
+  department?: string | null;
+  ward_id?: string | null;
+  civic_score: number;
+}
+
+export interface WorkerSummary {
+  id: string;
+  name: string;
+  email: string;
+  phone?: string | null;
+  department?: string | null;
+  ward_id?: string | null;
+  ward_name?: string | null;
+  active_tasks: number;
+}
+
+export interface DuplicateMatch {
+  report_id: string;
+  ticket_code: string;
+  title: string;
+  category: string;
+  status: string;
+  distance_meters: number;
+  visual_similarity: number;
+  duplicate_score: number;
+  same_category: boolean;
+}
+
+export interface AiAnalysis {
+  engine?: string;
+  category?: string;
+  category_label?: string;
+  confidence?: number;
+  severity?: 'low' | 'medium' | 'high' | 'critical';
+  urgency_score?: number;
+  is_urgent?: boolean;
+  department?: string;
+  recommended_sla_hours?: number;
+  suggested_title?: string;
+  summary?: string;
+  hazards?: string[];
+  reasoning?: string[];
+  top_predictions?: Array<{ category: string; label: string; score: number }>;
+  duplicates?: DuplicateMatch[];
+}
+
+export interface VerificationAnalysis {
+  engine: string;
+  likely_resolved: boolean;
+  verification_score: number;
+  visual_change_pct: number;
+  possible_duplicate_upload: boolean;
+  verdict: string;
+  checks: string[];
+}
+
+export interface CivicReport {
+  id: string;
+  ticket_code: string;
+  title: string;
+  description: string;
+  category: string;
+  severity: 'low' | 'medium' | 'high' | 'critical';
+  urgency_score: number;
+  is_urgent: boolean;
+  status:
+    | 'reported'
+    | 'triaged'
+    | 'assigned'
+    | 'in_progress'
+    | 'resolved_pending_verification'
+    | 'verified_resolved'
+    | 'reopened';
+  department: string;
+  ward_id: string;
+  ward_name: string;
+  ward_zone: string;
+  address: string;
+  lat: number;
+  lng: number;
+  image_url: string | null;
+  after_image_url: string | null;
+  ai_analysis: AiAnalysis;
+  verification_analysis: VerificationAnalysis | null;
+  reporter_id: string;
+  reporter_name: string;
+  assigned_worker_id: string | null;
+  assigned_worker_name: string | null;
+  upvotes: number;
+  sla_deadline: string | null;
+  resolved_at: string | null;
+  citizen_verified: boolean | null;
+  citizen_feedback: string | null;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface ReportEvent {
+  id: string;
+  report_id: string;
+  actor_id: string | null;
+  actor_name: string;
+  actor_role: string;
+  event_type: string;
+  message: string;
+  created_at: string;
+}
+
+export interface Hotspot {
+  cluster_id: string;
+  center_lat: number;
+  center_lng: number;
+  radius_meters: number;
+  issue_count: number;
+  avg_urgency: number;
+  max_severity: string;
+  dominant_category: string;
+  ward_id: string;
+  ward_name: string;
+  report_ids: string[];
+  risk_level: 'elevated' | 'high' | 'critical';
+}
+
+export interface WardMetrics {
+  id: string;
+  code: string;
+  name: string;
+  zone: string;
+  city: string;
+  department_head: string;
+  center_lat: number;
+  center_lng: number;
+  radius_meters: number;
+  population: number;
+  total_reports: number;
+  open_reports: number;
+  resolved_reports: number;
+  urgent_reports: number;
+  avg_open_urgency: number | null;
+}
+
+export interface AnalyticsPayload {
+  summary: {
+    total_reports: number;
+    open_reports: number;
+    verified_resolved: number;
+    pending_verification: number;
+    urgent_open: number;
+    unassigned_queue: number;
+    avg_urgency: number;
+    hotspot_count: number;
+    resolution_rate_pct: number;
+  };
+  by_category: Array<{ category: string; total: number; open: number; resolved: number }>;
+  by_severity: Array<{ severity: string; count: number }>;
+  by_department: Array<{ department: string; total: number; resolved: number; open: number }>;
+  hotspots: Hotspot[];
+  ai_engine: { reachable: boolean; gemini_vision_enabled?: boolean };
+}
+
+export interface AppNotification {
+  id: string;
+  user_id: string;
+  report_id: string | null;
+  title: string;
+  body: string;
+  is_read: boolean;
+  created_at: string;
+}
+
+export function mediaUrl(pathOrUrl: string | null | undefined): string | null {
+  if (!pathOrUrl) return null;
+  if (pathOrUrl.startsWith('http://') || pathOrUrl.startsWith('https://')) return pathOrUrl;
+  return `${API_BASE}${pathOrUrl}`;
+}
+
+export function getStoredToken(): string | null {
+  if (typeof window === 'undefined') return null;
+  return window.localStorage.getItem('civicpulse_token');
+}
+
+export function setStoredToken(token: string | null): void {
+  if (typeof window === 'undefined') return;
+  if (token) window.localStorage.setItem('civicpulse_token', token);
+  else window.localStorage.removeItem('civicpulse_token');
+}
+
+export async function apiFetch<T>(path: string, options: RequestInit = {}): Promise<T> {
+  const token = getStoredToken();
+  const headers = new Headers(options.headers || {});
+  if (token && !headers.has('Authorization')) {
+    headers.set('Authorization', `Bearer ${token}`);
+  }
+  if (!(options.body instanceof FormData) && !headers.has('Content-Type')) {
+    headers.set('Content-Type', 'application/json');
+  }
+
+  const res = await fetch(`${API_BASE}${path}`, {
+    ...options,
+    headers,
+    cache: 'no-store',
+  });
+
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) {
+    throw new Error(data.error || `Request failed (${res.status})`);
+  }
+  return data as T;
+}
+
+export const CATEGORY_LABELS: Record<string, string> = {
+  pothole: 'Pothole / Road Damage',
+  garbage_dump: 'Garbage Overflow',
+  water_leakage: 'Water Leakage',
+  broken_streetlight: 'Broken Streetlight',
+  open_manhole: 'Open Manhole',
+  illegal_dumping: 'Illegal Dumping',
+  damaged_infrastructure: 'Damaged Infrastructure',
+  drainage_blockage: 'Drainage Blockage',
+};
+
+export const STATUS_LABELS: Record<string, string> = {
+  reported: 'Reported',
+  triaged: 'AI Triaged',
+  assigned: 'Assigned',
+  in_progress: 'In Progress',
+  resolved_pending_verification: 'Awaiting Citizen Verification',
+  verified_resolved: 'Verified Resolved',
+  reopened: 'Reopened',
+};
+
+export function formatRelativeTime(iso: string): string {
+  const diffMs = Date.now() - new Date(iso).getTime();
+  const mins = Math.max(0, Math.floor(diffMs / 60000));
+  if (mins < 1) return 'Just now';
+  if (mins < 60) return `${mins}m ago`;
+  const hrs = Math.floor(mins / 60);
+  if (hrs < 24) return `${hrs}h ago`;
+  const days = Math.floor(hrs / 24);
+  return `${days}d ago`;
+}

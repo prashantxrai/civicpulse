@@ -1,0 +1,292 @@
+#!/usr/bin/env node
+/**
+ * CivicPulse End-to-End API, Security, Contract & PWA Verification Suite
+ * Usage:
+ *   node scripts/test-e2e.mjs [baseUrl] [--write-tests]
+ */
+import fs from 'node:fs';
+import path from 'node:path';
+
+const args = process.argv.slice(2);
+const BASE = args.find((a) => a.startsWith('http')) || 'http://localhost:3000';
+const RUN_WRITE_TESTS = args.includes('--write-tests');
+
+let passed = 0;
+let failed = 0;
+
+async function netFetch(url, options) {
+  for (let attempt = 0; attempt < 2; attempt++) {
+    try {
+      return await fetch(url, options);
+    } catch (err) {
+      if (attempt === 1) throw err;
+      await new Promise((r) => setTimeout(r, 350));
+    }
+  }
+}
+
+async function test(name, fn) {
+  try {
+    await fn();
+    console.log(`  PASS  ${name}`);
+    passed++;
+  } catch (err) {
+    console.error(`  FAIL  ${name}: ${err instanceof Error ? err.message : String(err)}`);
+    failed++;
+  }
+}
+
+function assert(cond, msg) {
+  if (!cond) throw new Error(msg);
+}
+
+console.log(
+  `\nRunning CivicPulse E2E tests against ${BASE} (writeTests=${RUN_WRITE_TESTS})\n`
+);
+
+let citizenToken = '';
+let authorityToken = '';
+let fieldToken = '';
+
+await test('GET / returns HTTP security headers cleanly', async () => {
+  const res = await netFetch(`${BASE}/`);
+  assert(res.ok, `Expected 200, got ${res.status}`);
+  assert(
+    res.headers.get('x-content-type-options') === 'nosniff',
+    'Missing X-Content-Type-Options: nosniff'
+  );
+  assert(res.headers.get('x-frame-options') === 'DENY', 'Missing X-Frame-Options: DENY');
+  assert(Boolean(res.headers.get('referrer-policy')), 'Missing Referrer-Policy');
+});
+
+await test('GET /api/health returns service status, storage, Gemini & Web Push', async () => {
+  const res = await netFetch(`${BASE}/api/health`);
+  assert(res.ok, `Expected 200, got ${res.status}`);
+  const data = await res.json();
+  assert(data.ok === true, 'health ok !== true');
+  assert(data.reports_count >= 14, `Expected >=14 reports, got ${data.reports_count}`);
+  assert(data.wards_count === 8, `Expected 8 wards, got ${data.wards_count}`);
+  assert(data.web_push_enabled === true, 'Expected web_push_enabled === true');
+});
+
+await test('POST /api/auth/login verifies documented demo password CivicPulse@2026', async () => {
+  const res = await netFetch(`${BASE}/api/auth/login`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ email: 'citizen@civicpulse.in', password: 'CivicPulse@2026' }),
+  });
+  assert(res.ok, `Credential login failed (${res.status})`);
+  const data = await res.json();
+  assert(data.user?.role === 'citizen' && Boolean(data.token), 'Invalid credential response');
+  citizenToken = data.token;
+});
+
+await test('POST /api/auth/demo-login works for authority & field_worker', async () => {
+  const [aRes, fRes] = await Promise.all([
+    netFetch(`${BASE}/api/auth/demo-login`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ role: 'authority' }),
+    }),
+    netFetch(`${BASE}/api/auth/demo-login`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ role: 'field_worker' }),
+    }),
+  ]);
+  assert(aRes.ok && fRes.ok, 'Demo login failed');
+  authorityToken = (await aRes.json()).token;
+  fieldToken = (await fRes.json()).token;
+  assert(Boolean(authorityToken) && Boolean(fieldToken), 'Missing tokens');
+});
+
+await test('GET /api/reports returns 14+ seeded Bengaluru incidents ranked by urgency', async () => {
+  const res = await netFetch(`${BASE}/api/reports`);
+  assert(res.ok, `Expected 200, got ${res.status}`);
+  const data = await res.json();
+  assert(Array.isArray(data.reports) && data.reports.length >= 14, 'Expected >=14 reports');
+  assert(data.reports[0].urgency_score >= data.reports[1].urgency_score, 'Not sorted by urgency');
+});
+
+await test('GET /api/gis/wards and /api/gis/analytics compute DBSCAN hotspots', async () => {
+  const [wRes, aRes] = await Promise.all([
+    netFetch(`${BASE}/api/gis/wards`),
+    netFetch(`${BASE}/api/gis/analytics`),
+  ]);
+  assert(wRes.ok && aRes.ok, 'GIS endpoints failed');
+  const wData = await wRes.json();
+  const aData = await aRes.json();
+  assert(wData.wards.length === 8, 'Expected 8 Bengaluru wards');
+  assert(aData.hotspots.length >= 3, `Expected >=3 DBSCAN hotspots, got ${aData.hotspots.length}`);
+  assert(aData.ai_engine.reachable === true, 'Expected ai_engine.reachable === true');
+});
+
+await test('POST /api/reports/analyze triages photo hazard & detects nearby duplicate', async () => {
+  const imgPath = path.resolve(process.cwd(), 'apps/web/public/uploads/seed/pothole_before.png');
+  const fd = new FormData();
+  if (fs.existsSync(imgPath)) {
+    const buf = fs.readFileSync(imgPath);
+    fd.append('image', new Blob([buf], { type: 'image/png' }), 'pothole.png');
+  }
+  fd.append('title', 'Deep pothole near 100ft road');
+  fd.append('description', 'Water-filled pothole on Indiranagar 100 Feet Road');
+  fd.append('lat', '12.9789');
+  fd.append('lng', '77.6411');
+  const res = await netFetch(`${BASE}/api/reports/analyze`, { method: 'POST', body: fd });
+  assert(res.ok, `Analyze failed (${res.status})`);
+  const data = await res.json();
+  assert(data.analysis.category === 'pothole', `Expected pothole, got ${data.analysis.category}`);
+  assert(data.duplicates.length >= 1, 'Expected at least 1 nearby duplicate match');
+});
+
+await test('POST /api/reports/analyze rejects non-image payload cleanly with 400', async () => {
+  const fd = new FormData();
+  fd.append('image', new Blob(['<html><script>alert(1)</script></html>'], { type: 'image/png' }), 'evil.png');
+  fd.append('title', 'Fake photo test');
+  const res = await netFetch(`${BASE}/api/reports/analyze`, { method: 'POST', body: fd });
+  assert(res.status === 400, `Expected 400 for invalid image, got ${res.status}`);
+});
+
+await test('GET /api/reports/rep-1009 returns verified before/after resolution proof', async () => {
+  const res = await netFetch(`${BASE}/api/reports/rep-1009`);
+  assert(res.ok, `Report detail failed (${res.status})`);
+  const data = await res.json();
+  assert(data.report.status === 'verified_resolved', 'Expected verified_resolved');
+  assert(Boolean(data.report.after_image_url), 'Missing after_image_url');
+  assert(data.report.verification_analysis?.verification_score >= 80, 'Expected verification score >=80');
+});
+
+await test('GET /api/notifications returns role-scoped alerts for authority', async () => {
+  const res = await netFetch(`${BASE}/api/notifications`, {
+    headers: { Authorization: `Bearer ${authorityToken}` },
+  });
+  assert(res.ok, `Notifications failed (${res.status})`);
+  const data = await res.json();
+  assert(Array.isArray(data.notifications) && data.notifications.length >= 1, 'Expected >=1 alert');
+});
+
+await test('PWA assets (/manifest.webmanifest, /sw.js, icons) serve 200 OK', async () => {
+  const [mRes, swRes, iconRes] = await Promise.all([
+    netFetch(`${BASE}/manifest.webmanifest`),
+    netFetch(`${BASE}/sw.js`),
+    netFetch(`${BASE}/icons/icon-192.png`),
+  ]);
+  assert(mRes.ok, `manifest failed (${mRes.status})`);
+  const manifest = await mRes.json();
+  assert(manifest.display === 'standalone', 'Manifest display !== standalone');
+  assert(swRes.ok, `sw.js failed (${swRes.status})`);
+  assert(iconRes.ok, `icon-192.png failed (${iconRes.status})`);
+});
+
+if (RUN_WRITE_TESTS) {
+  let escalatedToken = '';
+  let createdReportId = '';
+
+  await test('Security: POST /api/auth/register enforces role=citizen even if authority requested', async () => {
+    const email = `e2e-${Date.now()}@civicpulse.in`;
+    const res = await netFetch(`${BASE}/api/auth/register`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        name: 'E2E Tester',
+        email,
+        password: 'TestUser@2026',
+        role: 'authority',
+      }),
+    });
+    assert(res.status === 201, `Expected 201, got ${res.status}`);
+    const data = await res.json();
+    assert(data.user.role === 'citizen', `Privilege escalation detected: got ${data.user.role}`);
+    escalatedToken = data.token;
+  });
+
+  await test('Lifecycle: submit -> assign (PATCH + note) -> status -> resolve -> IDOR blocked -> citizen confirm', async () => {
+    const beforePath = path.resolve(process.cwd(), 'apps/web/public/uploads/seed/pothole_before.png');
+    const afterPath = path.resolve(process.cwd(), 'apps/web/public/uploads/seed/pothole_after.png');
+
+    // 1. Create report
+    const createFd = new FormData();
+    createFd.append('image', new Blob([fs.readFileSync(beforePath)], { type: 'image/png' }), 'before.png');
+    createFd.append('title', 'E2E Lifecycle Pothole Check');
+    createFd.append('description', 'Automated test ticket verifying full assign -> resolve -> confirm loop');
+    createFd.append('lat', '12.9718');
+    createFd.append('lng', '77.6412');
+    const cRes = await netFetch(`${BASE}/api/reports`, {
+      method: 'POST',
+      headers: { Authorization: `Bearer ${citizenToken}` },
+      body: createFd,
+    });
+    assert(cRes.status === 201, `Create report failed (${cRes.status})`);
+    createdReportId = (await cRes.json()).report.id;
+
+    // 2. Authority PATCH /assign with `note`
+    const aRes = await netFetch(`${BASE}/api/reports/${createdReportId}/assign`, {
+      method: 'PATCH',
+      headers: {
+        Authorization: `Bearer ${authorityToken}`,
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({ worker_id: 'usr-field-1', note: 'Dispatched by E2E suite' }),
+    });
+    assert(aRes.ok, `PATCH /assign failed (${aRes.status})`);
+    const aData = await aRes.json();
+    assert(aData.report.status === 'assigned', `Expected assigned, got ${aData.report.status}`);
+
+    // 3. Field worker marks in_progress
+    const sRes = await netFetch(`${BASE}/api/reports/${createdReportId}/status`, {
+      method: 'PATCH',
+      headers: {
+        Authorization: `Bearer ${fieldToken}`,
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({ status: 'in_progress', note: 'Crew on site' }),
+    });
+    assert(sRes.ok, `Status update failed (${sRes.status})`);
+    assert((await sRes.json()).report.status === 'in_progress', 'Status did not transition to in_progress');
+
+    // 4. Field worker uploads after_image
+    const rFd = new FormData();
+    rFd.append('after_image', new Blob([fs.readFileSync(afterPath)], { type: 'image/png' }), 'after.png');
+    rFd.append('note', 'Resurfaced cleanly');
+    const rRes = await netFetch(`${BASE}/api/reports/${createdReportId}/resolve`, {
+      method: 'POST',
+      headers: { Authorization: `Bearer ${fieldToken}` },
+      body: rFd,
+    });
+    assert(rRes.ok, `Resolve upload failed (${rRes.status})`);
+    assert(
+      (await rRes.json()).report.status === 'resolved_pending_verification',
+      'Expected resolved_pending_verification'
+    );
+
+    // 5. Security IDOR check: different user cannot verify someone else's ticket
+    const idorRes = await netFetch(`${BASE}/api/reports/${createdReportId}/verify`, {
+      method: 'POST',
+      headers: {
+        Authorization: `Bearer ${escalatedToken}`,
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({ approved: true, feedback: 'Trying IDOR verify' }),
+    });
+    assert(idorRes.status === 403, `Expected 403 IDOR block, got ${idorRes.status}`);
+
+    // 6. Reporter confirms resolved via `{ approved: true }` matching frontend UI
+    const vRes = await netFetch(`${BASE}/api/reports/${createdReportId}/verify`, {
+      method: 'POST',
+      headers: {
+        Authorization: `Bearer ${citizenToken}`,
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({ approved: true, feedback: 'Verified fixed in E2E run' }),
+    });
+    assert(vRes.ok, `Citizen verify failed (${vRes.status})`);
+    const vData = await vRes.json();
+    assert(
+      vData.report.status === 'verified_resolved' && vData.report.citizen_verified === true,
+      `Expected verified_resolved, got ${vData.report.status}`
+    );
+  });
+}
+
+console.log(`\nResult: ${passed} passed, ${failed} failed\n`);
+process.exit(failed > 0 ? 1 : 0);

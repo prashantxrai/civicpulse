@@ -1,0 +1,45 @@
+{
+  "name": "CivicPulse — Bengaluru Municipal Intelligence",
+  "short_name": "CivicPulse",
+  "description": "AI-powered civic problem detection, GIS hotspot mapping, and citizen-verified municipal resolution.",
+  "start_url": "/",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#060912",
+  "theme_color": "#060912",
+  "categories": ["government", "navigation", "utilities"],
+  "icons": [
+    {
+      "src": "/icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "/icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Report a Problem",
+      "short_name": "Report",
+      "url": "/report",
+      "icons": [{ "src": "/icons/icon-192.png", "sizes": "192x192" }]
+    },
+    {
+      "name": "Live GIS Map",
+      "short_name": "Live Map",
+      "url": "/#live-map",
+      "icons": [{ "src": "/icons/icon-192.png", "sizes": "192x192" }]
+    },
+    {
+      "name": "Field Ops",
+      "short_name": "Field",
+      "url": "/field",
+      "icons": [{ "src": "/icons/icon-192.png", "sizes": "192x192" }]
+    }
+  ]
+}

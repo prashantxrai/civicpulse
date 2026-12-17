@@ -1,0 +1,158 @@
+'use client';
+
+import React, { useState } from 'react';
+import { CheckCircle2, Columns2, ShieldAlert, SlidersHorizontal } from 'lucide-react';
+import { mediaUrl, type VerificationAnalysis } from '@/lib/api';
+
+interface BeforeAfterCompareProps {
+  beforeUrl: string | null;
+  afterUrl: string | null;
+  verification: VerificationAnalysis | null;
+}
+
+export function BeforeAfterCompare({
+  beforeUrl,
+  afterUrl,
+  verification,
+}: BeforeAfterCompareProps) {
+  const [sliderPos, setSliderPos] = useState(50);
+  const [sideBySide, setSideBySide] = useState(false);
+
+  const beforeSrc = mediaUrl(beforeUrl);
+  const afterSrc = mediaUrl(afterUrl);
+
+  if (!beforeSrc && !afterSrc) return null;
+
+  return (
+    <section className="vg-panel p-5 sm:p-6">
+      <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h2 className="text-base font-semibold text-white">
+            {afterSrc ? 'Before and after repair evidence' : 'Field evidence'}
+          </h2>
+          <p className="mt-0.5 text-xs text-slate-400">
+            {afterSrc
+              ? 'Drag the scrubber to compare original damage with post-repair verification.'
+              : 'Original geo-tagged photo captured at time of report.'}
+          </p>
+        </div>
+
+        {beforeSrc && afterSrc && (
+          <button
+            type="button"
+            onClick={() => setSideBySide((s) => !s)}
+            className="vg-btn-glass min-h-8 px-3 text-xs"
+          >
+            {sideBySide ? (
+              <>
+                <SlidersHorizontal className="h-3.5 w-3.5 text-sky-400" />
+                Slider
+              </>
+            ) : (
+              <>
+                <Columns2 className="h-3.5 w-3.5 text-sky-400" />
+                Side by side
+              </>
+            )}
+          </button>
+        )}
+      </div>
+
+      {beforeSrc && afterSrc ? (
+        sideBySide ? (
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+            <div className="relative h-64 overflow-hidden rounded-2xl border border-white/14">
+              <span className="vg-pill absolute top-3 left-3 z-10 px-2.5 py-0.5 text-[11px] font-medium text-white">
+                Before
+              </span>
+              <img src={beforeSrc} alt="Before civic repair" className="compare-img" />
+            </div>
+            <div className="relative h-64 overflow-hidden rounded-2xl border border-emerald-400/35">
+              <span className="absolute top-3 left-3 z-10 rounded-full border border-emerald-400/40 bg-emerald-950/80 px-2.5 py-0.5 text-[11px] font-medium text-emerald-200 backdrop-blur-md">
+                After
+              </span>
+              <img src={afterSrc} alt="After civic repair" className="compare-img" />
+            </div>
+          </div>
+        ) : (
+          <div className="space-y-3">
+            <div className="relative h-80 w-full overflow-hidden rounded-2xl border border-white/16 bg-slate-950 select-none">
+              <img src={afterSrc} alt="After repair evidence" className="compare-img" />
+              <div
+                className="absolute inset-0 overflow-hidden"
+                style={{ clipPath: `inset(0 ${100 - sliderPos}% 0 0)` }}
+              >
+                <img src={beforeSrc} alt="Before repair evidence" className="compare-img" />
+              </div>
+              <div
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-y-0 w-px bg-white/90 shadow-[0_0_16px_rgba(255,255,255,0.85)]"
+                style={{ left: `${sliderPos}%` }}
+              />
+              <span className="vg-pill absolute top-3 left-3 px-2.5 py-0.5 text-[11px] font-medium text-white">
+                Before
+              </span>
+              <span className="absolute top-3 right-3 rounded-full border border-emerald-400/40 bg-emerald-950/80 px-2.5 py-0.5 text-[11px] font-medium text-emerald-200 backdrop-blur-md">
+                After
+              </span>
+            </div>
+
+            <label className="flex items-center gap-3 text-xs text-slate-400">
+              <span>Before</span>
+              <input
+                type="range"
+                min={0}
+                max={100}
+                value={sliderPos}
+                onChange={(e) => setSliderPos(Number(e.target.value))}
+                aria-label="Before and after comparison slider"
+                className="h-1.5 flex-1 cursor-ew-resize accent-sky-400"
+              />
+              <span>After</span>
+            </label>
+          </div>
+        )
+      ) : (
+        <div className="relative h-72 w-full overflow-hidden rounded-2xl border border-white/14">
+          <img
+            src={beforeSrc || afterSrc || ''}
+            alt="Reported civic issue"
+            className="compare-img"
+          />
+        </div>
+      )}
+
+      {verification && (
+        <div className="mt-4 rounded-2xl border border-white/12 bg-white/4 p-4">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div className="flex items-center gap-2">
+              {verification.possible_duplicate_upload ? (
+                <ShieldAlert className="h-4 w-4 text-rose-400" />
+              ) : (
+                <CheckCircle2 className="h-4 w-4 text-emerald-400" />
+              )}
+              <span className="text-sm font-medium text-white">Visual verifier</span>
+              <span className="font-mono text-xs text-emerald-300">
+                {verification.verification_score}/100
+              </span>
+            </div>
+            <span className="font-mono text-xs text-slate-400">
+              Delta {verification.visual_change_pct}%
+            </span>
+          </div>
+          <p className="mt-2 text-xs text-slate-300">{verification.verdict}</p>
+          {verification.checks?.length > 0 && (
+            <ul className="mt-2 space-y-1 text-xs text-slate-400">
+              {verification.checks.map((c, idx) => (
+                <li key={idx} className="flex items-start gap-2">
+                  <span className="mt-1.5 h-1 w-1 shrink-0 rounded-full bg-sky-400" />
+                  <span>{c}</span>
+                </li>
+              ))}
+            </ul>
+          )}
+        </div>
+      )}
+    </section>
+  );
+}

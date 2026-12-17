@@ -1,0 +1,38 @@
+services:
+  postgres:
+    image: postgis/postgis:16-3.4
+    environment:
+      POSTGRES_DB: civicpulse
+      POSTGRES_USER: civicpulse
+      POSTGRES_PASSWORD: civicpulse_dev_password
+    ports:
+      - "5432:5432"
+    volumes:
+      - ./db/postgres-postgis.sql:/docker-entrypoint-initdb.d/01-schema.sql
+
+  ai:
+    build: ./services/ai
+    ports:
+      - "8001:8001"
+    environment:
+      - GEMINI_API_KEY=${GEMINI_API_KEY:-}
+
+  api:
+    build: ./apps/api
+    ports:
+      - "4000:4000"
+    environment:
+      - PORT=4000
+      - JWT_SECRET=${JWT_SECRET:-civicpulse-dev-secret-change-in-prod}
+      - AI_SERVICE_URL=http://ai:8001
+    depends_on:
+      - ai
+
+  web:
+    build: ./apps/web
+    ports:
+      - "3000:3000"
+    environment:
+      - NEXT_PUBLIC_API_URL=http://localhost:4000
+    depends_on:
+      - api

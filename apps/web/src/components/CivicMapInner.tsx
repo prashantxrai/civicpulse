@@ -1,0 +1,237 @@
+'use client';
+
+import React, { useEffect, useRef } from 'react';
+import L from 'leaflet';
+import {
+  CATEGORY_LABELS,
+  mediaUrl,
+  STATUS_LABELS,
+  type CivicReport,
+  type Hotspot,
+  type WardMetrics,
+} from '@/lib/api';
+
+export interface CivicMapProps {
+  reports?: CivicReport[];
+  hotspots?: Hotspot[];
+  wards?: WardMetrics[];
+  showHotspots?: boolean;
+  showWards?: boolean;
+  center?: [number, number];
+  zoom?: number;
+  heightClass?: string;
+  roundedClass?: string;
+  selectedReportId?: string | null;
+  onSelectReport?: (report: CivicReport) => void;
+  pickerMode?: boolean;
+  pickedCoords?: { lat: number; lng: number } | null;
+  onPickCoords?: (coords: { lat: number; lng: number }) => void;
+}
+
+const SEVERITY_COLORS: Record<string, string> = {
+  critical: '#ff453a',
+  high: '#ff9f0a',
+  medium: '#0a84ff',
+  low: '#8e8e93',
+};
+
+export default function CivicMapInner({
+  reports = [],
+  hotspots = [],
+  wards = [],
+  showHotspots = true,
+  showWards = false,
+  center = [12.9615, 77.6387],
+  zoom = 12,
+  heightClass = 'h-[540px]',
+  roundedClass = 'rounded-[22px] border border-white/14',
+  selectedReportId = null,
+  onSelectReport,
+  pickerMode = false,
+  pickedCoords = null,
+  onPickCoords,
+}: CivicMapProps) {
+  const containerRef = useRef<HTMLDivElement | null>(null);
+  const mapRef = useRef<L.Map | null>(null);
+  const layerGroupRef = useRef<L.LayerGroup | null>(null);
+  const pickerMarkerRef = useRef<L.Marker | null>(null);
+
+  useEffect(() => {
+    if (!containerRef.current || mapRef.current) return;
+
+    const map = L.map(containerRef.current, {
+      center,
+      zoom,
+      zoomControl: false,
+      scrollWheelZoom: false,
+    });
+
+    L.control.zoom({ position: 'topright' }).addTo(map);
+
+    L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+      attribution: '&copy; OpenStreetMap',
+      maxZoom: 19,
+    }).addTo(map);
+
+    layerGroupRef.current = L.layerGroup().addTo(map);
+    mapRef.current = map;
+
+    return () => {
+      map.remove();
+      mapRef.current = null;
+      layerGroupRef.current = null;
+      pickerMarkerRef.current = null;
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  useEffect(() => {
+    const map = mapRef.current;
+    if (!map || !pickerMode || !onPickCoords) return;
+
+    const handleClick = (e: L.LeafletMouseEvent) => {
+      onPickCoords({
+        lat: Number(e.latlng.lat.toFixed(6)),
+        lng: Number(e.latlng.lng.toFixed(6)),
+      });
+    };
+
+    map.on('click', handleClick);
+    return () => {
+      map.off('click', handleClick);
+    };
+  }, [pickerMode, onPickCoords]);
+
+  useEffect(() => {
+    const map = mapRef.current;
+    if (!map || !pickerMode || !pickedCoords) return;
+
+    const pinIcon = L.divIcon({
+      className: 'vg-pin-icon',
+      html: `<div style="width:26px;height:26px;border-radius:9999px;background:#38bdf8;border:3px solid #ffffff;box-shadow:0 0 24px rgba(56,189,248,0.85);display:flex;align-items:center;justify-content:center;">
+        <div style="width:7px;height:7px;border-radius:9999px;background:#070b14;"></div>
+      </div>`,
+      iconSize: [26, 26],
+      iconAnchor: [13, 13],
+    });
+
+    if (pickerMarkerRef.current) {
+      pickerMarkerRef.current.setLatLng([pickedCoords.lat, pickedCoords.lng]);
+    } else {
+      const m = L.marker([pickedCoords.lat, pickedCoords.lng], {
+        icon: pinIcon,
+        draggable: true,
+      }).addTo(map);
+      m.on('dragend', () => {
+        const pos = m.getLatLng();
+        onPickCoords?.({
+          lat: Number(pos.lat.toFixed(6)),
+          lng: Number(pos.lng.toFixed(6)),
+        });
+      });
+      pickerMarkerRef.current = m;
+    }
+
+    map.panTo([pickedCoords.lat, pickedCoords.lng], { animate: true });
+  }, [pickerMode, pickedCoords, onPickCoords]);
+
+  useEffect(() => {
+    const map = mapRef.current;
+    const group = layerGroupRef.current;
+    if (!map || !group) return;
+
+    group.clearLayers();
+
+    if (showWards) {
+      wards.forEach((w) => {
+        const circle = L.circle([w.center_lat, w.center_lng], {
+          radius: w.radius_meters || 1500,
+          color: '#38bdf8',
+          weight: 1.5,
+          dashArray: '5 5',
+          fillColor: '#38bdf8',
+          fillOpacity: 0.08,
+        });
+        circle.bindTooltip(
+          `<div style="font-size:12px;"><strong>${w.name}</strong> (${w.code})<br/>${w.open_reports} open, ${w.resolved_reports} resolved</div>`,
+          { sticky: true }
+        );
+        circle.addTo(group);
+      });
+    }
+
+    if (showHotspots) {
+      hotspots.forEach((hs) => {
+        const color = hs.risk_level === 'critical' ? '#ff453a' : '#ff9f0a';
+        const ring = L.circle([hs.center_lat, hs.center_lng], {
+          radius: Math.max(hs.radius_meters, 520),
+          color,
+          weight: 2,
+          fillColor: color,
+          fillOpacity: 0.18,
+        });
+        ring.bindTooltip(
+          `<div style="font-size:12px;line-height:1.45;">
+            <strong style="color:${color};">${hs.cluster_id} — ${hs.ward_name}</strong><br/>
+            ${hs.issue_count} clustered reports, avg urgency <strong>${hs.avg_urgency}/100</strong>
+          </div>`,
+          { sticky: true }
+        );
+        ring.addTo(group);
+      });
+    }
+
+    reports.forEach((r) => {
+      const isResolved = r.status === 'verified_resolved';
+      const color = isResolved ? '#30d158' : SEVERITY_COLORS[r.severity] || '#0a84ff';
+      const isSelected = selectedReportId === r.id;
+      const size = isSelected ? 20 : r.is_urgent && !isResolved ? 15 : 12;
+
+      const icon = L.divIcon({
+        className: 'vg-marker',
+        html: `<div style="width:${size}px;height:${size}px;border-radius:9999px;background:${color};border:${isSelected ? '3px solid #ffffff' : '2px solid rgba(7,11,20,0.9)'};box-shadow:0 0 ${isSelected ? '20px' : '12px'} ${color};"></div>`,
+        iconSize: [size, size],
+        iconAnchor: [size / 2, size / 2],
+      });
+
+      const marker = L.marker([r.lat, r.lng], { icon });
+      const imgSrc = mediaUrl(r.image_url);
+      const safeTitle = r.title.replace(/"/g, '&quot;');
+      const popupHtml = `
+        <div style="width:260px;">
+          ${imgSrc ? `<img src="${imgSrc}" alt="${safeTitle}" style="width:100%;height:112px;object-fit:cover;display:block;border-bottom:1px solid rgba(255,255,255,0.12);" />` : ''}
+          <div style="padding:14px;">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:5px;">
+              <span style="font-family:'IBM Plex Mono',monospace;font-size:11px;color:#38bdf8;">${r.ticket_code}</span>
+              <span style="font-family:'IBM Plex Mono',monospace;font-size:11px;color:${color};">${r.urgency_score}/100</span>
+            </div>
+            <div style="font-size:13px;font-weight:600;color:#f8fafc;line-height:1.35;margin-bottom:4px;">${r.title}</div>
+            <div style="font-size:11px;color:#94a3b8;margin-bottom:10px;">${CATEGORY_LABELS[r.category] || r.category}, ${r.ward_name}</div>
+            <div style="display:flex;justify-content:space-between;align-items:center;border-top:1px solid rgba(255,255,255,0.1);padding-top:9px;">
+              <span style="font-size:11px;color:#cbd5e1;">${STATUS_LABELS[r.status] || r.status}</span>
+              <a href="/reports/${r.id}" style="font-size:12px;font-weight:600;color:#ffffff;text-decoration:none;">Inspect</a>
+            </div>
+          </div>
+        </div>
+      `;
+
+      marker.bindPopup(popupHtml);
+      marker.on('click', () => {
+        onSelectReport?.(r);
+      });
+      marker.addTo(group);
+
+      if (isSelected) {
+        map.panTo([r.lat, r.lng], { animate: true });
+      }
+    });
+  }, [reports, hotspots, wards, showHotspots, showWards, selectedReportId, onSelectReport]);
+
+  return (
+    <div
+      ref={containerRef}
+      className={`w-full overflow-hidden bg-[#070b14] ${roundedClass} ${heightClass}`}
+      aria-label="Interactive Bengaluru Civic Map"
+    />
+  );
+}

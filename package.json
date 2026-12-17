@@ -1,0 +1,15 @@
+{
+  "name": "civicpulse",
+  "version": "1.0.0",
+  "private": true,
+  "description": "CivicPulse — Intelligent Civic Problem Detection & Resolution Platform (Next.js + Express + PostGIS/SQLite + Python AI Vision)",
+  "scripts": {
+    "dev": "node scripts/dev.mjs",
+    "dev:api": "npm --prefix apps/api run dev",
+    "dev:web": "npm --prefix apps/web run dev",
+    "dev:ai": "services/ai/.venv/bin/uvicorn main:app --app-dir services/ai --host 127.0.0.1 --port 8001 --reload",
+    "build": "npm --prefix apps/api run build && npm --prefix apps/web run build",
+    "seed": "npm --prefix apps/api run seed",
+    "test:api": "npm --prefix apps/api run test"
+  }
+}

@@ -1,0 +1,418 @@
+@import "tailwindcss";
+@import "leaflet/dist/leaflet.css";
+
+:root {
+  color-scheme: dark;
+  /* Apple iOS Dark Mode HIG System Palette */
+  --ios-bg: #000000;
+  --ios-canvas: #060912;
+  --ios-blue: #0a84ff;
+  --ios-cyan: #64d2ff;
+  --ios-green: #30d158;
+  --ios-orange: #ff9f0a;
+  --ios-red: #ff453a;
+  --ios-indigo: #5e5ce6;
+
+  /* iOS 26 Liquid Glass Material Tokens */
+  --ios-glass-bg: linear-gradient(
+      152deg,
+      rgba(255, 255, 255, 0.16) 0%,
+      rgba(255, 255, 255, 0.05) 48%,
+      rgba(255, 255, 255, 0.1) 100%
+    ),
+    rgba(20, 24, 36, 0.44);
+  --ios-glass-strong: linear-gradient(
+      152deg,
+      rgba(255, 255, 255, 0.2) 0%,
+      rgba(255, 255, 255, 0.07) 52%,
+      rgba(255, 255, 255, 0.12) 100%
+    ),
+    rgba(22, 27, 40, 0.62);
+  --ios-glass-pill: linear-gradient(
+      180deg,
+      rgba(255, 255, 255, 0.18) 0%,
+      rgba(255, 255, 255, 0.07) 100%
+    ),
+    rgba(20, 24, 36, 0.52);
+  --ios-glass-border: rgba(255, 255, 255, 0.24);
+  --ios-glass-rim:
+    inset 0 1px 0 rgba(255, 255, 255, 0.42),
+    inset 1px 0 0 rgba(255, 255, 255, 0.15),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.08);
+  --ios-shadow: 0 28px 68px -18px rgba(0, 0, 0, 0.62);
+  --ios-spring: cubic-bezier(0.32, 0.72, 0, 1);
+}
+
+@theme inline {
+  --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", "Plus Jakarta Sans", system-ui, sans-serif;
+  --font-display: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Plus Jakarta Sans", system-ui, sans-serif;
+  --font-mono: "SF Mono", ui-monospace, "IBM Plex Mono", monospace;
+}
+
+html,
+body {
+  overflow-x: clip;
+  min-height: 100%;
+  background-color: var(--ios-canvas);
+  color: #f5f7fa;
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", "Plus Jakarta Sans", system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+}
+
+h1,
+h2,
+h3,
+.font-display {
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Plus Jakarta Sans", system-ui, sans-serif;
+  letter-spacing: -0.028em;
+}
+
+.font-mono,
+.tabular {
+  font-family: "SF Mono", ui-monospace, "IBM Plex Mono", monospace;
+  font-variant-numeric: tabular-nums;
+}
+
+:focus-visible {
+  outline: 2px solid var(--ios-blue);
+  outline-offset: 2px;
+}
+
+/* iOS Wallpaper-Grade Deep Atmospheric Backdrop (luminous dusk sky + soft depth) */
+.spatial-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    radial-gradient(62% 52% at 14% 8%, rgba(10, 132, 255, 0.34) 0%, transparent 66%),
+    radial-gradient(50% 48% at 86% 18%, rgba(100, 210, 255, 0.24) 0%, transparent 68%),
+    radial-gradient(52% 46% at 75% 88%, rgba(48, 209, 88, 0.16) 0%, transparent 68%),
+    radial-gradient(45% 42% at 18% 85%, rgba(94, 92, 230, 0.22) 0%, transparent 68%),
+    linear-gradient(180deg, #060a14 0%, #0a1224 48%, #070b14 100%);
+}
+
+/* Authentic iOS 26 Liquid Glass Sheets & Cards */
+.vg-panel {
+  background: var(--ios-glass-bg);
+  backdrop-filter: blur(42px) saturate(210%) brightness(1.06);
+  -webkit-backdrop-filter: blur(42px) saturate(210%) brightness(1.06);
+  border: 1px solid var(--ios-glass-border);
+  box-shadow: var(--ios-shadow), var(--ios-glass-rim);
+  border-radius: 28px;
+}
+
+.vg-panel-strong {
+  background: var(--ios-glass-strong);
+  backdrop-filter: blur(48px) saturate(220%) brightness(1.08);
+  -webkit-backdrop-filter: blur(48px) saturate(220%) brightness(1.08);
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  box-shadow: var(--ios-shadow), var(--ios-glass-rim);
+  border-radius: 28px;
+}
+
+.vg-pill {
+  background: var(--ios-glass-pill);
+  backdrop-filter: blur(36px) saturate(210%) brightness(1.08);
+  -webkit-backdrop-filter: blur(36px) saturate(210%) brightness(1.08);
+  border: 1px solid rgba(255, 255, 255, 0.26);
+  box-shadow:
+    0 18px 42px -12px rgba(0, 0, 0, 0.52),
+    inset 0 1px 0 rgba(255, 255, 255, 0.46),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.08);
+  border-radius: 9999px;
+}
+
+.vg-cell {
+  background: rgba(255, 255, 255, 0.065);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14);
+  border-radius: 18px;
+}
+
+/* iOS Segmented Control Track & Tactile Liquid Glass Thumb */
+.ios-seg-track {
+  background: rgba(0, 0, 0, 0.28);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.35);
+  border-radius: 9999px;
+  padding: 3px;
+}
+
+.ios-seg-active {
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.28) 0%, rgba(255, 255, 255, 0.16) 100%);
+  color: #ffffff;
+  box-shadow:
+    0 4px 12px rgba(0, 0, 0, 0.28),
+    inset 0 1px 0 rgba(255, 255, 255, 0.45);
+}
+
+/* iOS Liquid Glass Buttons */
+.vg-btn-primary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-height: 40px;
+  padding: 0 18px;
+  border-radius: 9999px;
+  background: linear-gradient(180deg, #2896ff 0%, #0a84ff 100%);
+  color: #ffffff;
+  font-weight: 600;
+  font-size: 0.875rem;
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+  border: 1px solid rgba(255, 255, 255, 0.34);
+  box-shadow:
+    0 10px 26px -6px rgba(10, 132, 255, 0.58),
+    inset 0 1px 0 rgba(255, 255, 255, 0.48);
+  cursor: pointer;
+  transition: transform 220ms var(--ios-spring), filter 160ms ease, box-shadow 200ms ease;
+}
+
+.vg-btn-primary:hover:not(:disabled) {
+  filter: brightness(1.08);
+  transform: translateY(-1px);
+  box-shadow:
+    0 14px 32px -6px rgba(10, 132, 255, 0.68),
+    inset 0 1px 0 rgba(255, 255, 255, 0.58);
+}
+
+.vg-btn-primary:active:not(:disabled) {
+  transform: scale(0.96);
+}
+
+.vg-btn-primary:disabled {
+  opacity: 0.48;
+  cursor: not-allowed;
+}
+
+.vg-btn-glass {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-height: 38px;
+  padding: 0 15px;
+  border-radius: 9999px;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.16) 0%, rgba(255, 255, 255, 0.08) 100%);
+  backdrop-filter: blur(22px) saturate(180%);
+  -webkit-backdrop-filter: blur(22px) saturate(180%);
+  color: #ffffff;
+  font-weight: 500;
+  font-size: 0.8125rem;
+  white-space: nowrap;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  box-shadow:
+    0 6px 18px -6px rgba(0, 0, 0, 0.35),
+    inset 0 1px 0 rgba(255, 255, 255, 0.34);
+  cursor: pointer;
+  transition: transform 220ms var(--ios-spring), background-color 160ms ease, border-color 160ms ease;
+}
+
+.vg-btn-glass:hover:not(:disabled) {
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.24) 0%, rgba(255, 255, 255, 0.12) 100%);
+  border-color: rgba(255, 255, 255, 0.34);
+}
+
+.vg-btn-glass:active:not(:disabled) {
+  transform: scale(0.96);
+}
+
+.vg-btn-glass:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.vg-btn-glass-active {
+  background: linear-gradient(180deg, rgba(10, 132, 255, 0.36) 0%, rgba(10, 132, 255, 0.22) 100%);
+  border-color: rgba(100, 210, 255, 0.6);
+  color: #ffffff;
+}
+
+/* iOS Frosted Search & Form Inputs */
+.vg-input,
+.vg-select,
+.vg-textarea {
+  width: 100%;
+  min-height: 42px;
+  padding: 10px 14px;
+  border-radius: 14px;
+  background: rgba(0, 0, 0, 0.28);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.24);
+  color: #ffffff;
+  font-size: 0.875rem;
+  transition: border-color 150ms ease, background-color 150ms ease, box-shadow 150ms ease;
+}
+
+.vg-input.vg-input-search {
+  padding-left: 38px;
+  border-radius: 9999px;
+}
+
+.vg-input::placeholder,
+.vg-textarea::placeholder {
+  color: rgba(235, 235, 245, 0.48);
+}
+
+.vg-input:hover,
+.vg-select:hover,
+.vg-textarea:hover {
+  border-color: rgba(255, 255, 255, 0.28);
+  background: rgba(0, 0, 0, 0.36);
+}
+
+.vg-input:focus,
+.vg-select:focus,
+.vg-textarea:focus {
+  outline: none;
+  border-color: var(--ios-blue);
+  background: rgba(0, 0, 0, 0.44);
+  box-shadow: 0 0 0 3px rgba(10, 132, 255, 0.28);
+}
+
+.vg-textarea {
+  min-height: 96px;
+  resize: vertical;
+}
+
+.vg-select {
+  cursor: pointer;
+}
+
+.vg-select option {
+  background-color: #141926;
+  color: #ffffff;
+}
+
+/* Before/After 1:1 Lock */
+.compare-img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* Apple Maps Dark Mode Cartographic Treatment */
+.leaflet-container {
+  background-color: #0b1120 !important;
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", sans-serif !important;
+  z-index: 1;
+}
+
+/* Luminous Apple Maps Night grade — roads & parks shine softly through 42px Liquid Glass sheets */
+.leaflet-tile-pane {
+  filter: invert(100%) hue-rotate(196deg) brightness(95%) contrast(98%) saturate(58%);
+}
+
+.fullbleed-map .leaflet-top.leaflet-right {
+  top: 76px;
+  right: 16px;
+}
+
+.leaflet-bar {
+  border: 1px solid rgba(255, 255, 255, 0.26) !important;
+  border-radius: 16px !important;
+  overflow: hidden;
+  box-shadow:
+    0 14px 36px -8px rgba(0, 0, 0, 0.5),
+    inset 0 1px 0 rgba(255, 255, 255, 0.4) !important;
+}
+
+.leaflet-bar a {
+  background: rgba(22, 27, 40, 0.58) !important;
+  backdrop-filter: blur(28px) saturate(200%);
+  -webkit-backdrop-filter: blur(28px) saturate(200%);
+  color: #ffffff !important;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.14) !important;
+  width: 36px !important;
+  height: 36px !important;
+  line-height: 36px !important;
+}
+
+.leaflet-bar a:hover {
+  background: rgba(255, 255, 255, 0.2) !important;
+  color: #ffffff !important;
+}
+
+.leaflet-control-attribution {
+  background: rgba(18, 22, 34, 0.55) !important;
+  color: rgba(235, 235, 245, 0.65) !important;
+  font-size: 10px !important;
+  backdrop-filter: blur(14px);
+  border-top-left-radius: 10px;
+}
+
+.leaflet-control-attribution a {
+  color: rgba(235, 235, 245, 0.85) !important;
+}
+
+.leaflet-popup-content-wrapper {
+  background: linear-gradient(155deg, rgba(255, 255, 255, 0.16), rgba(255, 255, 255, 0.06)),
+    rgba(20, 25, 38, 0.72) !important;
+  backdrop-filter: blur(38px) saturate(210%);
+  -webkit-backdrop-filter: blur(38px) saturate(210%);
+  border: 1px solid rgba(255, 255, 255, 0.26) !important;
+  border-radius: 22px !important;
+  box-shadow:
+    0 24px 56px rgba(0, 0, 0, 0.6),
+    inset 0 1px 0 rgba(255, 255, 255, 0.42) !important;
+  color: #ffffff !important;
+  padding: 0 !important;
+  overflow: hidden;
+}
+
+.leaflet-popup-tip {
+  background: rgba(22, 27, 40, 0.78) !important;
+  border: 1px solid rgba(255, 255, 255, 0.2) !important;
+}
+
+.leaflet-popup-content {
+  margin: 0 !important;
+  min-width: 264px;
+}
+
+.leaflet-popup-close-button {
+  color: #ffffff !important;
+  background: rgba(0, 0, 0, 0.45) !important;
+  backdrop-filter: blur(10px);
+  border-radius: 9999px;
+  top: 10px !important;
+  right: 10px !important;
+  width: 26px !important;
+  height: 26px !important;
+  line-height: 24px !important;
+}
+
+.leaflet-tooltip {
+  background: rgba(20, 25, 38, 0.76) !important;
+  backdrop-filter: blur(26px) saturate(200%);
+  color: #ffffff !important;
+  border: 1px solid rgba(255, 255, 255, 0.24) !important;
+  border-radius: 14px !important;
+  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.35) !important;
+  padding: 8px 12px !important;
+}
+
+/* iOS Thin Overlay Scrollbars */
+.vg-scroll::-webkit-scrollbar {
+  width: 4px;
+}
+.vg-scroll::-webkit-scrollbar-track {
+  background: transparent;
+}
+.vg-scroll::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.22);
+  border-radius: 9999px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .vg-btn-primary,
+  .vg-btn-glass {
+    transition: none !important;
+  }
+}

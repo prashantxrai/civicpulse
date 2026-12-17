@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CivicPulse — System Architecture Diagram</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: #020617;
+      color: #f8fafc;
+      font-family: 'JetBrains Mono', monospace;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 28px 20px;
+    }
+    header {
+      width: 100%;
+      max-width: 1220px;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      margin-bottom: 18px;
+      border-bottom: 1px solid #1e293b;
+      padding-bottom: 12px;
+    }
+    h1 { font-size: 18px; font-weight: 700; color: #f8fafc; letter-spacing: -0.02em; }
+    .sub { font-size: 11px; color: #94a3b8; margin-top: 4px; }
+    .legend { display: flex; gap: 14px; flex-wrap: wrap; font-size: 10px; color: #cbd5e1; }
+    .dot { display: inline-block; width: 9px; height: 9px; border-radius: 2px; margin-right: 5px; vertical-align: middle; }
+    .canvas-wrap {
+      width: 100%;
+      max-width: 1220px;
+      border: 1px solid #1e293b;
+      border-radius: 12px;
+      overflow: hidden;
+      background: #020617;
+      box-shadow: 0 24px 60px rgba(0,0,0,0.65);
+    }
+    svg { width: 100%; height: auto; display: block; }
+  </style>
+</head>
+<body>
+  <header>
+    <div>
+      <h1>CivicPulse — Full-Stack AI + GIS Production Architecture</h1>
+      <div class="sub">Vercel Edge + Serverless (bom1 Mumbai) · Next.js 15 PWA · Gemini 3.5 Flash Lite Vision · AES-256-GCM Blob · Web Push (VAPID)</div>
+    </div>
+    <div class="legend">
+      <span><i class="dot" style="background:#22d3ee"></i>Frontend / PWA</span>
+      <span><i class="dot" style="background:#34d399"></i>API &amp; GIS Engine</span>
+      <span><i class="dot" style="background:#a78bfa"></i>Storage &amp; DB</span>
+      <span><i class="dot" style="background:#fbbf24"></i>AI / Cloud</span>
+      <span><i class="dot" style="background:#fb7185"></i>Auth &amp; Push</span>
+    </div>
+  </header>
+
+  <div class="canvas-wrap">
+    <svg viewBox="0 0 1200 720" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse">
+          <path d="M 40 0 L 0 0 0 40" fill="none" stroke="#1e293b" stroke-width="0.5" />
+        </pattern>
+        <marker id="arrow-cyan" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+          <path d="M 0 1 L 10 5 L 0 9 z" fill="#22d3ee" />
+        </marker>
+        <marker id="arrow-emerald" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+          <path d="M 0 1 L 10 5 L 0 9 z" fill="#34d399" />
+        </marker>
+        <marker id="arrow-amber" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+          <path d="M 0 1 L 10 5 L 0 9 z" fill="#fbbf24" />
+        </marker>
+        <marker id="arrow-violet" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+          <path d="M 0 1 L 10 5 L 0 9 z" fill="#a78bfa" />
+        </marker>
+        <marker id="arrow-rose" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+          <path d="M 0 1 L 10 5 L 0 9 z" fill="#fb7185" />
+        </marker>
+      </defs>
+
+      <!-- Grid background -->
+      <rect width="1200" height="720" fill="#020617" />
+      <rect width="1200" height="720" fill="url(#grid)" />
+
+      <!-- Zone frames -->
+      <rect x="30" y="30" width="1140" height="140" rx="8" fill="rgba(8,51,68,0.12)" stroke="#164e63" stroke-dasharray="5 5" />
+      <text x="48" y="52" fill="#22d3ee" font-size="10" font-weight="600">CLIENT &amp; INSTALLABLE iOS/ANDROID PWA LAYER (Next.js 15 · React 19 · GSAP + Lenis · Leaflet Dark GIS)</text>
+
+      <rect x="30" y="205" width="760" height="250" rx="8" fill="rgba(6,78,59,0.12)" stroke="#065f46" stroke-dasharray="5 5" />
+      <text x="48" y="227" fill="#34d399" font-size="10" font-weight="600">VERCEL SERVERLESS APPLICATION LAYER (bom1 Mumbai · Node.js Runtime · 20 App Router API Endpoints)</text>
+
+      <rect x="820" y="205" width="350" height="250" rx="8" fill="rgba(120,53,15,0.12)" stroke="#78350f" stroke-dasharray="5 5" />
+      <text x="838" y="227" fill="#fbbf24" font-size="10" font-weight="600">AI VISION &amp; VERIFICATION ENGINE</text>
+
+      <rect x="30" y="490" width="1140" height="195" rx="8" fill="rgba(76,29,149,0.12)" stroke="#4c1d95" stroke-dasharray="5 5" />
+      <text x="48" y="512" fill="#a78bfa" font-size="10" font-weight="600">PERSISTENCE, MEDIA CDN, SECURITY &amp; PUSH DELIVERY</text>
+
+      <!-- Connection Arrows (drawn behind boxes) -->
+      <path d="M 185 145 L 185 250" stroke="#22d3ee" stroke-width="1.5" fill="none" marker-end="url(#arrow-cyan)" />
+      <path d="M 465 145 L 465 250" stroke="#22d3ee" stroke-width="1.5" fill="none" marker-end="url(#arrow-cyan)" />
+      <path d="M 745 145 L 650 250" stroke="#22d3ee" stroke-width="1.5" fill="none" marker-end="url(#arrow-cyan)" />
+      <path d="M 1015 145 L 980 535" stroke="#fb7185" stroke-width="1.5" stroke-dasharray="4 3" fill="none" marker-end="url(#arrow-rose)" />
+
+      <!-- API to AI -->
+      <path d="M 555 290 L 845 290" stroke="#fbbf24" stroke-width="1.5" fill="none" marker-end="url(#arrow-amber)" />
+      <path d="M 555 390 L 845 390" stroke="#fbbf24" stroke-width="1.5" fill="none" marker-end="url(#arrow-amber)" />
+
+      <!-- API to Storage & Push -->
+      <path d="M 185 430 L 185 535" stroke="#a78bfa" stroke-width="1.5" fill="none" marker-end="url(#arrow-violet)" />
+      <path d="M 420 430 L 470 535" stroke="#a78bfa" stroke-width="1.5" fill="none" marker-end="url(#arrow-violet)" />
+      <path d="M 650 430 L 745 535" stroke="#fb7185" stroke-width="1.5" fill="none" marker-end="url(#arrow-rose)" />
+
+      <!-- CLIENT BOXES -->
+      <!-- 1. Citizen PWA -->
+      <rect x="65" y="72" width="240" height="72" rx="6" fill="#0f172a" />
+      <rect x="65" y="72" width="240" height="72" rx="6" fill="rgba(8,51,68,0.45)" stroke="#22d3ee" stroke-width="1.5" />
+      <text x="82" y="96" fill="#f8fafc" font-size="12" font-weight="600">Citizen Reporter &amp; Maps</text>
+      <text x="82" y="114" fill="#94a3b8" font-size="9">Camera + GPS Pin · Offline Queue</text>
+      <text x="82" y="130" fill="#22d3ee" font-size="8">/ · /report · /reports/[id]</text>
+
+      <!-- 2. Authority Console -->
+      <rect x="345" y="72" width="240" height="72" rx="6" fill="#0f172a" />
+      <rect x="345" y="72" width="240" height="72" rx="6" fill="rgba(8,51,68,0.45)" stroke="#22d3ee" stroke-width="1.5" />
+      <text x="362" y="96" fill="#f8fafc" font-size="12" font-weight="600">Authority Command Hub</text>
+      <text x="362" y="114" fill="#94a3b8" font-size="9">8-Ward SLA Triage · Crew Dispatch</text>
+      <text x="362" y="130" fill="#22d3ee" font-size="8">/dashboard · DBSCAN Hotspots</text>
+
+      <!-- 3. Field Ops -->
+      <rect x="625" y="72" width="240" height="72" rx="6" fill="#0f172a" />
+      <rect x="625" y="72" width="240" height="72" rx="6" fill="rgba(8,51,68,0.45)" stroke="#22d3ee" stroke-width="1.5" />
+      <text x="642" y="96" fill="#f8fafc" font-size="12" font-weight="600">Field Engineering Ops</text>
+      <text x="642" y="114" fill="#94a3b8" font-size="9">GPS Directions · After-Repair Proof</text>
+      <text x="642" y="130" fill="#22d3ee" font-size="8">/field · Before/After Verification</text>
+
+      <!-- 4. Service Worker -->
+      <rect x="905" y="72" width="240" height="72" rx="6" fill="#0f172a" />
+      <rect x="905" y="72" width="240" height="72" rx="6" fill="rgba(8,51,68,0.45)" stroke="#22d3ee" stroke-width="1.5" />
+      <text x="922" y="96" fill="#f8fafc" font-size="12" font-weight="600">PWA Service Worker</text>
+      <text x="922" y="114" fill="#94a3b8" font-size="9">manifest.webmanifest · sw.js</text>
+      <text x="922" y="130" fill="#22d3ee" font-size="8">IndexedDB Photo Sync · Web Push</text>
+
+      <!-- BACKEND SERVERLESS BOXES -->
+      <!-- Reports & Lifecycle -->
+      <rect x="65" y="252" width="230" height="80" rx="6" fill="#0f172a" />
+      <rect x="65" y="252" width="230" height="80" rx="6" fill="rgba(6,78,59,0.45)" stroke="#34d399" stroke-width="1.5" />
+      <text x="82" y="276" fill="#f8fafc" font-size="12" font-weight="600">Reports &amp; SLA API</text>
+      <text x="82" y="294" fill="#94a3b8" font-size="9">POST /api/reports · /assign</text>
+      <text x="82" y="310" fill="#94a3b8" font-size="9">/status · /resolve · /verify · /upvote</text>
+
+      <!-- GIS Engine -->
+      <rect x="325" y="252" width="230" height="80" rx="6" fill="#0f172a" />
+      <rect x="325" y="252" width="230" height="80" rx="6" fill="rgba(6,78,59,0.45)" stroke="#34d399" stroke-width="1.5" />
+      <text x="342" y="276" fill="#f8fafc" font-size="12" font-weight="600">Spatial GIS &amp; DBSCAN</text>
+      <text x="342" y="294" fill="#94a3b8" font-size="9">Haversine 750m Hotspot Clustering</text>
+      <text x="342" y="310" fill="#34d399" font-size="8">/api/gis/wards · /api/gis/analytics</text>
+
+      <!-- Auth RBAC -->
+      <rect x="585" y="252" width="180" height="80" rx="6" fill="#0f172a" />
+      <rect x="585" y="252" width="180" height="80" rx="6" fill="rgba(136,19,55,0.45)" stroke="#fb7185" stroke-width="1.5" />
+      <text x="602" y="276" fill="#f8fafc" font-size="12" font-weight="600">Auth &amp; RBAC</text>
+      <text x="602" y="294" fill="#94a3b8" font-size="9">HMAC-SHA256 JWT</text>
+      <text x="602" y="310" fill="#94a3b8" font-size="9">scrypt · 3 Roles</text>
+
+      <!-- Realtime & Notifications -->
+      <rect x="65" y="355" width="490" height="75" rx="6" fill="#0f172a" />
+      <rect x="65" y="355" width="490" height="75" rx="6" fill="rgba(6,78,59,0.45)" stroke="#34d399" stroke-width="1.5" />
+      <text x="82" y="380" fill="#f8fafc" font-size="12" font-weight="600">Duplicate Guard &amp; Notification Dispatcher</text>
+      <text x="82" y="398" fill="#94a3b8" font-size="9">64-dim Visual Cosine Similarity + Haversine Distance · SSE Stream + Web Push Fanout</text>
+      <text x="82" y="414" fill="#34d399" font-size="8">/api/reports/analyze · /api/notifications/stream · /api/notifications/subscribe</text>
+
+      <!-- Health & Telemetry -->
+      <rect x="585" y="355" width="180" height="75" rx="6" fill="#0f172a" />
+      <rect x="585" y="355" width="180" height="75" rx="6" fill="rgba(6,78,59,0.45)" stroke="#34d399" stroke-width="1.5" />
+      <text x="602" y="380" fill="#f8fafc" font-size="12" font-weight="600">Health &amp; Probes</text>
+      <text x="602" y="398" fill="#94a3b8" font-size="9">GET /api/health</text>
+      <text x="602" y="414" fill="#34d399" font-size="8">Blob · Gemini · Push</text>
+
+      <!-- AI ENGINE BOXES -->
+      <rect x="845" y="252" width="300" height="80" rx="6" fill="#0f172a" />
+      <rect x="845" y="252" width="300" height="80" rx="6" fill="rgba(120,53,15,0.4)" stroke="#fbbf24" stroke-width="1.5" />
+      <text x="862" y="276" fill="#f8fafc" font-size="12" font-weight="600">Gemini 3.5 Flash Lite Vision</text>
+      <text x="862" y="294" fill="#94a3b8" font-size="9">8-Category Municipal Hazard Triage</text>
+      <text x="862" y="310" fill="#fbbf24" font-size="8">Urgency 0–100 · Auto-SLA · Edge CV Fallback</text>
+
+      <rect x="845" y="355" width="300" height="75" rx="6" fill="#0f172a" />
+      <rect x="845" y="355" width="300" height="75" rx="6" fill="rgba(120,53,15,0.4)" stroke="#fbbf24" stroke-width="1.5" />
+      <text x="862" y="380" fill="#f8fafc" font-size="12" font-weight="600">Before / After ROI Verifier</text>
+      <text x="862" y="398" fill="#94a3b8" font-size="9">Detects Recycled Photos &amp; Repair Delta</text>
+      <text x="862" y="414" fill="#fbbf24" font-size="8">Visual Change % · Citizen Sign-Off Gate</text>
+
+      <!-- STORAGE & DELIVERY BOXES -->
+      <rect x="65" y="538" width="260" height="115" rx="6" fill="#0f172a" />
+      <rect x="65" y="538" width="260" height="115" rx="6" fill="rgba(76,29,149,0.45)" stroke="#a78bfa" stroke-width="1.5" />
+      <text x="82" y="564" fill="#f8fafc" font-size="12" font-weight="600">Vercel Blob (bom1)</text>
+      <text x="82" y="584" fill="#94a3b8" font-size="9">civicpulse-media Global CDN</text>
+      <text x="82" y="602" fill="#94a3b8" font-size="9">• Citizen &amp; Field Proof Photos</text>
+      <text x="82" y="618" fill="#94a3b8" font-size="9">• AES-256-GCM Encrypted State</text>
+      <text x="82" y="636" fill="#a78bfa" font-size="8">Magic-Byte Validated · Zero-Config</text>
+
+      <rect x="355" y="538" width="260" height="115" rx="6" fill="#0f172a" />
+      <rect x="355" y="538" width="260" height="115" rx="6" fill="rgba(76,29,149,0.45)" stroke="#a78bfa" stroke-width="1.5" />
+      <text x="372" y="564" fill="#f8fafc" font-size="12" font-weight="600">PostGIS / SQLite Schema</text>
+      <text x="372" y="584" fill="#94a3b8" font-size="9">db/postgres-postgis.sql</text>
+      <text x="372" y="602" fill="#94a3b8" font-size="9">• GEOGRAPHY(Point, 4326) + GiST</text>
+      <text x="372" y="618" fill="#94a3b8" font-size="9">• Local SQLite WAL + Docker Ready</text>
+      <text x="372" y="636" fill="#a78bfa" font-size="8">Drop-in Neon / Supabase Upgrade</text>
+
+      <rect x="645" y="538" width="230" height="115" rx="6" fill="#0f172a" />
+      <rect x="645" y="538" width="230" height="115" rx="6" fill="rgba(136,19,55,0.45)" stroke="#fb7185" stroke-width="1.5" />
+      <text x="662" y="564" fill="#f8fafc" font-size="12" font-weight="600">Encrypted Secrets</text>
+      <text x="662" y="584" fill="#94a3b8" font-size="9">Vercel Project Env Vars</text>
+      <text x="662" y="602" fill="#94a3b8" font-size="9">• BLOB_READ_WRITE_TOKEN</text>
+      <text x="662" y="618" fill="#94a3b8" font-size="9">• JWT_SECRET · VAPID Keys</text>
+      <text x="662" y="636" fill="#fb7185" font-size="8">• GEMINI_API_KEY (Optional)</text>
+
+      <rect x="905" y="538" width="240" height="115" rx="6" fill="#0f172a" />
+      <rect x="905" y="538" width="240" height="115" rx="6" fill="rgba(251,146,60,0.28)" stroke="#fb923c" stroke-width="1.5" />
+      <text x="922" y="564" fill="#f8fafc" font-size="12" font-weight="600">Web Push (VAPID)</text>
+      <text x="922" y="584" fill="#94a3b8" font-size="9">Real-Time Device Alerts</text>
+      <text x="922" y="602" fill="#94a3b8" font-size="9">• iOS Home Screen PWA Push</text>
+      <text x="922" y="618" fill="#94a3b8" font-size="9">• Android Chrome &amp; Desktop</text>
+      <text x="922" y="636" fill="#fb923c" font-size="8">Deep-links to /reports/[id]</text>
+    </svg>
+  </div>
+</body>
+</html>

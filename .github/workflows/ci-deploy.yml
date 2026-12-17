@@ -1,0 +1,88 @@
+name: CivicPulse CI & Deploy
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  verify:
+    name: Typecheck, Lint, Build & Full Lifecycle E2E
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: apps/web/package-lock.json
+
+      - name: Install web dependencies
+        working-directory: apps/web
+        run: npm ci
+
+      - name: Generate ephemeral CI test secrets
+        working-directory: apps/web
+        run: |
+          node -e "
+            const fs = require('fs');
+            const crypto = require('crypto');
+            const wp = require('web-push');
+            const keys = wp.generateVAPIDKeys();
+            const out = process.env.GITHUB_ENV;
+            fs.appendFileSync(out, 'JWT_SECRET=' + crypto.randomBytes(32).toString('hex') + '\n');
+            fs.appendFileSync(out, 'NEXT_PUBLIC_VAPID_PUBLIC_KEY=' + keys.publicKey + '\n');
+            fs.appendFileSync(out, 'VAPID_PRIVATE_KEY=' + keys.privateKey + '\n');
+          "
+
+      - name: TypeScript typecheck
+        working-directory: apps/web
+        run: npx tsc --noEmit
+
+      - name: ESLint check
+        working-directory: apps/web
+        run: npm run lint
+
+      - name: Production Next.js build
+        working-directory: apps/web
+        run: npm run build
+
+      - name: Run 13-test full write-lifecycle & security E2E suite
+        run: |
+          nohup npm --prefix apps/web run start > /tmp/ci-next.log 2>&1 &
+          for i in $(seq 1 30); do
+            if curl -sf http://localhost:3000/api/health >/dev/null 2>&1; then break; fi
+            sleep 0.5
+          done
+          node scripts/test-e2e.mjs http://localhost:3000 --write-tests
+
+  deploy-vercel:
+    name: Auto-Deploy Production to Vercel
+    needs: verify
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Deploy apps/web to Vercel when configured
+        env:
+          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+          VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
+          VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
+        run: |
+          if [ -z "${VERCEL_TOKEN:-}" ] || [ -z "${VERCEL_ORG_ID:-}" ] || [ -z "${VERCEL_PROJECT_ID:-}" ]; then
+            echo "Vercel deployment secrets not configured — connect Vercel Git Integration or add VERCEL_TOKEN, VERCEL_ORG_ID, and VERCEL_PROJECT_ID secrets."
+            exit 0
+          fi
+          npm install -g vercel
+          cd apps/web
+          vercel pull --yes --environment=production
+          vercel build --prod
+          vercel deploy --prebuilt --prod --yes
