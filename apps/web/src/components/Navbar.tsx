@@ -72,50 +72,47 @@ export function Navbar() {
 
   return (
     <>
-      {/* iOS 26 Liquid Glass Floating Top Bar */}
-      <header className="pointer-events-none fixed inset-x-0 top-3.5 z-50 px-3.5 sm:px-6">
-        <div className="pointer-events-auto mx-auto flex max-w-[1440px] items-center justify-between gap-3">
-          {/* Left Liquid Glass Capsule: Brand + iOS Tab Pills */}
-          <div className="vg-pill flex h-13 items-center gap-1.5 px-2">
+      {/* Top Espresso-Copper Navigation Header */}
+      <header className="pointer-events-none fixed inset-x-0 top-0 z-50 border-b border-[#e8b48a]/12 bg-gradient-to-b from-[#150b04]/88 via-[#150b04]/55 to-transparent px-4 py-3 backdrop-blur-md sm:px-8">
+        <div className="pointer-events-auto mx-auto flex max-w-[1440px] items-center justify-between gap-4">
+          {/* Left: Stacked Two-Line Wordmark + Clean Nav Links */}
+          <div className="flex items-center gap-8 lg:gap-12">
             <Link
               href="/"
-              className="flex shrink-0 items-center gap-2.5 rounded-full py-1.5 pr-3 pl-2 transition hover:bg-white/10"
+              className="group flex shrink-0 flex-col font-display text-lg font-extrabold uppercase leading-[0.88] tracking-[-0.01em] transition hover:opacity-90 sm:text-[21px]"
             >
-              <span className="flex h-7 w-7 items-center justify-center rounded-full bg-gradient-to-b from-[#2896ff] to-[#0a84ff] shadow-[0_4px_14px_rgba(10,132,255,0.55),inset_0_1px_0_rgba(255,255,255,0.5)]">
-                <span className="h-2 w-2 rounded-full bg-white" />
-              </span>
-              <span className="font-display text-[15px] font-semibold tracking-tight text-white">
-                CivicPulse
-              </span>
+              <span className="text-white">CIVIC</span>
+              <span className="text-[#e8b48a]">PULSE</span>
             </Link>
 
-            <nav
-              aria-label="Primary navigation"
-              className="ios-seg-track hidden items-center gap-0.5 md:flex"
-            >
+            <nav aria-label="Primary navigation" className="hidden items-center gap-6 md:flex">
               {NAV_ITEMS.map((item) => {
-                const Icon = item.icon;
                 const active = pathname === item.href;
                 return (
                   <Link
                     key={item.href}
                     href={item.href}
-                    className={`inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-[13px] font-medium whitespace-nowrap transition ${
-                      active ? 'ios-seg-active' : 'text-white/70 hover:text-white'
+                    className={`relative py-1 text-[14px] font-medium whitespace-nowrap transition ${
+                      active ? 'text-[#e8b48a]' : 'text-white/80 hover:text-white'
                     }`}
                   >
-                    <Icon className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
                     {item.label}
+                    {active && (
+                      <span
+                        aria-hidden="true"
+                        className="absolute inset-x-0 -bottom-0.5 h-[2px] rounded-full bg-[#e8b48a]"
+                      />
+                    )}
                   </Link>
                 );
               })}
             </nav>
           </div>
 
-          {/* Right Liquid Glass Capsule: Role Segmented Control + Alerts + Account */}
-          <div className="vg-pill flex h-13 items-center gap-1.5 px-2">
+          {/* Right: Role Switcher + Alerts + Sign In + Apricot Primary Pill */}
+          <div className="flex items-center gap-2 sm:gap-3">
             <div
-              className="ios-seg-track hidden items-center lg:flex"
+              className="hidden items-center rounded-full border border-[#e8b48a]/25 bg-[#150b04]/75 p-0.5 lg:flex"
               role="group"
               aria-label="Switch active role"
             >
@@ -133,8 +130,10 @@ export function Navbar() {
                     type="button"
                     disabled={switching !== null}
                     onClick={() => handleRoleSwitch(role)}
-                    className={`cursor-pointer rounded-full px-2.5 py-1 text-xs font-medium whitespace-nowrap transition ${
-                      isCurrent ? 'ios-seg-active' : 'text-white/65 hover:text-white'
+                    className={`cursor-pointer rounded-full px-2.5 py-1 text-[11px] font-medium whitespace-nowrap transition ${
+                      isCurrent
+                        ? 'bg-[#e8b48a] font-semibold text-[#2a1406]'
+                        : 'text-white/70 hover:text-white'
                     }`}
                   >
                     {switching === role ? '…' : label}
@@ -226,28 +225,35 @@ export function Navbar() {
               )}
             </div>
 
-            {/* Account Pill */}
+            {/* Account Link */}
             <Link
               href="/login"
-              className="inline-flex h-9 items-center gap-2 rounded-full border border-white/18 bg-white/10 px-3 text-xs font-medium text-white transition hover:bg-white/18"
+              className="inline-flex h-9 items-center gap-2 rounded-full border border-[#e8b48a]/25 bg-[#150b04]/70 px-3 text-xs font-medium text-white transition hover:border-[#e8b48a]/60"
             >
               {user ? (
                 <>
                   {user.role === 'authority' ? (
-                    <ShieldCheck className="h-3.5 w-3.5 text-[#64d2ff]" />
+                    <ShieldCheck className="h-3.5 w-3.5 text-[#e8b48a]" />
                   ) : user.role === 'field_worker' ? (
                     <HardHat className="h-3.5 w-3.5 text-[#ff9f0a]" />
                   ) : (
                     <UserIcon className="h-3.5 w-3.5 text-[#30d158]" />
                   )}
-                  <span className="hidden max-w-44 truncate sm:inline">{user.name}</span>
+                  <span className="hidden max-w-36 truncate sm:inline">{user.name}</span>
                 </>
               ) : (
                 <>
-                  <LogIn className="h-3.5 w-3.5 text-[#64d2ff]" />
-                  <span>Sign in</span>
+                  <LogIn className="h-3.5 w-3.5 text-[#e8b48a]" />
+                  <span>Login</span>
                 </>
               )}
+            </Link>
+
+            <Link
+              href="/report"
+              className="hidden h-9 items-center rounded-full bg-[#e8b48a] px-4 text-xs font-semibold text-[#2a1406] shadow-[0_8px_20px_rgba(192,107,53,0.35)] transition hover:brightness-105 sm:inline-flex"
+            >
+              Start Report
             </Link>
           </div>
         </div>

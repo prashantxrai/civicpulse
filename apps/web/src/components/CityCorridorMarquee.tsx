@@ -32,15 +32,15 @@ function PillRow({
         {repeated.map((item, idx) => (
           <div
             key={`${item.code}-${idx}`}
-            className="ms-liquid-glass inline-flex shrink-0 items-center gap-3 rounded-full px-4 py-2 text-xs"
+            className="copper-glass inline-flex shrink-0 items-center gap-3 rounded-full px-4 py-2 text-xs"
           >
             <span
               className="h-2 w-2 rounded-full"
               style={{ backgroundColor: item.accent, boxShadow: `0 0 10px ${item.accent}` }}
             />
-            <span className="font-mono text-[11px] font-semibold text-white/70">{item.code}</span>
+            <span className="font-mono text-[11px] font-semibold text-[#e8b48a]">{item.code}</span>
             <span className="font-medium text-white">{item.label}</span>
-            <span className="rounded-full bg-white/10 px-2 py-0.5 text-[10px] text-white/75">
+            <span className="rounded-full bg-[#e8b48a]/12 px-2 py-0.5 text-[10px] text-white/80">
               {item.status}
             </span>
           </div>
@@ -54,7 +54,7 @@ export function CityCorridorMarquee() {
   return (
     <div
       aria-label="Live municipal corridors and platform guarantees"
-      className="relative space-y-2 border-b border-white/10 bg-[#060912]/90 py-5"
+      className="relative space-y-2 border-y border-[#e8b48a]/15 bg-[#150b04] py-5"
       style={{
         maskImage:
           'linear-gradient(90deg, transparent 0%, #000 8%, #000 92%, transparent 100%)',

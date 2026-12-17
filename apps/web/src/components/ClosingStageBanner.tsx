@@ -3,58 +3,51 @@
 import Link from 'next/link';
 import { ArrowRight } from 'lucide-react';
 
-const WAVE_VIDEO_URL =
-  'https://d8j0ntlcm91z4.cloudfront.net/user_38xzZboKViGWJOttwIXH07lWA1P/hf_20260702_135039_b04d00db-6ee2-4e2a-a7f5-b2dfd3d24fd2.mp4';
-
 export function ClosingStageBanner() {
   return (
     <section
       aria-label="Deploy CivicPulse across your city"
-      className="relative overflow-hidden border-t border-white/10 bg-[#04070f]"
+      className="relative overflow-hidden border-t border-[#e8b48a]/18 bg-[#150b04]"
     >
-      <video
-        src={WAVE_VIDEO_URL}
-        muted
-        loop
-        autoPlay
-        playsInline
-        preload="metadata"
+      <img
+        src="/images/city-overhead-cutaway.jpg"
+        alt=""
         aria-hidden="true"
-        className="pointer-events-none absolute inset-0 h-full w-full scale-y-[-1] object-cover opacity-35 mix-blend-screen"
+        className="pointer-events-none absolute inset-0 h-full w-full scale-110 object-cover opacity-30"
       />
       <div
         className="pointer-events-none absolute inset-0"
         style={{
           background:
-            'radial-gradient(65% 80% at 50% 20%, rgba(10, 132, 255, 0.14) 0%, rgba(4, 7, 15, 0.92) 72%)',
+            'radial-gradient(65% 80% at 50% 25%, rgba(192, 107, 53, 0.22) 0%, rgba(21, 11, 4, 0.94) 74%)',
         }}
       />
 
       <div className="relative z-10 mx-auto flex max-w-[1440px] flex-col items-center px-5 pt-20 pb-28 text-center sm:px-8 md:py-24">
-        <span className="font-mono text-[11px] uppercase tracking-[0.2em] text-[#64d2ff]">
+        <span className="font-mono text-[11px] uppercase tracking-[0.2em] text-[#e8b48a]">
           [ 04 ] City-Scale Infrastructure OS
         </span>
-        <h2 className="mt-4 max-w-2xl font-display text-3xl font-semibold tracking-[-0.035em] text-white sm:text-5xl">
-          Built for citizens.{' '}
-          <em className="font-serif-accent">Audited for commissioners.</em>
+        <h2 className="mt-4 max-w-2xl font-display text-3xl font-extrabold uppercase tracking-[-0.025em] text-white sm:text-5xl">
+          BUILT FOR CITIZENS.
+          <br />
+          <span className="text-[#e8b48a]">AUDITED FOR COMMISSIONERS.</span>
         </h2>
-        <p className="mt-4 max-w-xl text-sm leading-relaxed text-white/65 sm:text-base">
+        <p className="mt-4 max-w-xl text-sm leading-relaxed text-white/75 sm:text-base">
           Launch multi-ward spatial triage, WhatsApp reporting, and 180-day contractor warranty
-          enforcement without replacing legacy municipal software.
+          enforcement across Bengaluru, Pune, and Indore without replacing legacy systems.
         </p>
         <div className="mt-8 flex flex-wrap items-center justify-center gap-3.5">
-          <Link href="/report" className="ms-btn-roll">
-            <span className="ms-btn-roll__label">
-              <span className="ms-btn-roll__inner">
-                <span>Launch Citizen Reporter</span>
-                <span aria-hidden="true">Launch Citizen Reporter</span>
-              </span>
-            </span>
-            <span className="ms-btn-roll__chip" aria-hidden="true">
-              <ArrowRight className="h-4 w-4" />
-            </span>
+          <Link
+            href="/report"
+            className="inline-flex items-center gap-2 rounded-full bg-[#e8b48a] px-7 py-3.5 text-sm font-semibold text-[#2a1406] shadow-[0_12px_30px_rgba(192,107,53,0.45)] transition hover:brightness-105"
+          >
+            Launch Citizen Reporter
+            <ArrowRight className="h-4 w-4" />
           </Link>
-          <Link href="/dashboard" className="ms-btn-ghost">
+          <Link
+            href="/dashboard"
+            className="rounded-full border border-[#e8b48a]/55 bg-[#150b04]/70 px-6 py-3.5 text-sm font-semibold text-white backdrop-blur-md transition hover:border-[#e8b48a] hover:bg-[#150b04]/90"
+          >
             Inspect Contractor Ledger
           </Link>
         </div>

@@ -26,7 +26,7 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: '#060912',
+  themeColor: '#150b04',
   width: 'device-width',
   initialScale: 1,
   viewportFit: 'cover',
@@ -43,11 +43,11 @@ export default function RootLayout({
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
         <link
-          href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+          href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Montserrat:wght@600;700;800&family=Outfit:wght@400;500;600&display=swap"
           rel="stylesheet"
         />
       </head>
-      <body className="min-h-screen bg-[#060912] text-white antialiased">
+      <body className="min-h-screen bg-[#150b04] text-white antialiased">
         <div className="spatial-backdrop" aria-hidden="true" />
         <div className="ms-grain" aria-hidden="true" />
         <ScrollProgressPill />

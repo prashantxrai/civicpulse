@@ -30,7 +30,7 @@ export function ScrollProgressPill() {
     >
       <div
         ref={barRef}
-        className="h-full origin-left bg-gradient-to-r from-[#64d2ff] via-[#0a84ff] to-[#30d158] shadow-[0_0_12px_rgba(100,210,255,0.75)] transition-transform duration-75"
+        className="h-full origin-left bg-gradient-to-r from-[#c06b35] via-[#e8b48a] to-[#f4d4b8] shadow-[0_0_12px_rgba(232,180,138,0.75)] transition-transform duration-75"
         style={{ transform: 'scaleX(0)' }}
       />
     </div>
