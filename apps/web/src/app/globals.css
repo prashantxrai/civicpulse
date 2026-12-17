@@ -82,24 +82,24 @@ h4,
   outline-offset: 2px;
 }
 
-/* Deep Espresso-Copper Architectural Backdrop */
+/* Deep Espresso-Copper Architectural Backdrop (GPU promoted, static) */
 .spatial-backdrop {
   position: fixed;
   inset: 0;
   z-index: -1;
   pointer-events: none;
+  transform: translateZ(0);
   background:
     radial-gradient(62% 52% at 16% 10%, rgba(192, 107, 53, 0.22) 0%, transparent 66%),
     radial-gradient(50% 48% at 84% 18%, rgba(232, 180, 138, 0.14) 0%, transparent 68%),
-    radial-gradient(48% 44% at 75% 88%, rgba(119, 68, 36, 0.2) 0%, transparent 68%),
     linear-gradient(180deg, #150b04 0%, #1d0f06 48%, #120903 100%);
 }
 
-/* Authentic iOS 26 Liquid Glass Sheets & Cards */
+/* Lightweight Copper Liquid Glass Sheets (16px max blur prevents GPU bandwidth stalls) */
 .vg-panel {
   background: var(--ios-glass-bg);
-  backdrop-filter: blur(42px) saturate(210%) brightness(1.06);
-  -webkit-backdrop-filter: blur(42px) saturate(210%) brightness(1.06);
+  backdrop-filter: blur(16px) saturate(135%);
+  -webkit-backdrop-filter: blur(16px) saturate(135%);
   border: 1px solid var(--ios-glass-border);
   box-shadow: var(--ios-shadow), var(--ios-glass-rim);
   border-radius: 28px;
@@ -107,8 +107,8 @@ h4,
 
 .vg-panel-strong {
   background: var(--ios-glass-strong);
-  backdrop-filter: blur(48px) saturate(220%) brightness(1.08);
-  -webkit-backdrop-filter: blur(48px) saturate(220%) brightness(1.08);
+  backdrop-filter: blur(18px) saturate(140%);
+  -webkit-backdrop-filter: blur(18px) saturate(140%);
   border: 1px solid rgba(255, 255, 255, 0.28);
   box-shadow: var(--ios-shadow), var(--ios-glass-rim);
   border-radius: 28px;
@@ -116,8 +116,8 @@ h4,
 
 .vg-pill {
   background: var(--ios-glass-pill);
-  backdrop-filter: blur(36px) saturate(210%) brightness(1.08);
-  -webkit-backdrop-filter: blur(36px) saturate(210%) brightness(1.08);
+  backdrop-filter: blur(14px) saturate(130%);
+  -webkit-backdrop-filter: blur(14px) saturate(130%);
   border: 1px solid rgba(255, 255, 255, 0.26);
   box-shadow:
     0 18px 42px -12px rgba(0, 0, 0, 0.52),
@@ -455,12 +455,26 @@ h4,
 }
 
 .copper-glass {
-  background: linear-gradient(160deg, rgba(60, 32, 16, 0.58), rgba(22, 11, 5, 0.72));
-  backdrop-filter: blur(14px) saturate(1.2);
-  -webkit-backdrop-filter: blur(14px) saturate(1.2);
+  background: linear-gradient(160deg, rgba(56, 30, 15, 0.8), rgba(21, 11, 4, 0.9));
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
   border: 1px solid rgba(232, 180, 138, 0.28);
   border-radius: 16px;
-  box-shadow: 0 30px 60px rgba(0, 0, 0, 0.38);
+  box-shadow: 0 24px 48px rgba(0, 0, 0, 0.4);
+}
+
+/* Zero-blur surface for repeating marquee pills & long feed grids (pure 120fps composite) */
+.copper-surface {
+  background: linear-gradient(160deg, rgba(52, 27, 13, 0.92), rgba(21, 11, 4, 0.96));
+  border: 1px solid rgba(232, 180, 138, 0.24);
+  border-radius: 16px;
+  box-shadow: 0 18px 36px rgba(0, 0, 0, 0.34);
+}
+
+.cp-fly-layer {
+  will-change: transform, opacity;
+  backface-visibility: hidden;
+  transform: translate3d(0, 0, 0);
 }
 
 .cp-vignette {

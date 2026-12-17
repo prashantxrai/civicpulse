@@ -49,7 +49,6 @@ export default function RootLayout({
       </head>
       <body className="min-h-screen bg-[#150b04] text-white antialiased">
         <div className="spatial-backdrop" aria-hidden="true" />
-        <div className="ms-grain" aria-hidden="true" />
         <ScrollProgressPill />
         <SmoothScroll />
         <PwaManager />

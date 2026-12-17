@@ -165,7 +165,7 @@ export default function HomePage() {
           </div>
         </div>
 
-        <div className="copper-glass grid grid-cols-2 divide-y divide-[#e8b48a]/15 md:grid-cols-4 md:divide-x md:divide-y-0">
+        <div className="copper-surface grid grid-cols-2 divide-y divide-[#e8b48a]/15 md:grid-cols-4 md:divide-x md:divide-y-0">
           <div className="px-6 py-5">
             <p className="text-xs text-white/60">Open civic issues</p>
             <p className="mt-1 font-mono text-3xl font-semibold text-white">
@@ -572,7 +572,7 @@ export default function HomePage() {
             return (
               <div
                 key={r.id}
-                className="copper-glass group overflow-hidden transition duration-300 hover:border-[#e8b48a]/65"
+                className="copper-surface group overflow-hidden transition-colors duration-200 hover:border-[#e8b48a]/65"
               >
                 <Link href={`/reports/${r.id}`} className="flex h-full flex-col">
                   <div className="relative h-48 w-full overflow-hidden">
