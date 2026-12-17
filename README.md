@@ -15,7 +15,7 @@ AI-Powered Multi-City Civic Intelligence, Spatial Hotspot GIS, Contractor Warran
 
 </div>
 
-![CivicPulse Bengaluru Hero](apps/web/public/images/bengaluru-hero.jpg)
+![CivicPulse Smart Corridor Hero](apps/web/public/images/city-corridor-flythrough.jpg)
 
 ---
 
@@ -45,7 +45,7 @@ Across Indian cities, citizens deal with infrastructure failures every day — p
 3. **Multimodal AI Engine & Warranty Protection**: **Gemini 3.5 Flash Lite Vision** (with deterministic Edge CV fallback) scores urgency (`0–100`), deduplicates complaints with 64-dim visual embeddings + Haversine proximity, and flags automatic `45 m` repeat-failure warranty breaches within `90–180` day windows.
 4. **Authority Dispatch, ROI & Contractor Ledger (`/dashboard`)**: Monitor avoided duplicate truck dispatches, frozen escrow payouts (`₹`), SLA compliance, and empaneled contractor scorecards, with **1-click formula-safe Audit CSV Export** and **Printable Executive Brief**.
 5. **Field Engineering Portal (`/field`) & Proof Verification (`/reports/[id]`)**: GPS routing, status workflows, contractor warranty badges, after-photo AI change verification, interactive **Before/After slider**, and chronological audit trail.
-6. **Cinematic Studio UI & Motion System**: Switchable full-viewport motion backdrop scenes (`01 Orbital Grid`, `02 Urban Aerial`, `03 Spatial Wave` with `IntersectionObserver` pausing & `prefers-reduced-motion` support), scroll-illuminated editorial manifesto (`ManifestoReveal`), opposing corridor marquees (`CityCorridorMarquee`), text-roll CTA buttons with rotating arrow chips, and expanding proof-hover cards.
+6. **Scroll-Driven 3D Flythrough & Dark-Copper UI (`CivicFlythrough`)**: Zero-rerender GPU-composited `420vh` scroll runway travelling down the corridor past Z-projected signs, an expandable **AI Triage Zone** drawer, a 3-card receding depth fan (**Citizen · Command · Warranty**), and an overhead orthographic city diorama carousel, paired with opposing corridor marquees (`CityCorridorMarquee`) and `Lenis` smooth scrolling (`prefers-reduced-motion` aware).
 
 ---
 
@@ -60,7 +60,7 @@ Across Indian cities, citizens deal with infrastructure failures every day — p
 
 | Layer | Technologies | Location |
 |---|---|---|
-| **Frontend, Motion & PWA** | Next.js 15 (`App Router`), React 19, TypeScript, Tailwind CSS v4, GSAP + ScrollTrigger, Lenis, Leaflet + OpenStreetMap, Service Worker + IndexedDB | [`apps/web`](apps/web) |
+| **Frontend, Motion & PWA** | Next.js 15 (`App Router`), React 19, TypeScript, Tailwind CSS v4, Lenis Smooth Scroll, GPU Transform Flythrough (`CivicFlythrough`), Leaflet + OpenStreetMap, Service Worker + IndexedDB | [`apps/web`](apps/web) |
 | **Serverless API** | Next.js Node.js API Routes (21 endpoints incl. Meta WhatsApp Cloud API webhook), HMAC-SHA256 JWT + `scrypt` RBAC, Web Push (`web-push` VAPID), SSE live notifications | [`apps/web/src/app/api`](apps/web/src/app/api) |
 | **Vision AI, GIS & Ledger** | Gemini 3.5 Flash Lite Vision API, Edge CV fallback, 64-dim visual cosine similarity, Haversine & DBSCAN clustering, contractor warranty SLA ledger | [`apps/web/src/lib/server`](apps/web/src/lib/server) |
 | **Storage & Database** | Vercel Blob CDN with AES-256-GCM encrypted versioned state snapshots (`v2`); PostgreSQL + PostGIS schema & standalone Express/FastAPI services also included | [`db/postgres-postgis.sql`](db/postgres-postgis.sql), [`apps/api`](apps/api), [`services/ai`](services/ai) |
