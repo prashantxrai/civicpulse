@@ -4,14 +4,14 @@
 
 **Every street seen. Every fix verified.**
 
-AI-Powered Civic Problem Detection, Spatial Hotspot Intelligence & Citizen-Verified Municipal Resolution
+AI-Powered Multi-City Civic Intelligence, Spatial Hotspot GIS, Contractor Warranty Accountability & Citizen-Verified Resolution
 
 [![Live Demo](https://img.shields.io/badge/Live%20Demo-civicpulse--virid--six.vercel.app-0A84FF?style=for-the-badge)](https://civicpulse-virid-six.vercel.app)
 [![Next.js 15](https://img.shields.io/badge/Next.js-15.5-000000?style=for-the-badge&logo=nextdotjs)](https://nextjs.org)
 [![Vision AI](https://img.shields.io/badge/Vision%20AI-Gemini%203.5%20Flash%20Lite-4285F4?style=for-the-badge&logo=google)](https://ai.google.dev)
 [![CI](https://github.com/prashantxrai/civicpulse/actions/workflows/ci-deploy.yml/badge.svg)](https://github.com/prashantxrai/civicpulse/actions/workflows/ci-deploy.yml)
 
-[Live App](https://civicpulse-virid-six.vercel.app) · [Pitch Deck](docs/civicpulse-pitch-deck.html) · [Architecture Diagram](docs/civicpulse-architecture.html) · [Report an Issue](https://civicpulse-virid-six.vercel.app/report)
+[Live App](https://civicpulse-virid-six.vercel.app) · [Report Issue](https://civicpulse-virid-six.vercel.app/report) · [Authority Dashboard](https://civicpulse-virid-six.vercel.app/dashboard) · [Field Ops](https://civicpulse-virid-six.vercel.app/field) · [Pitch Deck](docs/civicpulse-pitch-deck.html) · [Architecture Diagram](docs/civicpulse-architecture.html)
 
 </div>
 
@@ -35,23 +35,23 @@ Across Indian cities, citizens deal with infrastructure failures every day — p
 ## The Closed-Loop Workflow
 
 ```
-1. Citizen PWA Capture        2. Vision AI & Dedupe       3. Geospatial Command        4. Verified Closure
-   Photo (auto-compressed) ─▶   8-category triage       ─▶  DBSCAN 750m hotspots   ─▶  Field crew after-photo
-   + GPS / Offline IndexedDB    Urgency 0–100 + SLA          8-ward BBMP dispatch        AI delta check + Citizen OK
+1. Omnichannel Capture        2. Vision AI & Dedupe       3. Multi-City GIS Command  4. Warranty & Verified Closure
+   Web PWA + WhatsApp Bot  ─▶   8-category triage       ─▶  DBSCAN 750m hotspots   ─▶  Field crew after-photo
+   + GPS / Offline IndexedDB    Urgency 0–100 + 45m check   16 wards (BLR·PMC·IMC)     Escrow hold + Citizen sign-off
 ```
 
-1. **Citizen Reporter (`/report`) & Installable PWA**: Upload or capture street photos (compressed client-side for mobile uploads) with live GPS coordinates. Works offline via an **IndexedDB photo & report queue** that auto-syncs once connectivity returns.
-2. **Multimodal AI Engine**: Powered by **Gemini 3.5 Flash Lite Vision** (with automatic deterministic Edge CV fallback) plus 64-dimensional visual embeddings + spatial proximity for duplicate prevention.
-3. **Live GIS Command Map (`/#live-map`)**: Interactive dark-mode street map with smooth cross-city `flyTo` switching (**Bengaluru · Pune · Indore**), **DBSCAN hotspot clusters**, ward filters, and priority triage cards.
-4. **Authority Dispatch & Contractor Ledger (`/dashboard`)**: Multi-city ROI KPIs (duplicate dispatches avoided, warranty escrow holds, SLA compliance), vendor scorecard, **formula-safe CSV Audit Export**, and **Printable Executive Brief**.
-5. **WhatsApp Intake Webhook & Simulator (`/report` + `/api/webhooks/whatsapp`)**: Zero-install Meta Cloud API webhook (HMAC-SHA256 verified) plus an interactive simulator inside `/report` wired live to the triage engine.
-6. **Field Engineering Portal (`/field`) & Citizen Verification (`/reports/[id]`)**: GPS navigation links, contractor warranty status badges, after-photo AI verification, draggable **Before/After slider**, and chronological audit trail.
+1. **Multi-City Tenant Switcher (`/`, `/#live-map`, `/dashboard`)**: Switch seamlessly between **Bengaluru · BBMP** (8 wards), **Pune · PMC** (4 wards), and **Indore · IMC** (4 wards) — backed by `?city=` API filtering across reports, wards, and analytics plus smooth Leaflet `flyTo` transitions and a live GIS HUD telemetry strip.
+2. **Citizen Reporter (`/report`), WhatsApp Webhook & Simulator**: Submit photos via web/mobile PWA (client-compressed + offline **IndexedDB** sync queue) or trigger live AI triage inside the interactive **WhatsApp Bot** simulator powered by the Meta Cloud API handler (`/api/webhooks/whatsapp`).
+3. **Multimodal AI Engine & Warranty Protection**: **Gemini 3.5 Flash Lite Vision** (with deterministic Edge CV fallback) scores urgency (`0–100`), deduplicates complaints with 64-dim visual embeddings + Haversine proximity, and flags automatic `45 m` repeat-failure warranty breaches within `90–180` day windows.
+4. **Authority Dispatch, ROI & Contractor Ledger (`/dashboard`)**: Monitor avoided duplicate truck dispatches, frozen escrow payouts (`₹`), SLA compliance, and empaneled contractor scorecards, with **1-click formula-safe Audit CSV Export** and **Printable Executive Brief**.
+5. **Field Engineering Portal (`/field`) & Proof Verification (`/reports/[id]`)**: GPS routing, status workflows, contractor warranty badges, after-photo AI change verification, interactive **Before/After slider**, and chronological audit trail.
+6. **Cinematic Studio UI & Motion System**: Switchable full-viewport motion backdrop scenes (`01 Orbital Grid`, `02 Urban Aerial`, `03 Spatial Wave` with `IntersectionObserver` pausing & `prefers-reduced-motion` support), scroll-illuminated editorial manifesto (`ManifestoReveal`), opposing corridor marquees (`CityCorridorMarquee`), text-roll CTA buttons with rotating arrow chips, and expanding proof-hover cards.
 
 ---
 
 ## Interactive Pitch & Architecture Assets
 
-- **Interactive 5-Slide Pitch Deck:** Open [`docs/civicpulse-pitch-deck.html`](docs/civicpulse-pitch-deck.html) locally in any browser (use `←` / `→` arrow keys to present).
+- **Interactive 6-Slide Pitch Deck:** Open [`docs/civicpulse-pitch-deck.html`](docs/civicpulse-pitch-deck.html) locally in any browser (use `←` / `→` arrow keys to present).
 - **Technical Architecture Diagram:** Open [`docs/civicpulse-architecture.html`](docs/civicpulse-architecture.html) for the full serverless, AI, GIS, storage, and push notification topology.
 
 ---
@@ -60,10 +60,10 @@ Across Indian cities, citizens deal with infrastructure failures every day — p
 
 | Layer | Technologies | Location |
 |---|---|---|
-| **Frontend & PWA** | Next.js 15 (`App Router`), React 19, TypeScript, Tailwind CSS v4, GSAP + ScrollTrigger, Lenis, Leaflet + OpenStreetMap, Service Worker + IndexedDB | [`apps/web`](apps/web) |
-| **Serverless API** | Next.js Node.js API Routes (20 endpoints), HMAC-SHA256 JWT + `scrypt` RBAC, Web Push (`web-push` VAPID) | [`apps/web/src/app/api`](apps/web/src/app/api) |
-| **Vision AI & GIS** | Gemini 3.5 Flash Lite Vision API, Edge CV fallback, 64-dim visual cosine similarity, Haversine & DBSCAN spatial clustering | [`apps/web/src/lib/server`](apps/web/src/lib/server) |
-| **Storage & Database** | Vercel Blob CDN with AES-256-GCM encrypted versioned state snapshots; PostgreSQL + PostGIS schema & standalone Express/FastAPI services also included | [`db/postgres-postgis.sql`](db/postgres-postgis.sql), [`apps/api`](apps/api), [`services/ai`](services/ai) |
+| **Frontend, Motion & PWA** | Next.js 15 (`App Router`), React 19, TypeScript, Tailwind CSS v4, GSAP + ScrollTrigger, Lenis, Leaflet + OpenStreetMap, Service Worker + IndexedDB | [`apps/web`](apps/web) |
+| **Serverless API** | Next.js Node.js API Routes (21 endpoints incl. Meta WhatsApp Cloud API webhook), HMAC-SHA256 JWT + `scrypt` RBAC, Web Push (`web-push` VAPID), SSE live notifications | [`apps/web/src/app/api`](apps/web/src/app/api) |
+| **Vision AI, GIS & Ledger** | Gemini 3.5 Flash Lite Vision API, Edge CV fallback, 64-dim visual cosine similarity, Haversine & DBSCAN clustering, contractor warranty SLA ledger | [`apps/web/src/lib/server`](apps/web/src/lib/server) |
+| **Storage & Database** | Vercel Blob CDN with AES-256-GCM encrypted versioned state snapshots (`v2`); PostgreSQL + PostGIS schema & standalone Express/FastAPI services also included | [`db/postgres-postgis.sql`](db/postgres-postgis.sql), [`apps/api`](apps/api), [`services/ai`](services/ai) |
 
 ---
 
@@ -117,13 +117,22 @@ docker compose up --build
 - **Encryption at Rest:** Application state stored in object storage is encrypted with **AES-256-GCM** using versioned snapshots.
 - **RBAC & IDOR Protection:** Strict role checks on dispatch/status endpoints; only the reporting citizen or an authority can verify or reopen resolution tickets.
 - **Upload Validation:** Server-side JPEG/PNG/WebP/GIF magic-byte inspection (`4.2 MB` cap) paired with client-side mobile image compression.
-- **HTTP Hardening:** `Strict-Transport-Security`, `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`, `Referrer-Policy`, and `Permissions-Policy`.
+- **HTTP & CSP Hardening:** Strict `Content-Security-Policy` (scoped `media-src`, `img-src`, `font-src`), `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`, `Referrer-Policy`, `Permissions-Policy`, and formula-safe RFC-4180 CSV export (`sanitizeCsvCell`).
+- **Webhook Security:** Meta WhatsApp Cloud API endpoint (`/api/webhooks/whatsapp`) verifies `X-Hub-Signature-256` HMAC-SHA256 digests and runs in non-mutating `sandbox_preview` mode when app secrets are absent.
 
-Run the automated E2E API, security, and PWA verification suite:
+### Optional Production Integration Keys
+
+| Variable | Purpose |
+|---|---|
+| `WHATSAPP_VERIFY_TOKEN` / `WHATSAPP_APP_SECRET` | Enable verified Meta WhatsApp Cloud API webhooks for live ticket creation |
+| `DATABASE_URL` | Connect managed PostgreSQL + PostGIS using [`db/postgres-postgis.sql`](db/postgres-postgis.sql) |
+| `DISABLE_DEMO_LOGIN=true` | Disable 1-click demo role switching when shipping live municipal pilots |
+
+Run the automated E2E API, multi-city, webhook, security, and PWA verification suite:
 ```bash
-# Read-only verification against live production
+# 14 read-only checks against live production
 node scripts/test-e2e.mjs https://civicpulse-virid-six.vercel.app
 
-# Full 13-test write-lifecycle verification against local server
+# Full 16-test write-lifecycle verification against local server
 node scripts/test-e2e.mjs http://localhost:3000 --write-tests
 ```
