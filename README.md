@@ -56,6 +56,20 @@ Across Indian cities, citizens deal with infrastructure failures every day — p
 
 ---
 
+<!-- AUTO-SYNC:START -->
+### Live Repository Inventory *(auto-synced)*
+
+| Metric | Current Repository State |
+|---|---|
+| **Web UI Pages** (6) | `/`, `/dashboard`, `/field`, `/login`, `/report`, `/reports/[id]` |
+| **Serverless API Endpoints** | `21` Next.js App Router handlers (`/api/*`) |
+| **Active City Tenants** | `3` configured tenants — Bengaluru (BBMP), Pune (PMC), Indore (IMC) |
+| **Automated E2E Coverage** | `14` read-only production checks · `16` total full-write & security checks |
+| **Environment Variables** (`.env.example`) | `JWT_SECRET`, `GEMINI_API_KEY`, `NEXT_PUBLIC_VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`, `VAPID_SUBJECT`, `BLOB_READ_WRITE_TOKEN`, `DATABASE_URL`, `WHATSAPP_VERIFY_TOKEN`, `WHATSAPP_APP_SECRET`, `DISABLE_DEMO_LOGIN` |
+<!-- AUTO-SYNC:END -->
+
+---
+
 ## Technology Stack
 
 | Layer | Technologies | Location |

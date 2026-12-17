@@ -10,6 +10,9 @@
     "dev:ai": "services/ai/.venv/bin/uvicorn main:app --app-dir services/ai --host 127.0.0.1 --port 8001 --reload",
     "build": "npm --prefix apps/api run build && npm --prefix apps/web run build",
     "seed": "npm --prefix apps/api run seed",
-    "test:api": "npm --prefix apps/api run test"
+    "test:api": "npm --prefix apps/api run test",
+    "sync:readme": "node scripts/sync-readme.mjs",
+    "sync:readme:check": "node scripts/sync-readme.mjs --check",
+    "prepare": "node scripts/install-hooks.mjs"
   }
 }
