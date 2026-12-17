@@ -30,7 +30,7 @@ export function ClosingStageBanner() {
         }}
       />
 
-      <div className="relative z-10 mx-auto flex max-w-[1440px] flex-col items-center px-5 py-20 text-center sm:px-8 sm:py-24">
+      <div className="relative z-10 mx-auto flex max-w-[1440px] flex-col items-center px-5 pt-20 pb-28 text-center sm:px-8 md:py-24">
         <span className="font-mono text-[11px] uppercase tracking-[0.2em] text-[#64d2ff]">
           [ 04 ] City-Scale Infrastructure OS
         </span>

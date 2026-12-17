@@ -214,10 +214,10 @@ export default function HomePage() {
         <HeroMediaStage activeScene={activeScene} heroBgRef={heroBgRef} />
 
         {/* Hero Main Grid */}
-        <div className="relative z-10 mx-auto flex w-full max-w-[1440px] flex-1 items-center px-5 pt-28 pb-10 sm:px-8">
-          <div className="grid w-full grid-cols-1 items-center gap-10 lg:grid-cols-12">
+        <div className="relative z-10 mx-auto flex w-full max-w-[1440px] flex-1 items-center px-5 pt-20 pb-6 sm:px-8 sm:pt-28 sm:pb-10">
+          <div className="grid w-full grid-cols-1 items-center gap-6 lg:grid-cols-12 lg:gap-10">
             {/* Left Copy & Magnetic Liquid Glass Actions */}
-            <div className="space-y-6 lg:col-span-7">
+            <div className="space-y-4 sm:space-y-6 lg:col-span-7">
               <div className="hero-stagger flex flex-wrap items-center gap-2.5">
                 <span className="vg-pill inline-flex items-center gap-2 px-3.5 py-1.5 text-xs font-medium text-white">
                   <span className="radar-dot h-2 w-2 rounded-full bg-[#30d158] shadow-[0_0_10px_#30d158]" />
@@ -417,7 +417,7 @@ export default function HomePage() {
         </div>
 
         {/* Bottom Floating iOS 26 Liquid Glass Telemetry Dock */}
-        <div className="hero-stagger relative z-10 mx-auto w-full max-w-[1440px] px-5 pb-8 sm:px-8">
+        <div className="hero-stagger relative z-10 mx-auto w-full max-w-[1440px] px-5 pb-20 sm:px-8 md:pb-8">
           <div className="vg-panel grid grid-cols-2 divide-y divide-white/12 md:grid-cols-4 md:divide-x md:divide-y-0">
             <div className="px-6 py-4">
               <p className="text-xs text-white/60">Open civic issues</p>
@@ -735,7 +735,7 @@ export default function HomePage() {
         </div>
 
         {/* Top-Right GIS Telemetry HUD Strip */}
-        <div className="ms-liquid-glass pointer-events-auto absolute top-6 right-16 z-20 hidden items-center gap-4 rounded-full px-4 py-2 text-xs lg:flex">
+        <div className="ms-liquid-glass pointer-events-auto absolute top-20 right-16 z-20 hidden w-fit items-center gap-4 rounded-full px-4 py-2 text-xs lg:flex">
           <span className="inline-flex items-center gap-2 font-mono text-[11px] text-white/85">
             <span className="radar-dot h-2 w-2 rounded-full bg-[#30d158]" />
             {cityConfig.authority} LIVE GIS
