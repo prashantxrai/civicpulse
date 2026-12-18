@@ -246,6 +246,7 @@ export async function apiFetch<T>(path: string, options: RequestInit = {}): Prom
   const res = await fetch(`${API_BASE}${path}`, {
     ...options,
     headers,
+    credentials: 'same-origin',
     cache: 'no-store',
   });
 

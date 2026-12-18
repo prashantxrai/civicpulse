@@ -1,7 +1,8 @@
 import { NextResponse } from 'next/server';
 import { isGeminiEnabled } from '@/lib/server/ai';
 import { isWebPushEnabled } from '@/lib/server/push';
-import { loadState } from '@/lib/server/store';
+import { isDistributedRateLimitEnabled } from '@/lib/server/rateLimit';
+import { getStorageDriverLabel, loadState } from '@/lib/server/store';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -11,7 +12,8 @@ export async function GET() {
   return NextResponse.json({
     ok: true,
     service: 'civicpulse-web-api',
-    storage: process.env.BLOB_READ_WRITE_TOKEN ? 'vercel-blob' : 'local-json',
+    storage: getStorageDriverLabel(),
+    rate_limiter: isDistributedRateLimitEnabled() ? 'upstash-redis' : 'memory',
     gemini_vision_enabled: isGeminiEnabled(),
     web_push_enabled: isWebPushEnabled(),
     reports_count: state.reports.length,

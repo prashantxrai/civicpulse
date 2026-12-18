@@ -6,7 +6,7 @@ import { cityNameFromParam, normalizeCityParam } from '@/lib/cities';
 import { findNearestWard, haversineMeters } from '@/lib/server/gis';
 import { saveUploadedPhoto, MAX_UPLOAD_BYTES, UploadValidationError } from '@/lib/server/media';
 import { CATEGORY_LABELS } from '@/lib/api';
-import { checkRateLimit, getClientIp } from '@/lib/server/rateLimit';
+import { checkRateLimitDistributed, getClientIp } from '@/lib/server/rateLimit';
 import { loadState, pushNotification, saveState, stripEmbedding } from '@/lib/server/store';
 
 export const runtime = 'nodejs';
@@ -49,7 +49,7 @@ export async function GET(req: NextRequest) {
 }
 
 export async function POST(req: NextRequest) {
-  const rl = checkRateLimit({
+  const rl = await checkRateLimitDistributed({
     key: `create-report:${getClientIp(req)}`,
     limit: 12,
     windowMs: 600_000,

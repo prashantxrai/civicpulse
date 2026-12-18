@@ -123,6 +123,12 @@ export default function ReportIssuePage() {
   const [mergedSuccess, setMergedSuccess] = useState<string | null>(null);
   const [showWhatsAppBot, setShowWhatsAppBot] = useState(false);
 
+  useEffect(() => {
+    if (typeof window !== 'undefined' && new URLSearchParams(window.location.search).get('wa') === '1') {
+      setShowWhatsAppBot(true);
+    }
+  }, []);
+
   const runAiAnalysis = useCallback(
     async (file: File | null, t: string, d: string, c: { lat: number; lng: number }) => {
       if (!file && !t.trim() && !d.trim()) return;

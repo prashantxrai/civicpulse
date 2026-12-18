@@ -1,6 +1,9 @@
 import crypto from 'node:crypto';
-import type { NextRequest } from 'next/server';
+import type { NextRequest, NextResponse } from 'next/server';
 import type { User, UserRole } from '@/lib/api';
+
+export const SESSION_COOKIE_NAME = 'civicpulse_session';
+const SESSION_TTL_SECONDS = 60 * 60 * 24 * 14;
 
 const EPHEMERAL_DEV_SECRET = crypto.randomBytes(32).toString('hex');
 
@@ -111,17 +114,40 @@ export function extractBearerToken(req: NextRequest): string | null {
     const token = auth.slice(7).trim();
     return token || null;
   }
-  return null;
+  const cookieToken = req.cookies.get(SESSION_COOKIE_NAME)?.value;
+  return cookieToken ? cookieToken.trim() : null;
 }
 
 /**
- * Only for Server-Sent Events (EventSource cannot attach custom Authorization headers).
+ * Only for Server-Sent Events (EventSource uses cookies automatically or optional ?token= for external clients).
  */
 export function extractStreamToken(req: NextRequest): string | null {
-  const headerToken = extractBearerToken(req);
-  if (headerToken) return headerToken;
+  const headerOrCookie = extractBearerToken(req);
+  if (headerOrCookie) return headerOrCookie;
   const queryToken = req.nextUrl.searchParams.get('token');
   return queryToken ? queryToken.trim() : null;
+}
+
+export function attachSessionCookie(res: NextResponse, token: string): NextResponse {
+  res.cookies.set(SESSION_COOKIE_NAME, token, {
+    httpOnly: true,
+    sameSite: 'lax',
+    secure: process.env.NODE_ENV === 'production',
+    path: '/',
+    maxAge: SESSION_TTL_SECONDS,
+  });
+  return res;
+}
+
+export function clearSessionCookie(res: NextResponse): NextResponse {
+  res.cookies.set(SESSION_COOKIE_NAME, '', {
+    httpOnly: true,
+    sameSite: 'lax',
+    secure: process.env.NODE_ENV === 'production',
+    path: '/',
+    maxAge: 0,
+  });
+  return res;
 }
 
 export function sanitizeUser(user: StoredUser): User {

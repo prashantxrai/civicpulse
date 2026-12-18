@@ -74,6 +74,9 @@ export function SiteFooter() {
           <Link href="/dashboard" className="transition hover:text-[#e8b48a]">
             Authority Hub
           </Link>
+          <Link href="/scorecard" className="transition hover:text-[#e8b48a]">
+            Ward Scorecard
+          </Link>
           <Link href="/field" className="transition hover:text-[#e8b48a]">
             Field Ops
           </Link>

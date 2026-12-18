@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import type { UserRole } from '@/lib/api';
-import { sanitizeUser, signToken } from '@/lib/server/auth';
-import { checkRateLimit, getClientIp } from '@/lib/server/rateLimit';
+import { attachSessionCookie, sanitizeUser, signToken } from '@/lib/server/auth';
+import { checkRateLimitDistributed, getClientIp } from '@/lib/server/rateLimit';
 import { loadState } from '@/lib/server/store';
 
 export const runtime = 'nodejs';
@@ -17,7 +17,7 @@ export async function POST(req: NextRequest) {
     );
   }
 
-  const rl = checkRateLimit({
+  const rl = await checkRateLimitDistributed({
     key: `demo-login:${getClientIp(req)}`,
     limit: 25,
     windowMs: 60_000,
@@ -41,8 +41,9 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: 'Demo account unavailable' }, { status: 404 });
   }
   const token = signToken(user);
-  return NextResponse.json(
+  const res = NextResponse.json(
     { token, user: sanitizeUser(user) },
     { headers: { 'Cache-Control': 'no-store' } }
   );
+  return attachSessionCookie(res, token);
 }

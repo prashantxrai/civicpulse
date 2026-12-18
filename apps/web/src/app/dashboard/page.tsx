@@ -2,8 +2,10 @@
 
 import React, { useCallback, useEffect, useState } from 'react';
 import Link from 'next/link';
-import { ShieldCheck } from 'lucide-react';
+import { FileWarning, ShieldCheck } from 'lucide-react';
 import { AnimatedCounter } from '@/components/AnimatedCounter';
+import { EscrowNoticeModal } from '@/components/EscrowNoticeModal';
+import { InvestorRoiSimulator } from '@/components/InvestorRoiSimulator';
 import { SeverityBadge, StatusBadge } from '@/components/StatusBadge';
 import {
   apiFetch,
@@ -11,6 +13,7 @@ import {
   formatRelativeTime,
   type AnalyticsPayload,
   type CivicReport,
+  type ContractorMetric,
   type WardMetrics,
   type WorkerSummary,
 } from '@/lib/api';
@@ -34,6 +37,7 @@ export default function AuthorityDashboardPage() {
   const [selectedWorker, setSelectedWorker] = useState<Record<string, string>>({});
   const [assigningId, setAssigningId] = useState<string | null>(null);
   const [banner, setBanner] = useState<string | null>(null);
+  const [noticeContractor, setNoticeContractor] = useState<ContractorMetric | null>(null);
 
   const loadAll = useCallback(async () => {
     const [repRes, workRes, wardRes, anaRes] = await Promise.all([
@@ -517,9 +521,16 @@ export default function AuthorityDashboardPage() {
                   </td>
                   <td className="py-3 text-right">
                     {c.warranty_breaches > 0 ? (
-                      <span className="rounded-full border border-rose-400/35 bg-rose-500/15 px-2.5 py-0.5 text-[11px] font-medium text-rose-200">
-                        Escrow Hold
-                      </span>
+                      <div className="inline-flex items-center justify-end gap-2">
+                        <button
+                          type="button"
+                          onClick={() => setNoticeContractor(c)}
+                          className="inline-flex cursor-pointer items-center gap-1 rounded-full border border-rose-400/45 bg-rose-500/20 px-2.5 py-0.5 text-[11px] font-medium text-rose-100 transition hover:bg-rose-500/35"
+                        >
+                          <FileWarning className="h-3 w-3" />
+                          Escrow Notice
+                        </button>
+                      </div>
                     ) : (
                       <span className="rounded-full border border-emerald-400/30 bg-emerald-500/15 px-2.5 py-0.5 text-[11px] font-medium text-emerald-200">
                         Compliant
@@ -532,6 +543,20 @@ export default function AuthorityDashboardPage() {
           </table>
         </div>
       </section>
+
+      {/* Interactive B2G Scale & Taxpayer ROI Simulator */}
+      <InvestorRoiSimulator analytics={analytics} />
+
+      {noticeContractor && (
+        <EscrowNoticeModal
+          contractor={noticeContractor}
+          breachReports={reports.filter(
+            (r) => r.contractor_name === noticeContractor.contractor_name && r.warranty_breach
+          )}
+          cityScope={selectedCity}
+          onClose={() => setNoticeContractor(null)}
+        />
+      )}
     </div>
   );
 }

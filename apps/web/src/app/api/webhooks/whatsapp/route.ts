@@ -3,7 +3,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { CITIES } from '@/lib/cities';
 import { analyzeReportImage, computeImageEmbedding, findDuplicates } from '@/lib/server/ai';
 import { findNearestWard, haversineMeters } from '@/lib/server/gis';
-import { checkRateLimit, getClientIp } from '@/lib/server/rateLimit';
+import { checkRateLimitDistributed, getClientIp } from '@/lib/server/rateLimit';
 import { loadState, pushNotification, saveState } from '@/lib/server/store';
 
 export const runtime = 'nodejs';
@@ -93,7 +93,7 @@ interface IncomingWhatsAppBody {
  * otherwise runs live AI triage & spatial matching in sandbox preview mode to block unauthenticated writes.
  */
 export async function POST(req: NextRequest) {
-  const rl = checkRateLimit({
+  const rl = await checkRateLimitDistributed({
     key: `whatsapp-webhook:${getClientIp(req)}`,
     limit: 30,
     windowMs: 60_000,

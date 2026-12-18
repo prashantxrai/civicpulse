@@ -4,7 +4,6 @@ import React, { createContext, useCallback, useContext, useEffect, useRef, useSt
 import {
   API_BASE,
   apiFetch,
-  getStoredToken,
   setStoredToken,
   type AppNotification,
   type User,
@@ -42,11 +41,6 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const seenNotifIdsRef = useRef<Set<string>>(new Set());
 
   const refreshNotifications = useCallback(async () => {
-    if (!getStoredToken()) {
-      setNotifications([]);
-      seenNotifIdsRef.current.clear();
-      return;
-    }
     try {
       const data = await apiFetch<{ notifications: AppNotification[] }>('/api/notifications');
       const incoming = data.notifications;
@@ -62,35 +56,29 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       for (const n of incoming) seenNotifIdsRef.current.add(n.id);
       setNotifications(incoming);
     } catch {
-      // ignore
+      // ignore unauthenticated / offline notification polls
     }
   }, []);
 
   const hydrateSession = useCallback(async () => {
-    const token = getStoredToken();
-    if (!token) {
-      // Auto-sign into demo citizen account on first visit so user can test immediately,
-      // while still allowing instant role switching or real login/register.
-      try {
-        const res = await apiFetch<{ token: string; user: User }>('/api/auth/demo-login', {
-          method: 'POST',
-          body: JSON.stringify({ role: 'citizen' }),
-        });
-        setStoredToken(res.token);
-        setUser(res.user);
-      } catch {
-        setUser(null);
-      } finally {
-        setLoading(false);
-      }
-      return;
-    }
-
+    // Migrate off client-readable localStorage JWTs cleanly onto HttpOnly session cookies
+    setStoredToken(null);
     try {
       const data = await apiFetch<{ user: User }>('/api/auth/me');
       setUser(data.user);
+      setLoading(false);
+      return;
     } catch {
-      setStoredToken(null);
+      // No active HttpOnly session cookie yet; auto-enter demo citizen session when enabled
+    }
+
+    try {
+      const res = await apiFetch<{ token: string; user: User }>('/api/auth/demo-login', {
+        method: 'POST',
+        body: JSON.stringify({ role: 'citizen' }),
+      });
+      setUser(res.user);
+    } catch {
       setUser(null);
     } finally {
       setLoading(false);
@@ -109,12 +97,10 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     }
   }, [user, refreshNotifications]);
 
-  // Real-time SSE notification listener + visibility-aware serverless polling fallback
+  // Real-time SSE notification listener via HttpOnly cookie + visibility-aware polling fallback
   useEffect(() => {
     if (!user) return;
-    const token = getStoredToken();
-    if (!token) return;
-    const es = new EventSource(`${API_BASE}/api/notifications/stream?token=${encodeURIComponent(token)}`);
+    const es = new EventSource(`${API_BASE}/api/notifications/stream`, { withCredentials: true });
 
     const onNotif = (e: MessageEvent) => {
       try {
@@ -147,7 +133,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       method: 'POST',
       body: JSON.stringify({ role }),
     });
-    setStoredToken(res.token);
+    setStoredToken(null);
     setUser(res.user);
     setToast({
       title: `Switched to ${res.user.name}`,
@@ -161,7 +147,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       method: 'POST',
       body: JSON.stringify({ email, password }),
     });
-    setStoredToken(res.token);
+    setStoredToken(null);
     setUser(res.user);
   }, []);
 
@@ -171,7 +157,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         method: 'POST',
         body: JSON.stringify(payload),
       });
-      setStoredToken(res.token);
+      setStoredToken(null);
       setUser(res.user);
     },
     []
@@ -181,6 +167,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     setStoredToken(null);
     setUser(null);
     setNotifications([]);
+    void apiFetch('/api/auth/logout', { method: 'POST' }).catch(() => undefined);
   }, []);
 
   const markAllRead = useCallback(async () => {

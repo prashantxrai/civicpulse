@@ -6,7 +6,18 @@ import type { AppNotification, CivicReport, ReportEvent } from '@/lib/api';
 import { hashPassword, getJwtSecret, type StoredUser } from './auth';
 import { computeImageEmbedding } from './ai';
 import type { WardRecord } from './gis';
+import {
+  isPostgresConfigured,
+  readEncryptedStateFromPostgres,
+  writeEncryptedStateToPostgres,
+} from './pgStore';
 import { sendWebPushToSubscriptions, type StoredPushSubscription } from './push';
+
+export function getStorageDriverLabel(): string {
+  if (isPostgresConfigured()) return 'postgresql-postgis';
+  if (process.env.BLOB_READ_WRITE_TOKEN) return 'vercel-blob';
+  return 'local-json';
+}
 
 export interface StoredReport extends CivicReport {
   embedding: number[];
@@ -397,6 +408,29 @@ export async function loadState(forceRefresh = false): Promise<CivicPulseState> 
     return memoryCache.state;
   }
 
+  if (isPostgresConfigured()) {
+    try {
+      const pgRaw = await readEncryptedStateFromPostgres();
+      if (pgRaw) {
+        const { state: rawState, wasEncrypted } = decryptStatePayload(pgRaw);
+        if (rawState && Array.isArray(rawState.reports)) {
+          const { state, upgraded } = await ensureV2State(rawState);
+          if (!wasEncrypted || upgraded) {
+            await saveState(state);
+          } else {
+            memoryCache = { state, loadedAt: Date.now() };
+          }
+          return state;
+        }
+      }
+    } catch {
+      // fall through to seed / blob
+    }
+    const seededPg = await createInitialState();
+    await saveState(seededPg);
+    return seededPg;
+  }
+
   if (process.env.BLOB_READ_WRITE_TOKEN) {
     try {
       const { blobs } = await list({ prefix: STATE_BLOB_PREFIX, limit: 25 });
@@ -459,6 +493,11 @@ export async function loadState(forceRefresh = false): Promise<CivicPulseState> 
 export async function saveState(state: CivicPulseState): Promise<void> {
   memoryCache = { state, loadedAt: Date.now() };
   const serialized = JSON.stringify(state);
+
+  if (isPostgresConfigured()) {
+    const ok = await writeEncryptedStateToPostgres(encryptStatePayload(serialized));
+    if (ok) return;
+  }
 
   if (process.env.BLOB_READ_WRITE_TOKEN) {
     const encrypted = encryptStatePayload(serialized);

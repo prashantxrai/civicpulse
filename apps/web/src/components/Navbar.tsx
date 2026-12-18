@@ -4,6 +4,7 @@ import React, { useState } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import {
+  Award,
   Bell,
   Building2,
   Camera,
@@ -24,6 +25,7 @@ const NAV_ITEMS = [
   { href: '/report', label: 'Report', icon: Camera },
   { href: '/dashboard', label: 'Authority', icon: Building2 },
   { href: '/field', label: 'Field', icon: HardHat },
+  { href: '/scorecard', label: 'Scorecard', icon: Award },
   { href: '/#live-workbench', label: 'Backend', icon: Terminal },
 ];
 

@@ -1,7 +1,7 @@
 import crypto from 'node:crypto';
 import { NextRequest, NextResponse } from 'next/server';
-import { hashPassword, sanitizeUser, signToken } from '@/lib/server/auth';
-import { checkRateLimit, getClientIp } from '@/lib/server/rateLimit';
+import { attachSessionCookie, hashPassword, sanitizeUser, signToken } from '@/lib/server/auth';
+import { checkRateLimitDistributed, getClientIp } from '@/lib/server/rateLimit';
 import { loadState, saveState } from '@/lib/server/store';
 
 export const runtime = 'nodejs';
@@ -10,7 +10,7 @@ export const dynamic = 'force-dynamic';
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 export async function POST(req: NextRequest) {
-  const rl = checkRateLimit({
+  const rl = await checkRateLimitDistributed({
     key: `register:${getClientIp(req)}`,
     limit: 10,
     windowMs: 600_000,
@@ -58,5 +58,9 @@ export async function POST(req: NextRequest) {
   await saveState(state);
 
   const token = signToken(newUser);
-  return NextResponse.json({ token, user: sanitizeUser(newUser) }, { status: 201 });
+  const res = NextResponse.json(
+    { token, user: sanitizeUser(newUser) },
+    { status: 201, headers: { 'Cache-Control': 'no-store' } }
+  );
+  return attachSessionCookie(res, token);
 }

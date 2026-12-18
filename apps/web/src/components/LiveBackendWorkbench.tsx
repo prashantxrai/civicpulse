@@ -17,6 +17,7 @@ import {
   Terminal,
 } from 'lucide-react';
 import { apiFetch, formatRelativeTime } from '@/lib/api';
+import { WhatsAppQrCard } from '@/components/WhatsAppQrCard';
 
 interface SystemStatusPayload {
   ok: boolean;
@@ -533,16 +534,21 @@ export function LiveBackendWorkbench() {
       </div>
 
       {/* Interactive 4-Step End-to-End Live Pipeline Bar */}
-      <div className="copper-surface p-5">
-        <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+      <div className="copper-surface p-5 space-y-4">
+        <div className="flex flex-wrap items-center justify-between gap-2">
           <span className="font-mono text-[11px] uppercase tracking-[0.16em] text-[#e8b48a]">
             Try the Live End-to-End Backend Lifecycle
           </span>
-          <span className="font-mono text-[11px] text-white/55">
-            Every action below writes to live encrypted state &amp; updates all 4 modules
-          </span>
+          <div className="flex flex-wrap items-center gap-3">
+            <Link
+              href="/scorecard"
+              className="font-mono text-[11px] font-semibold text-[#e8b48a] hover:underline"
+            >
+              Public Scorecard &amp; ROI Simulator →
+            </Link>
+          </div>
         </div>
-        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-5">
           {[
             {
               step: '01',
@@ -595,6 +601,8 @@ export function LiveBackendWorkbench() {
               </span>
             </Link>
           ))}
+
+          <WhatsAppQrCard compact />
         </div>
       </div>
 

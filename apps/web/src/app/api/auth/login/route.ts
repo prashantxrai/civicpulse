@@ -1,13 +1,13 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { sanitizeUser, signToken, verifyPassword } from '@/lib/server/auth';
-import { checkRateLimit, getClientIp } from '@/lib/server/rateLimit';
+import { attachSessionCookie, sanitizeUser, signToken, verifyPassword } from '@/lib/server/auth';
+import { checkRateLimitDistributed, getClientIp } from '@/lib/server/rateLimit';
 import { loadState } from '@/lib/server/store';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
 
 export async function POST(req: NextRequest) {
-  const rl = checkRateLimit({
+  const rl = await checkRateLimitDistributed({
     key: `login:${getClientIp(req)}`,
     limit: 15,
     windowMs: 60_000,
@@ -33,5 +33,9 @@ export async function POST(req: NextRequest) {
   }
 
   const token = signToken(user);
-  return NextResponse.json({ token, user: sanitizeUser(user) });
+  const res = NextResponse.json(
+    { token, user: sanitizeUser(user) },
+    { headers: { 'Cache-Control': 'no-store' } }
+  );
+  return attachSessionCookie(res, token);
 }

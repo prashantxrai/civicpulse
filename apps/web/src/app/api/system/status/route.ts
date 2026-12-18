@@ -3,7 +3,8 @@ import { CITIES } from '@/lib/cities';
 import { isGeminiEnabled } from '@/lib/server/ai';
 import { detectHotspots } from '@/lib/server/gis';
 import { isWebPushEnabled } from '@/lib/server/push';
-import { loadState, stripEmbedding } from '@/lib/server/store';
+import { isDistributedRateLimitEnabled } from '@/lib/server/rateLimit';
+import { getStorageDriverLabel, loadState, stripEmbedding } from '@/lib/server/store';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -75,15 +76,20 @@ export async function GET() {
         },
         encrypted_store: {
           status: 'online',
-          driver: process.env.BLOB_READ_WRITE_TOKEN ? 'Vercel Blob (AES-256-GCM)' : 'Local JSON (AES-256-GCM)',
+          driver:
+            getStorageDriverLabel() === 'postgresql-postgis'
+              ? 'PostgreSQL + PostGIS (AES-256-GCM)'
+              : getStorageDriverLabel() === 'vercel-blob'
+                ? 'Vercel Blob (AES-256-GCM)'
+                : 'Local JSON (AES-256-GCM)',
           schema_version: state.version,
           reports: cleanReports.length,
           events: state.events.length,
         },
         security_rbac: {
           status: 'online',
-          auth: 'HS256 JWT + scrypt',
-          headers: 'CSP · HSTS · COOP · Rate-Limited',
+          auth: 'HttpOnly Cookie + HS256 JWT + scrypt',
+          headers: `CSP · HSTS · COOP · ${isDistributedRateLimitEnabled() ? 'Redis Rate-Limited' : 'Rate-Limited'}`,
           demo_switching: process.env.DISABLE_DEMO_LOGIN !== 'true',
         },
         whatsapp_webhook: {

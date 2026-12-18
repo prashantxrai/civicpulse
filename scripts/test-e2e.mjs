@@ -82,16 +82,35 @@ await test('GET /api/system/status returns live workbench telemetry & creator me
   assert(Array.isArray(data.recent_events) && data.recent_events.length >= 1, 'Missing audit events');
 });
 
-await test('POST /api/auth/login verifies documented demo password CivicPulse@2026', async () => {
+await test('POST /api/auth/login verifies documented demo password CivicPulse@2026 & sets HttpOnly cookie', async () => {
   const res = await netFetch(`${BASE}/api/auth/login`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ email: 'citizen@civicpulse.in', password: 'CivicPulse@2026' }),
   });
   assert(res.ok, `Credential login failed (${res.status})`);
+  const setCookie = res.headers.get('set-cookie') || '';
+  assert(
+    setCookie.includes('civicpulse_session=') && setCookie.toLowerCase().includes('httponly'),
+    'Expected HttpOnly civicpulse_session cookie on login'
+  );
+  const cookiePair = setCookie.split(';')[0];
+  const meCookieRes = await netFetch(`${BASE}/api/auth/me`, {
+    headers: { Cookie: cookiePair },
+  });
+  assert(meCookieRes.ok, `HttpOnly cookie auth failed on /api/auth/me (${meCookieRes.status})`);
+
+  const logoutRes = await netFetch(`${BASE}/api/auth/logout`, { method: 'POST' });
+  assert(logoutRes.ok && (logoutRes.headers.get('set-cookie') || '').includes('Max-Age=0'), 'Logout did not clear cookie');
+
   const data = await res.json();
   assert(data.user?.role === 'citizen' && Boolean(data.token), 'Invalid credential response');
   citizenToken = data.token;
+});
+
+await test('GET /scorecard public transparency leaderboard serves 200 OK', async () => {
+  const res = await netFetch(`${BASE}/scorecard`);
+  assert(res.ok, `Expected 200 on /scorecard, got ${res.status}`);
 });
 
 await test('POST /api/auth/demo-login works for authority & field_worker', async () => {

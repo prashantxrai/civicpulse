@@ -43,12 +43,12 @@ Across Indian cities, citizens deal with infrastructure failures every day — p
 ```
 
 1. **Multi-City Tenant Switcher (`/`, `/#live-map`, `/dashboard`)**: Switch seamlessly between **Bengaluru · BBMP** (8 wards), **Pune · PMC** (4 wards), and **Indore · IMC** (4 wards) — backed by `?city=` API filtering across reports, wards, and analytics plus smooth Leaflet `flyTo` transitions and a live GIS HUD telemetry strip.
-2. **Live Full-Stack Backend Workbench (`/#live-workbench`, `GET /api/system/status`)**: Real-time diagnostics panel monitoring all 6 live backend subsystems (Vision AI, DBSCAN GIS, AES-256-GCM Encrypted Store, WhatsApp Cloud Webhook, HS256 RBAC/PII Guard, Web Push/SSE), 1-click live API probes with measured round-trip latency, 4-stage pipeline counters, and a live backend audit ledger.
-2. **Citizen Reporter (`/report`), WhatsApp Webhook & Simulator**: Submit photos via web/mobile PWA (client-compressed + offline **IndexedDB** sync queue) or trigger live AI triage inside the interactive **WhatsApp Bot** simulator powered by the Meta Cloud API handler (`/api/webhooks/whatsapp`).
-3. **Multimodal AI Engine & Warranty Protection**: **Gemini 3.5 Flash Lite Vision** (with deterministic Edge CV fallback) scores urgency (`0–100`), deduplicates complaints with 64-dim visual embeddings + Haversine proximity, and flags automatic `45 m` repeat-failure warranty breaches within `90–180` day windows.
-4. **Authority Dispatch, ROI & Contractor Ledger (`/dashboard`)**: Monitor avoided duplicate truck dispatches, frozen escrow payouts (`₹`), SLA compliance, and empaneled contractor scorecards, with **1-click formula-safe Audit CSV Export** and **Printable Executive Brief**.
-5. **Field Engineering Portal (`/field`) & Proof Verification (`/reports/[id]`)**: GPS routing, status workflows, contractor warranty badges, after-photo AI change verification, interactive **Before/After slider**, and chronological audit trail.
-6. **Scroll-Driven 3D Flythrough & Dark-Copper UI (`CivicFlythrough`)**: Zero-rerender GPU-composited `420vh` scroll runway travelling down the corridor past Z-projected signs, an expandable **AI Triage Zone** drawer, a 3-card receding depth fan (**Citizen · Command · Warranty**), and an overhead orthographic city diorama carousel, paired with opposing corridor marquees (`CityCorridorMarquee`) and `Lenis` smooth scrolling (`prefers-reduced-motion` aware).
+2. **Live Full-Stack Backend Workbench (`/#live-workbench`, `GET /api/system/status`)**: Real-time diagnostics panel monitoring all 6 live backend subsystems (Vision AI, DBSCAN GIS, Encrypted State Store, WhatsApp Cloud Webhook, HttpOnly Cookie + HS256 RBAC/PII Guard, Web Push/SSE), 1-click live API probes, scannable **WhatsApp / Mobile Intake QR Code**, and a live audit ledger.
+3. **Citizen Reporter (`/report`), WhatsApp Webhook & Simulator**: Submit photos via web/mobile PWA (client-compressed + offline **IndexedDB** sync queue) or scan the QR deep-link (`/report?wa=1`) to launch the **WhatsApp Bot** simulator powered by `/api/webhooks/whatsapp`.
+4. **Public Ward Scorecard & Investor ROI Simulator (`/scorecard`, `/dashboard`)**: Transparent multi-city citizen leaderboard ranking wards by Civic Index, contractor warranty compliance, and an interactive **Municipal SaaS & Escrow ROI Simulator** calibrated to live telemetry.
+5. **Authority Dispatch & Official Escrow Freeze Notice (`/dashboard`)**: Monitor avoided duplicate truck dispatches, frozen escrow payouts (`₹`), SLA compliance, **1-click Official Escrow Freeze Notice modal** (printable PDF / `.txt` legal brief), formula-safe **Audit CSV Export**, and **Executive Brief**.
+6. **Field Engineering Portal (`/field`) & Proof Verification (`/reports/[id]`)**: Multi-city crew queue (`All 3 Cities | Bengaluru | Pune | Indore`), GPS routing, after-photo AI verification, interactive **Before/After slider**, and chronological audit trail.
+7. **Scroll-Driven 3D Flythrough & Dark-Copper UI (`CivicFlythrough`)**: Zero-rerender GPU-composited `420vh` scroll runway travelling down the corridor past Z-projected signs, an expandable **AI Triage Zone** drawer, a 3-card receding depth fan (**Citizen · Command · Warranty**), and an overhead orthographic city diorama carousel, paired with `CityCorridorMarquee` and `Lenis` smooth scrolling (`prefers-reduced-motion` aware).
 
 ---
 
@@ -64,11 +64,11 @@ Across Indian cities, citizens deal with infrastructure failures every day — p
 
 | Metric | Current Repository State |
 |---|---|
-| **Web UI Pages** (6) | `/`, `/dashboard`, `/field`, `/login`, `/report`, `/reports/[id]` |
-| **Serverless API Endpoints** | `22` Next.js App Router handlers (`/api/*`) |
+| **Web UI Pages** (7) | `/`, `/dashboard`, `/field`, `/login`, `/report`, `/reports/[id]`, `/scorecard` |
+| **Serverless API Endpoints** | `23` Next.js App Router handlers (`/api/*`) |
 | **Active City Tenants** | `3` configured tenants — Bengaluru (BBMP), Pune (PMC), Indore (IMC) |
-| **Automated E2E Coverage** | `15` read-only production checks · `17` total full-write & security checks |
-| **Environment Variables** (`.env.example`) | `JWT_SECRET`, `GEMINI_API_KEY`, `NEXT_PUBLIC_VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`, `VAPID_SUBJECT`, `BLOB_READ_WRITE_TOKEN`, `DATABASE_URL`, `WHATSAPP_VERIFY_TOKEN`, `WHATSAPP_APP_SECRET`, `DISABLE_DEMO_LOGIN` |
+| **Automated E2E Coverage** | `16` read-only production checks · `18` total full-write & security checks |
+| **Environment Variables** (`.env.example`) | `JWT_SECRET`, `GEMINI_API_KEY`, `NEXT_PUBLIC_VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`, `VAPID_SUBJECT`, `BLOB_READ_WRITE_TOKEN`, `DATABASE_URL`, `WHATSAPP_VERIFY_TOKEN`, `WHATSAPP_APP_SECRET`, `DISABLE_DEMO_LOGIN`, `UPSTASH_REDIS_REST_URL`, `UPSTASH_REDIS_REST_TOKEN`, `TURNSTILE_SECRET_KEY`, `NEXT_PUBLIC_TURNSTILE_SITE_KEY`, `NEXT_PUBLIC_WHATSAPP_NUMBER` |
 <!-- AUTO-SYNC:END -->
 
 ---
@@ -78,9 +78,9 @@ Across Indian cities, citizens deal with infrastructure failures every day — p
 | Layer | Technologies | Location |
 |---|---|---|
 | **Frontend, Motion & PWA** | Next.js 15 (`App Router`), React 19, TypeScript, Tailwind CSS v4, Lenis Smooth Scroll, GPU Transform Flythrough (`CivicFlythrough`), Leaflet + OpenStreetMap, Service Worker + IndexedDB | [`apps/web`](apps/web) |
-| **Serverless API** | Next.js Node.js API Routes (22 endpoints incl. Meta WhatsApp Cloud API webhook), HMAC-SHA256 JWT + `scrypt` RBAC, Web Push (`web-push` VAPID), SSE live notifications | [`apps/web/src/app/api`](apps/web/src/app/api) |
+| **Serverless API** | Next.js Node.js API Routes (23 endpoints incl. Meta WhatsApp Cloud API webhook), HMAC-SHA256 JWT + `scrypt` RBAC, Web Push (`web-push` VAPID), SSE live notifications | [`apps/web/src/app/api`](apps/web/src/app/api) |
 | **Vision AI, GIS & Ledger** | Gemini 3.5 Flash Lite Vision API, Edge CV fallback, 64-dim visual cosine similarity, Haversine & DBSCAN clustering, contractor warranty SLA ledger | [`apps/web/src/lib/server`](apps/web/src/lib/server) |
-| **Storage & Database** | Vercel Blob CDN with AES-256-GCM encrypted versioned state snapshots (`v2`); PostgreSQL + PostGIS schema & standalone Express/FastAPI services also included | [`db/postgres-postgis.sql`](db/postgres-postgis.sql), [`apps/api`](apps/api), [`services/ai`](services/ai) |
+| **Storage & Database** | Managed **PostgreSQL + PostGIS** adapter (`DATABASE_URL`) or Vercel Blob CDN / Local JSON with **AES-256-GCM** encrypted state snapshots (`v2`), plus standalone Express/FastAPI services | [`db/postgres-postgis.sql`](db/postgres-postgis.sql), [`apps/api`](apps/api), [`services/ai`](services/ai) |
 
 ---
 
@@ -132,7 +132,7 @@ docker compose up --build
 ## Security & Verification
 
 - **Encryption at Rest:** Application state (both Vercel Blob high-entropy versioned snapshots and local `.civicpulse-state.json` files) is encrypted with **AES-256-GCM** using a `JWT_SECRET`-derived key.
-- **RBAC, JWT & IDOR Protection:** Strict `HS256` algorithm/expiry validation, header-only Bearer JWTs (query tokens rejected on standard APIs), staff email/phone PII redaction on `/api/auth/workers` for non-authorities, per-IP rate limiting across auth/report/mutation routes, and ticket ownership + state-machine checks on verification & dispatch endpoints.
+- **RBAC, JWT & IDOR Protection:** `HttpOnly; Secure; SameSite=Lax` session cookies + `HS256` algorithm/expiry validation (header/cookie auth only on standard APIs, query tokens rejected on `/api/auth/me`), staff email/phone PII redaction on `/api/auth/workers` for non-authorities, optional **Upstash Redis** distributed rate limiting (`UPSTASH_REDIS_REST_URL`) + **Cloudflare Turnstile** protection (`TURNSTILE_SECRET_KEY`), and ticket ownership + state-machine checks on verification & dispatch endpoints.
 - **Upload, SSRF & Secret Hygiene:** Server-side JPEG/PNG/WebP/GIF magic-byte inspection with pre-buffer `4.2 MB` size checks, strict HTTPS/path allowlists for before-image verification fetches, and header-based `x-goog-api-key` authentication for Gemini Vision requests (never passed in URL query strings).
 - **HTTP & CSP Hardening:** Strict `Content-Security-Policy` (`media-src 'self' blob:`, scoped `img-src`, `font-src`), `Strict-Transport-Security`, `Cross-Origin-Opener-Policy: same-origin`, `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`, `Referrer-Policy`, `Permissions-Policy`, `Cache-Control: no-store` on `/api/*`, `poweredByHeader: false`, and formula-safe RFC-4180 CSV export (`sanitizeCsvCell`).
 - **Webhook Security:** Meta WhatsApp Cloud API endpoint (`/api/webhooks/whatsapp`) verifies `X-Hub-Signature-256` HMAC-SHA256 digests and runs in non-mutating `sandbox_preview` mode when app secrets are absent.
@@ -147,9 +147,9 @@ docker compose up --build
 
 Run the automated E2E API, multi-city, webhook, security, and PWA verification suite:
 ```bash
-# 15 read-only checks against live production
+# 16 read-only checks against live production
 node scripts/test-e2e.mjs https://civicpulse-virid-six.vercel.app
 
-# Full 17-test write-lifecycle verification against local server
+# Full 18-test write-lifecycle verification against local server
 node scripts/test-e2e.mjs http://localhost:3000 --write-tests
 ```

@@ -1,17 +1,41 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { analyzeReportImage, computeImageEmbedding, findDuplicates } from '@/lib/server/ai';
+import { extractBearerToken, verifyToken } from '@/lib/server/auth';
 import { findNearestWard } from '@/lib/server/gis';
 import { MAX_UPLOAD_BYTES, UploadValidationError, validateImageBuffer } from '@/lib/server/media';
-import { checkRateLimit, getClientIp } from '@/lib/server/rateLimit';
+import { checkRateLimitDistributed, getClientIp } from '@/lib/server/rateLimit';
 import { loadState } from '@/lib/server/store';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
 
+async function verifyTurnstileToken(token: string, ip: string): Promise<boolean> {
+  const secret = process.env.TURNSTILE_SECRET_KEY?.trim();
+  if (!secret) return true;
+  if (!token) return false;
+  try {
+    const res = await fetch('https://challenges.cloudflare.com/turnstile/v0/siteverify', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+      signal: AbortSignal.timeout(4000),
+      body: new URLSearchParams({ secret, response: token, remoteip: ip }),
+    });
+    if (!res.ok) return false;
+    const data = (await res.json()) as { success?: boolean };
+    return Boolean(data.success);
+  } catch {
+    return false;
+  }
+}
+
 export async function POST(req: NextRequest) {
-  const rl = checkRateLimit({
-    key: `analyze:${getClientIp(req)}`,
-    limit: 15,
+  const token = extractBearerToken(req);
+  const userPayload = token ? verifyToken(token) : null;
+  const clientIp = getClientIp(req);
+
+  const rl = await checkRateLimitDistributed({
+    key: userPayload ? `analyze:usr:${userPayload.sub}` : `analyze:ip:${clientIp}`,
+    limit: userPayload ? 30 : 12,
     windowMs: 60_000,
   });
   if (!rl.allowed) {
@@ -26,6 +50,17 @@ export async function POST(req: NextRequest) {
     form = await req.formData();
   } catch {
     return NextResponse.json({ error: 'Malformed multipart form payload' }, { status: 400 });
+  }
+
+  if (!userPayload && process.env.TURNSTILE_SECRET_KEY?.trim()) {
+    const cfToken = String(form.get('cf-turnstile-response') || '').trim();
+    const ok = await verifyTurnstileToken(cfToken, clientIp);
+    if (!ok) {
+      return NextResponse.json(
+        { error: 'Bot verification challenge failed or missing.' },
+        { status: 403 }
+      );
+    }
   }
   const photo = form.get('image') || form.get('photo');
   const title = String(form.get('title') || '').trim().slice(0, 160);
