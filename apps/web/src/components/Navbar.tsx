@@ -12,6 +12,7 @@ import {
   LogIn,
   Map as MapIcon,
   ShieldCheck,
+  Terminal,
   User as UserIcon,
   X,
 } from 'lucide-react';
@@ -23,6 +24,7 @@ const NAV_ITEMS = [
   { href: '/report', label: 'Report', icon: Camera },
   { href: '/dashboard', label: 'Authority', icon: Building2 },
   { href: '/field', label: 'Field', icon: HardHat },
+  { href: '/#live-workbench', label: 'Backend', icon: Terminal },
 ];
 
 export function Navbar() {

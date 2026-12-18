@@ -25,6 +25,7 @@ export default function ReportDetailPage() {
   const [feedback, setFeedback] = useState('');
   const [submittingVerify, setSubmittingVerify] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
+  const [error, setError] = useState<string | null>(null);
 
   const loadReport = useCallback(async () => {
     if (!params?.id) return;
@@ -58,8 +59,12 @@ export default function ReportDetailPage() {
     if (!report) return;
     setSubmittingVerify(true);
     setMessage(null);
+    setError(null);
     try {
-      if (!user) await loginDemo('citizen');
+      // Seamless handoff if testing right after field-worker proof upload
+      if (!user || (user.id !== report.reporter_id && user.role !== 'authority')) {
+        await loginDemo('citizen');
+      }
       const res = await apiFetch<{ report: CivicReport }>(`/api/reports/${report.id}/verify`, {
         method: 'POST',
         body: JSON.stringify({
@@ -78,6 +83,8 @@ export default function ReportDetailPage() {
           : 'Ticket reopened and returned to dispatch.'
       );
       loadReport();
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Unable to submit verification decision');
     } finally {
       setSubmittingVerify(false);
     }
@@ -202,9 +209,40 @@ export default function ReportDetailPage() {
         )}
       </section>
 
+      {error && (
+        <div role="alert" className="vg-panel-strong border-rose-400/35 px-5 py-3.5 text-sm text-rose-200">
+          {error}
+        </div>
+      )}
+
       {message && (
         <div role="status" className="vg-panel-strong border-emerald-400/35 px-5 py-3.5 text-sm text-emerald-200">
           {message}
+        </div>
+      )}
+
+      {['reported', 'triaged', 'reopened'].includes(report.status) && (
+        <div className="vg-panel flex flex-wrap items-center justify-between gap-3 border-[#e8b48a]/30 px-5 py-3.5 text-xs">
+          <span className="text-white/80">
+            <strong className="text-[#e8b48a]">Next Pipeline Step:</strong> Dispatch a field engineer
+            to this ticket in the live Authority Console.
+          </span>
+          <Link href="/dashboard" className="vg-btn-primary min-h-8 px-4 text-xs">
+            Open Authority Dispatch →
+          </Link>
+        </div>
+      )}
+
+      {['assigned', 'in_progress'].includes(report.status) && (
+        <div className="vg-panel flex flex-wrap items-center justify-between gap-3 border-amber-400/30 px-5 py-3.5 text-xs">
+          <span className="text-white/80">
+            <strong className="text-amber-300">Next Pipeline Step:</strong> Crew assigned (
+            {report.assigned_worker_name || 'Field Engineer'}). Upload an after-repair photo in Field
+            Ops to trigger AI verification.
+          </span>
+          <Link href="/field" className="vg-btn-primary min-h-8 px-4 text-xs">
+            Open Field Ops →
+          </Link>
         </div>
       )}
 

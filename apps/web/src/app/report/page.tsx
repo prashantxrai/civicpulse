@@ -51,7 +51,19 @@ const PRESET_LOCATIONS = [
     label: 'Whitefield ITPL',
     lat: 12.9702,
     lng: 77.7503,
-    address: 'ITPL Main Road, Hope Farm Junction, Whitefield',
+    address: 'ITPL Main Road, Hope Farm Junction, Whitefield, Bengaluru',
+  },
+  {
+    label: 'Kothrud · Pune',
+    lat: 18.5082,
+    lng: 73.8065,
+    address: 'Paud Road near Vanaz Corner, Kothrud, Pune',
+  },
+  {
+    label: 'Vijay Nagar · Indore',
+    lat: 22.7521,
+    lng: 75.8944,
+    address: 'AB Road near Vijay Nagar Square, Indore',
   },
 ];
 

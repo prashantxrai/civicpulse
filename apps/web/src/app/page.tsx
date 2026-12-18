@@ -17,6 +17,7 @@ import { CityCorridorMarquee } from '@/components/CityCorridorMarquee';
 import { CivicFlythrough } from '@/components/CivicFlythrough';
 import { CivicMap } from '@/components/CivicMap';
 import { ClosingStageBanner } from '@/components/ClosingStageBanner';
+import { LiveBackendWorkbench } from '@/components/LiveBackendWorkbench';
 import { SeverityBadge, StatusBadge } from '@/components/StatusBadge';
 import {
   apiFetch,
@@ -508,6 +509,9 @@ export default function HomePage() {
           </div>
         </div>
       </section>
+
+      {/* LIVE FULL-STACK PROTOTYPE WORKBENCH & REAL API DIAGNOSTICS */}
+      <LiveBackendWorkbench />
 
       {/* ACT 4: TRACKED COMMUNITY REPORTS LEDGER GRID */}
       <section

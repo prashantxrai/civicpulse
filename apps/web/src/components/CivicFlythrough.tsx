@@ -407,6 +407,14 @@ export function CivicFlythrough({
         >
           <div className="mx-auto flex max-w-[1440px] flex-col justify-between gap-6 md:flex-row md:items-end">
             <div className="max-w-2xl">
+              {/* Live Working Prototype & Creator Attribution Pill */}
+              <div className="mb-3 inline-flex flex-wrap items-center gap-2 rounded-full border border-[#e8b48a]/35 bg-[#150b04]/85 px-3.5 py-1 font-mono text-[10px] uppercase tracking-[0.16em] text-[#e8b48a] backdrop-blur-md">
+                <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-[#30d158] shadow-[0_0_8px_#30d158]" />
+                <span>Live Prototype</span>
+                <span className="text-white/35">·</span>
+                <span className="text-white/95">Prashant Rai, CSE Engineer</span>
+              </div>
+
               {/* Multi-City Tenant Switcher Pills */}
               <div
                 className="mb-4 flex flex-wrap items-center gap-2"
@@ -463,6 +471,12 @@ export function CivicFlythrough({
                 >
                   Skip to {cityConfig.authority} Live Map
                 </a>
+                <a
+                  href="#live-workbench"
+                  className="rounded-full border border-[#30d158]/40 bg-[#150b04]/80 px-4 py-3 font-mono text-xs font-medium text-[#30d158] transition hover:border-[#30d158] hover:bg-[#150b04]"
+                >
+                  Live Backend Console
+                </a>
               </div>
             </div>
 
@@ -485,6 +499,9 @@ export function CivicFlythrough({
                     {summary?.urgent_open ?? 0} / {summary?.hotspot_count ?? 0}
                   </p>
                 </div>
+              </div>
+              <div className="border-t border-[#e8b48a]/16 pt-2 font-mono text-[10px] text-white/60">
+                Built by <span className="text-white/90">Prashant Rai</span> · CSE Engineer
               </div>
             </div>
           </div>

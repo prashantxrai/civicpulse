@@ -23,6 +23,7 @@ import {
   type VerificationAnalysis,
 } from '@/lib/api';
 import { useAuth } from '@/lib/auth';
+import { CITIES, type CityId } from '@/lib/cities';
 import { compressImageFile } from '@/lib/imageCompress';
 
 const SAMPLE_AFTER_BY_CATEGORY: Record<string, string> = {
@@ -39,10 +40,12 @@ const SAMPLE_AFTER_BY_CATEGORY: Record<string, string> = {
 export default function FieldWorkerPage() {
   const { user, loginDemo } = useAuth();
   const [reports, setReports] = useState<CivicReport[]>([]);
-  const [scope, setScope] = useState<'mine' | 'all'>('mine');
+  const [cityFilter, setCityFilter] = useState<CityId | 'all'>('all');
+  const [scope, setScope] = useState<'mine' | 'all'>('all');
   const [notes, setNotes] = useState<Record<string, string>>({});
   const [files, setFiles] = useState<Record<string, File | null>>({});
   const [busyId, setBusyId] = useState<string | null>(null);
+  const [error, setError] = useState<string | null>(null);
   const [lastSubmitted, setLastSubmitted] = useState<{
     id: string;
     ticket_code: string;
@@ -52,9 +55,9 @@ export default function FieldWorkerPage() {
   } | null>(null);
 
   const loadTasks = useCallback(async () => {
-    const res = await apiFetch<{ reports: CivicReport[] }>('/api/reports');
+    const res = await apiFetch<{ reports: CivicReport[] }>(`/api/reports?city=${cityFilter}`);
     setReports(res.reports);
-  }, []);
+  }, [cityFilter]);
 
   useEffect(() => {
     loadTasks();
@@ -68,6 +71,7 @@ export default function FieldWorkerPage() {
 
   const handleStartWork = async (reportId: string) => {
     setBusyId(reportId);
+    setError(null);
     try {
       await ensureWorker();
       const res = await apiFetch<{ report: CivicReport }>(`/api/reports/${reportId}/status`, {
@@ -78,6 +82,8 @@ export default function FieldWorkerPage() {
         }),
       });
       setReports((prev) => prev.map((r) => (r.id === reportId ? res.report : r)));
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Unable to start repair');
     } finally {
       setBusyId(null);
     }
@@ -101,6 +107,7 @@ export default function FieldWorkerPage() {
     const file = files[report.id];
     if (!file) return;
     setBusyId(report.id);
+    setError(null);
     try {
       await ensureWorker();
       const form = new FormData();
@@ -123,6 +130,8 @@ export default function FieldWorkerPage() {
           delta: res.verification.visual_change_pct,
         });
       }
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Unable to upload resolution proof');
     } finally {
       setBusyId(null);
     }
@@ -146,14 +155,41 @@ export default function FieldWorkerPage() {
       <div className="flex flex-col justify-between gap-4 border-b border-white/10 pb-5 sm:flex-row sm:items-end">
         <div>
           <span className="font-mono text-[10px] uppercase tracking-[0.2em] text-[#ff9f0a]">
-            [ Field Execution ] Crew Console
+            [ Field Execution ] Multi-City Crew Console
           </span>
           <h1 className="mt-1.5 font-display text-3xl font-semibold text-white sm:text-4xl">
             Field <em className="font-serif-accent">ops</em>
           </h1>
           <p className="mt-1 text-sm text-slate-400">
-            Assigned work orders, coordinates, and post-repair visual verification uploads.
+            Live work orders across Bengaluru, Pune &amp; Indore with post-repair AI photo verification.
           </p>
+          <div className="mt-3 flex flex-wrap items-center gap-1.5">
+            <button
+              type="button"
+              onClick={() => setCityFilter('all')}
+              className={`cursor-pointer rounded-full px-3 py-1 text-xs font-medium transition ${
+                cityFilter === 'all'
+                  ? 'bg-[#e8b48a] font-semibold text-[#2a1406]'
+                  : 'border border-white/12 bg-white/[0.04] text-slate-300 hover:bg-white/10 hover:text-white'
+              }`}
+            >
+              All 3 Cities
+            </button>
+            {CITIES.map((c) => (
+              <button
+                key={c.id}
+                type="button"
+                onClick={() => setCityFilter(c.id)}
+                className={`cursor-pointer rounded-full px-3 py-1 text-xs font-medium transition ${
+                  cityFilter === c.id
+                    ? 'bg-[#e8b48a] font-semibold text-[#2a1406]'
+                    : 'border border-white/12 bg-white/[0.04] text-slate-300 hover:bg-white/10 hover:text-white'
+                }`}
+              >
+                {c.name}
+              </button>
+            ))}
+          </div>
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
@@ -189,6 +225,15 @@ export default function FieldWorkerPage() {
           </div>
         </div>
       </div>
+
+      {error && (
+        <div
+          role="alert"
+          className="vg-panel-strong border-rose-400/35 px-5 py-3.5 text-sm text-rose-200"
+        >
+          {error}
+        </div>
+      )}
 
       {lastSubmitted && (
         <div

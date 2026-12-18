@@ -3,13 +3,16 @@ import './globals.css';
 import { Navbar } from '@/components/Navbar';
 import { PwaManager } from '@/components/PwaManager';
 import { ScrollProgressPill } from '@/components/ScrollProgressPill';
+import { SiteFooter } from '@/components/SiteFooter';
 import { SmoothScroll } from '@/components/SmoothScroll';
 import { AuthProvider } from '@/lib/auth';
 
 export const metadata: Metadata = {
-  title: 'CivicPulse — Multi-City Civic Intelligence, GIS & AI Resolution',
+  title: 'CivicPulse — Live Civic AI & GIS Prototype by Prashant Rai, CSE Engineer',
   description:
-    'Spatial civic governance platform uniting citizens, Vision AI triage, contractor accountability, and verified municipal repairs across Indian cities.',
+    'Live full-stack civic governance prototype engineered by Prashant Rai, CSE Engineer — uniting Vision AI triage, multi-city DBSCAN GIS, contractor escrow, and verified municipal repairs.',
+  authors: [{ name: 'Prashant Rai, CSE Engineer' }],
+  creator: 'Prashant Rai, CSE Engineer',
   manifest: '/manifest.webmanifest',
   appleWebApp: {
     capable: true,
@@ -55,6 +58,7 @@ export default function RootLayout({
         <AuthProvider>
           <Navbar />
           <main>{children}</main>
+          <SiteFooter />
         </AuthProvider>
       </body>
     </html>

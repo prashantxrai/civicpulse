@@ -25,7 +25,7 @@ export function ClosingStageBanner() {
 
       <div className="relative z-10 mx-auto flex max-w-[1440px] flex-col items-center px-5 pt-20 pb-28 text-center sm:px-8 md:py-24">
         <span className="font-mono text-[11px] uppercase tracking-[0.2em] text-[#e8b48a]">
-          [ 04 ] City-Scale Infrastructure OS
+          [ 04 ] Live Working Prototype · Prashant Rai, CSE Engineer
         </span>
         <h2 className="mt-4 max-w-2xl font-display text-3xl font-extrabold uppercase tracking-[-0.025em] text-white sm:text-5xl">
           BUILT FOR CITIZENS.
@@ -33,8 +33,7 @@ export function ClosingStageBanner() {
           <span className="text-[#e8b48a]">AUDITED FOR COMMISSIONERS.</span>
         </h2>
         <p className="mt-4 max-w-xl text-sm leading-relaxed text-white/75 sm:text-base">
-          Launch multi-ward spatial triage, WhatsApp reporting, and 180-day contractor warranty
-          enforcement across Bengaluru, Pune, and Indore without replacing legacy systems.
+          Full-stack civic governance system by <strong className="text-white">Prashant Rai (CSE Engineer)</strong> — uniting Vision AI triage, multi-city DBSCAN GIS, WhatsApp reporting, and 180-day contractor warranty enforcement.
         </p>
         <div className="mt-8 flex flex-wrap items-center justify-center gap-3.5">
           <Link
@@ -44,6 +43,12 @@ export function ClosingStageBanner() {
             Launch Citizen Reporter
             <ArrowRight className="h-4 w-4" />
           </Link>
+          <a
+            href="#live-workbench"
+            className="rounded-full border border-[#30d158]/50 bg-[#150b04]/75 px-6 py-3.5 text-sm font-semibold text-[#30d158] backdrop-blur-md transition hover:border-[#30d158] hover:bg-[#150b04]/95"
+          >
+            Run Live Backend Check
+          </a>
           <Link
             href="/dashboard"
             className="rounded-full border border-[#e8b48a]/55 bg-[#150b04]/70 px-6 py-3.5 text-sm font-semibold text-white backdrop-blur-md transition hover:border-[#e8b48a] hover:bg-[#150b04]/90"

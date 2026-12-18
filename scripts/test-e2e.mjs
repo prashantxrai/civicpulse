@@ -70,6 +70,18 @@ await test('GET /api/health returns service status, storage, Gemini & Web Push',
   assert(data.web_push_enabled === true, 'Expected web_push_enabled === true');
 });
 
+await test('GET /api/system/status returns live workbench telemetry & creator metadata', async () => {
+  const res = await netFetch(`${BASE}/api/system/status`);
+  assert(res.ok, `Expected 200, got ${res.status}`);
+  const data = await res.json();
+  assert(data.ok === true, 'system status ok !== true');
+  assert(data.project?.creator === 'Prashant Rai', `Unexpected creator: ${data.project?.creator}`);
+  assert(data.project?.role === 'CSE Engineer', `Unexpected role: ${data.project?.role}`);
+  assert(data.subsystems?.vision_ai?.status === 'online', 'vision_ai not online');
+  assert(data.subsystems?.spatial_gis?.cities === 3, 'Expected 3 cities in GIS');
+  assert(Array.isArray(data.recent_events) && data.recent_events.length >= 1, 'Missing audit events');
+});
+
 await test('POST /api/auth/login verifies documented demo password CivicPulse@2026', async () => {
   const res = await netFetch(`${BASE}/api/auth/login`, {
     method: 'POST',

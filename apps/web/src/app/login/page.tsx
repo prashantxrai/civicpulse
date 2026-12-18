@@ -50,7 +50,7 @@ export default function LoginPage() {
     <div className="mx-auto max-w-4xl space-y-6 px-4 pt-24 pb-24 sm:px-6 md:pb-12">
       <div className="border-b border-white/10 pb-5">
         <span className="font-mono text-[10px] uppercase tracking-[0.2em] text-[#64d2ff]">
-          [ Access Control ] Municipal RBAC
+          [ Access Control ] Municipal RBAC · Engineered by Prashant Rai, CSE Engineer
         </span>
         <h1 className="mt-1.5 font-display text-3xl font-semibold text-white sm:text-4xl">
           Sign in to <em className="font-serif-accent">CivicPulse</em>
