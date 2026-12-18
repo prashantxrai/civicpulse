@@ -22,6 +22,7 @@ __pycache__/
 
 # Local runtime databases, uploads & scratch state
 .civicpulse-state.json
+apps/web/.data/
 apps/api/data/*.db
 apps/api/data/*.db-wal
 apps/api/data/*.db-shm

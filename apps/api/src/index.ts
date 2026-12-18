@@ -57,15 +57,34 @@ async function hydrateSeedEmbeddings() {
 }
 
 const app = express();
+app.disable('x-powered-by');
+
+const allowedOrigins = (process.env.ALLOWED_ORIGINS || 'http://localhost:3000,http://127.0.0.1:3000')
+  .split(',')
+  .map((o) => o.trim())
+  .filter(Boolean);
+
+app.use((_req, res, next) => {
+  res.setHeader('X-Content-Type-Options', 'nosniff');
+  res.setHeader('X-Frame-Options', 'DENY');
+  res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
+  next();
+});
 
 app.use(
   cors({
-    origin: true,
+    origin(origin, cb) {
+      if (!origin || allowedOrigins.includes(origin)) {
+        cb(null, true);
+      } else {
+        cb(new Error('Origin not allowed by CORS'));
+      }
+    },
     credentials: true,
   })
 );
-app.use(express.json({ limit: '10mb' }));
-app.use('/uploads', express.static(config.uploadsDir));
+app.use(express.json({ limit: '2mb' }));
+app.use('/uploads', express.static(config.uploadsDir, { dotfiles: 'deny' }));
 
 app.get('/api/health', async (_req, res) => {
   const ai = await checkAiHealth();
@@ -85,7 +104,7 @@ app.use('/api/notifications', notificationRoutes);
 
 app.use((err: Error, _req: express.Request, res: express.Response, _next: express.NextFunction) => {
   console.error('[CivicPulse API Error]', err);
-  res.status(500).json({ error: err.message || 'Internal server error' });
+  res.status(500).json({ error: 'Internal server error' });
 });
 
 app.listen(config.port, () => {

@@ -75,6 +75,9 @@ export function verifyToken(token: string): TokenPayload | null {
     const parts = token.split('.');
     if (parts.length !== 3) return null;
     const [header, body, sig] = parts;
+    const parsedHeader = JSON.parse(base64UrlDecode(header)) as { alg?: string; typ?: string };
+    if (parsedHeader.alg !== 'HS256') return null;
+
     const expected = base64UrlEncode(
       crypto.createHmac('sha256', secret).update(`${header}.${body}`).digest()
     );
@@ -83,9 +86,20 @@ export function verifyToken(token: string): TokenPayload | null {
     if (sigBuf.length !== expBuf.length || !crypto.timingSafeEqual(sigBuf, expBuf)) {
       return null;
     }
-    const payload = JSON.parse(base64UrlDecode(body)) as TokenPayload;
-    if (!payload.sub || payload.exp < Math.floor(Date.now() / 1000)) return null;
-    return payload;
+    const payload = JSON.parse(base64UrlDecode(body)) as Partial<TokenPayload>;
+    const validRoles: UserRole[] = ['citizen', 'authority', 'field_worker'];
+    if (
+      typeof payload.sub !== 'string' ||
+      !payload.sub ||
+      typeof payload.exp !== 'number' ||
+      !Number.isFinite(payload.exp) ||
+      payload.exp <= Math.floor(Date.now() / 1000) ||
+      !payload.role ||
+      !validRoles.includes(payload.role)
+    ) {
+      return null;
+    }
+    return payload as TokenPayload;
   } catch {
     return null;
   }
@@ -94,8 +108,18 @@ export function verifyToken(token: string): TokenPayload | null {
 export function extractBearerToken(req: NextRequest): string | null {
   const auth = req.headers.get('authorization');
   if (auth && auth.startsWith('Bearer ')) {
-    return auth.slice(7).trim();
+    const token = auth.slice(7).trim();
+    return token || null;
   }
+  return null;
+}
+
+/**
+ * Only for Server-Sent Events (EventSource cannot attach custom Authorization headers).
+ */
+export function extractStreamToken(req: NextRequest): string | null {
+  const headerToken = extractBearerToken(req);
+  if (headerToken) return headerToken;
   const queryToken = req.nextUrl.searchParams.get('token');
   return queryToken ? queryToken.trim() : null;
 }

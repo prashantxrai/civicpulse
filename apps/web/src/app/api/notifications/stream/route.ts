@@ -1,11 +1,11 @@
 import { NextRequest } from 'next/server';
-import { extractBearerToken, verifyToken } from '@/lib/server/auth';
+import { extractStreamToken, verifyToken } from '@/lib/server/auth';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
 
 export async function GET(req: NextRequest) {
-  const token = extractBearerToken(req);
+  const token = extractStreamToken(req);
   const payload = token ? verifyToken(token) : null;
   if (!payload) {
     return new Response('Unauthorized', { status: 401 });
@@ -14,7 +14,9 @@ export async function GET(req: NextRequest) {
   const encoder = new TextEncoder();
   const stream = new ReadableStream({
     start(controller) {
-      controller.enqueue(encoder.encode(`event: connected\ndata: {"userId":"${payload.sub}"}\n\n`));
+      controller.enqueue(
+        encoder.encode(`event: connected\ndata: ${JSON.stringify({ userId: payload.sub })}\n\n`)
+      );
       const keepAlive = setInterval(() => {
         try {
           controller.enqueue(encoder.encode(': ping\n\n'));

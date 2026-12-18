@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { analyzeReportImage, computeImageEmbedding, findDuplicates } from '@/lib/server/ai';
 import { findNearestWard } from '@/lib/server/gis';
-import { UploadValidationError, validateImageBuffer } from '@/lib/server/media';
+import { MAX_UPLOAD_BYTES, UploadValidationError, validateImageBuffer } from '@/lib/server/media';
 import { checkRateLimit, getClientIp } from '@/lib/server/rateLimit';
 import { loadState } from '@/lib/server/store';
 
@@ -11,7 +11,7 @@ export const dynamic = 'force-dynamic';
 export async function POST(req: NextRequest) {
   const rl = checkRateLimit({
     key: `analyze:${getClientIp(req)}`,
-    limit: 25,
+    limit: 15,
     windowMs: 60_000,
   });
   if (!rl.allowed) {
@@ -21,7 +21,12 @@ export async function POST(req: NextRequest) {
     );
   }
 
-  const form = await req.formData();
+  let form: FormData;
+  try {
+    form = await req.formData();
+  } catch {
+    return NextResponse.json({ error: 'Malformed multipart form payload' }, { status: 400 });
+  }
   const photo = form.get('image') || form.get('photo');
   const title = String(form.get('title') || '').trim().slice(0, 160);
   const desc = String(form.get('description') || '').trim().slice(0, 1500);
@@ -36,6 +41,12 @@ export async function POST(req: NextRequest) {
   let filename = 'street.jpg';
 
   if (photo instanceof File && photo.size > 0) {
+    if (photo.size > MAX_UPLOAD_BYTES) {
+      return NextResponse.json(
+        { error: 'Image exceeds 4.2 MB limit. Please upload a smaller image.' },
+        { status: 413 }
+      );
+    }
     buffer = Buffer.from(await photo.arrayBuffer());
     try {
       validateImageBuffer(buffer);

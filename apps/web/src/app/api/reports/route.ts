@@ -4,7 +4,8 @@ import { analyzeReportImage, computeImageEmbedding, findDuplicates } from '@/lib
 import { extractBearerToken, verifyToken } from '@/lib/server/auth';
 import { cityNameFromParam, normalizeCityParam } from '@/lib/cities';
 import { findNearestWard, haversineMeters } from '@/lib/server/gis';
-import { saveUploadedPhoto, UploadValidationError } from '@/lib/server/media';
+import { saveUploadedPhoto, MAX_UPLOAD_BYTES, UploadValidationError } from '@/lib/server/media';
+import { CATEGORY_LABELS } from '@/lib/api';
 import { checkRateLimit, getClientIp } from '@/lib/server/rateLimit';
 import { loadState, pushNotification, saveState, stripEmbedding } from '@/lib/server/store';
 
@@ -72,7 +73,12 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: 'User not found' }, { status: 401 });
   }
 
-  const form = await req.formData();
+  let form: FormData;
+  try {
+    form = await req.formData();
+  } catch {
+    return NextResponse.json({ error: 'Malformed multipart form payload' }, { status: 400 });
+  }
   const photo = form.get('image') || form.get('photo');
   const titleInput = String(form.get('title') || '').trim().slice(0, 160);
   const description = String(form.get('description') || '').trim().slice(0, 1500);
@@ -90,9 +96,15 @@ export async function POST(req: NextRequest) {
   let filename = 'upload.jpg';
 
   if (photo instanceof File && photo.size > 0) {
+    if (photo.size > MAX_UPLOAD_BYTES) {
+      return NextResponse.json(
+        { error: 'Image exceeds 4.2 MB limit. Please upload a smaller image.' },
+        { status: 413 }
+      );
+    }
     buffer = Buffer.from(await photo.arrayBuffer());
     mimeType = photo.type || 'image/jpeg';
-    filename = photo.name || 'upload.jpg';
+    filename = String(photo.name || 'upload.jpg').slice(0, 100);
     try {
       imageUrl = await saveUploadedPhoto(photo, 'report', buffer);
     } catch (err) {
@@ -111,8 +123,12 @@ export async function POST(req: NextRequest) {
   });
 
   const embedding = computeImageEmbedding(buffer || Buffer.from(`${titleInput}-${description}-${lat}-${lng}`));
-  const category = categoryInput || analysis.category || 'pothole';
-  const severity = (['low', 'medium', 'high', 'critical'].includes(severityInput)
+  const category =
+    categoryInput && Object.prototype.hasOwnProperty.call(CATEGORY_LABELS, categoryInput)
+      ? categoryInput
+      : analysis.category || 'pothole';
+  // Only municipal authorities may override AI-computed severity
+  const severity = (payload.role === 'authority' && ['low', 'medium', 'high', 'critical'].includes(severityInput)
     ? severityInput
     : analysis.severity || 'high') as 'low' | 'medium' | 'high' | 'critical';
 

@@ -70,6 +70,12 @@ export function verifyJwt(token: string): AuthPayload | null {
   const parts = token.split('.');
   if (parts.length !== 3) return null;
   const [header, body, sig] = parts;
+  try {
+    const parsedHeader = JSON.parse(unb64url(header)) as { alg?: string };
+    if (parsedHeader.alg !== 'HS256') return null;
+  } catch {
+    return null;
+  }
   const expected = b64url(
     crypto.createHmac('sha256', config.jwtSecret).update(`${header}.${body}`).digest()
   );
@@ -77,28 +83,42 @@ export function verifyJwt(token: string): AuthPayload | null {
   const b = Buffer.from(expected);
   if (a.length !== b.length || !crypto.timingSafeEqual(a, b)) return null;
   try {
-    const parsed = JSON.parse(unb64url(body)) as AuthPayload;
-    if (parsed.exp && parsed.exp < Math.floor(Date.now() / 1000)) return null;
-    return parsed;
+    const parsed = JSON.parse(unb64url(body)) as Partial<AuthPayload>;
+    const validRoles: UserRole[] = ['citizen', 'authority', 'field_worker'];
+    if (
+      typeof parsed.sub !== 'string' ||
+      !parsed.sub ||
+      typeof parsed.exp !== 'number' ||
+      !Number.isFinite(parsed.exp) ||
+      parsed.exp <= Math.floor(Date.now() / 1000) ||
+      !parsed.role ||
+      !validRoles.includes(parsed.role)
+    ) {
+      return null;
+    }
+    return parsed as AuthPayload;
   } catch {
     return null;
   }
 }
 
-function extractToken(req: Request): string | null {
+function extractToken(req: Request, allowQuery = false): string | null {
   const authHeader = req.headers.authorization;
   if (authHeader?.startsWith('Bearer ')) {
-    return authHeader.slice(7).trim();
+    const t = authHeader.slice(7).trim();
+    return t || null;
   }
-  const queryToken = req.query.token;
-  if (typeof queryToken === 'string' && queryToken.length > 0) {
-    return queryToken;
+  if (allowQuery) {
+    const queryToken = req.query.token;
+    if (typeof queryToken === 'string' && queryToken.length > 0) {
+      return queryToken;
+    }
   }
   return null;
 }
 
 export function optionalAuth(req: Request, _res: Response, next: NextFunction): void {
-  const token = extractToken(req);
+  const token = extractToken(req, false);
   if (token) {
     const payload = verifyJwt(token);
     if (payload) req.user = payload;
@@ -107,7 +127,22 @@ export function optionalAuth(req: Request, _res: Response, next: NextFunction): 
 }
 
 export function requireAuth(req: Request, res: Response, next: NextFunction): void {
-  const token = extractToken(req);
+  const token = extractToken(req, false);
+  if (!token) {
+    res.status(401).json({ error: 'Authentication required' });
+    return;
+  }
+  const payload = verifyJwt(token);
+  if (!payload) {
+    res.status(401).json({ error: 'Invalid or expired token' });
+    return;
+  }
+  req.user = payload;
+  next();
+}
+
+export function requireStreamAuth(req: Request, res: Response, next: NextFunction): void {
+  const token = extractToken(req, true);
   if (!token) {
     res.status(401).json({ error: 'Authentication required' });
     return;

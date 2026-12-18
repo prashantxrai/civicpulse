@@ -1,6 +1,6 @@
 import { Router } from 'express';
 import { getDb } from '../db/index.js';
-import { optionalAuth, requireAuth } from '../middleware/auth.js';
+import { requireAuth, requireStreamAuth } from '../middleware/auth.js';
 import { registerSseClient, removeSseClient } from '../services/notifications.js';
 
 const router = Router();
@@ -36,7 +36,7 @@ router.post('/read-all', requireAuth, (req, res) => {
   res.json({ ok: true });
 });
 
-router.get('/stream', optionalAuth, (req, res) => {
+router.get('/stream', requireStreamAuth, (req, res) => {
   res.setHeader('Content-Type', 'text/event-stream');
   res.setHeader('Cache-Control', 'no-cache');
   res.setHeader('Connection', 'keep-alive');

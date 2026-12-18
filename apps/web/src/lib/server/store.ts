@@ -97,7 +97,11 @@ async function seedEmbeddingForImage(publicPath: string): Promise<number[]> {
 }
 
 async function createInitialState(): Promise<CivicPulseState> {
-  const demoPass = hashPassword('CivicPulse@2026');
+  const strictMode = process.env.DISABLE_DEMO_LOGIN === 'true';
+  const seedSecret = strictMode
+    ? process.env.DEMO_SEED_PASSWORD?.trim() || crypto.randomBytes(24).toString('hex')
+    : 'CivicPulse@2026';
+  const demoPass = hashPassword(seedSecret);
 
   const wards: WardRecord[] = [
     { id: 'ward-01', code: 'BLR-W080', name: 'Indiranagar', zone: 'East Zone', city: 'Bengaluru', department_head: 'Rajesh Kulkarni, IAS', center_lat: 12.9784, center_lng: 77.6408, radius_meters: 1450, population: 64200 },
@@ -458,7 +462,7 @@ export async function saveState(state: CivicPulseState): Promise<void> {
 
   if (process.env.BLOB_READ_WRITE_TOKEN) {
     const encrypted = encryptStatePayload(serialized);
-    const snapshotKey = `${STATE_BLOB_PREFIX}/${Date.now().toString().padStart(15, '0')}-${crypto.randomBytes(3).toString('hex')}.json`;
+    const snapshotKey = `${STATE_BLOB_PREFIX}/${Date.now().toString().padStart(15, '0')}-${crypto.randomBytes(12).toString('hex')}.json`;
     const created = await put(snapshotKey, encrypted, {
       access: 'public',
       contentType: 'application/json',
@@ -481,7 +485,8 @@ export async function saveState(state: CivicPulseState): Promise<void> {
     return;
   }
 
-  await fs.writeFile(LOCAL_STATE_PATH, serialized, 'utf8');
+  const encryptedLocal = encryptStatePayload(serialized);
+  await fs.writeFile(LOCAL_STATE_PATH, encryptedLocal, { encoding: 'utf8', mode: 0o600 });
 }
 
 export function stripEmbedding(report: StoredReport): CivicReport {

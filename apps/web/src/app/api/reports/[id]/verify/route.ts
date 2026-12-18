@@ -1,6 +1,7 @@
 import crypto from 'node:crypto';
 import { NextRequest, NextResponse } from 'next/server';
 import { extractBearerToken, verifyToken } from '@/lib/server/auth';
+import { checkRateLimit, getClientIp } from '@/lib/server/rateLimit';
 import { loadState, pushNotification, saveState, stripEmbedding } from '@/lib/server/store';
 
 export const runtime = 'nodejs';
@@ -10,6 +11,18 @@ export async function POST(
   req: NextRequest,
   context: { params: Promise<{ id: string }> }
 ) {
+  const rl = checkRateLimit({
+    key: `verify:${getClientIp(req)}`,
+    limit: 20,
+    windowMs: 60_000,
+  });
+  if (!rl.allowed) {
+    return NextResponse.json(
+      { error: 'Too many verification requests. Please wait a minute and retry.' },
+      { status: 429, headers: { 'Retry-After': String(rl.retryAfterSec) } }
+    );
+  }
+
   const token = extractBearerToken(req);
   const payload = token ? verifyToken(token) : null;
   if (!payload) {
@@ -40,14 +53,32 @@ export async function POST(
     );
   }
 
+  // Prevent score farming and invalid transitions on unfixed or already-verified tickets
+  if (report.status === 'verified_resolved' && confirmed) {
+    return NextResponse.json(
+      { error: 'This ticket is already verified resolved.' },
+      { status: 409 }
+    );
+  }
+  if (
+    report.status !== 'resolved_pending_verification' &&
+    !(report.status === 'verified_resolved' && !confirmed)
+  ) {
+    return NextResponse.json(
+      { error: 'Ticket is not awaiting citizen verification.' },
+      { status: 409 }
+    );
+  }
+
   const now = new Date().toISOString();
+  const wasAlreadyVerified = report.citizen_verified === true;
   report.citizen_verified = confirmed;
   report.citizen_feedback =
     feedback || (confirmed ? 'Confirmed resolved by citizen.' : 'Reopened by citizen.');
   report.status = confirmed ? 'verified_resolved' : 'reopened';
   report.updated_at = now;
 
-  if (actor && confirmed) actor.civic_score += 20;
+  if (actor && confirmed && !wasAlreadyVerified) actor.civic_score += 20;
 
   state.events.unshift({
     id: `evt-${crypto.randomUUID().slice(0, 8)}`,

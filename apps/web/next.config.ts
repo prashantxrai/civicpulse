@@ -6,7 +6,7 @@ const cspPolicy = [
   "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
   "font-src 'self' https://fonts.gstatic.com data:",
   "img-src 'self' data: blob: https://tile.openstreetmap.org https://*.tile.openstreetmap.org https://*.public.blob.vercel-storage.com",
-  "media-src 'self' https://d8j0ntlcm91z4.cloudfront.net blob:",
+  "media-src 'self' blob:",
   "connect-src 'self' https://tile.openstreetmap.org https://*.tile.openstreetmap.org https://*.public.blob.vercel-storage.com",
   "worker-src 'self'",
   "manifest-src 'self'",
@@ -18,13 +18,16 @@ const cspPolicy = [
 
 const securityHeaders = [
   { key: 'Content-Security-Policy', value: cspPolicy },
+  { key: 'Strict-Transport-Security', value: 'max-age=63072000; includeSubDomains; preload' },
   { key: 'X-Content-Type-Options', value: 'nosniff' },
   { key: 'X-Frame-Options', value: 'DENY' },
+  { key: 'Cross-Origin-Opener-Policy', value: 'same-origin' },
   { key: 'Referrer-Policy', value: 'strict-origin-when-cross-origin' },
   { key: 'Permissions-Policy', value: 'camera=(self), geolocation=(self), microphone=()' },
 ];
 
 const nextConfig: NextConfig = {
+  poweredByHeader: false,
   images: {
     unoptimized: true,
   },
@@ -33,6 +36,12 @@ const nextConfig: NextConfig = {
       {
         source: '/(.*)',
         headers: securityHeaders,
+      },
+      {
+        source: '/api/(.*)',
+        headers: [
+          { key: 'Cache-Control', value: 'no-store, no-cache, must-revalidate, private' },
+        ],
       },
       {
         source: '/sw.js',

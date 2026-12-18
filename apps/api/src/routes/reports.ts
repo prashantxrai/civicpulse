@@ -26,8 +26,25 @@ const storage = multer.diskStorage({
 
 const upload = multer({
   storage,
-  limits: { fileSize: 10 * 1024 * 1024 },
+  limits: { fileSize: 5 * 1024 * 1024 },
 });
+
+function hasValidImageMagicBytes(filePath: string): boolean {
+  try {
+    const fd = fs.openSync(filePath, 'r');
+    const header = Buffer.alloc(12);
+    const read = fs.readSync(fd, header, 0, 12, 0);
+    fs.closeSync(fd);
+    if (read < 12) return false;
+    if (header[0] === 0xff && header[1] === 0xd8 && header[2] === 0xff) return true;
+    if (header[0] === 0x89 && header[1] === 0x50 && header[2] === 0x4e && header[3] === 0x47) return true;
+    if (header.subarray(0, 4).toString('ascii') === 'RIFF' && header.subarray(8, 12).toString('ascii') === 'WEBP') return true;
+    if (header.subarray(0, 4).toString('ascii') === 'GIF8') return true;
+    return false;
+  } catch {
+    return false;
+  }
+}
 
 interface RawReportRow {
   id: string;
@@ -168,6 +185,11 @@ function selectReportById(id: string): RawReportRow | undefined {
 
 // Live AI pre-analysis & duplicate detection before citizen submits
 router.post('/analyze', optionalAuth, upload.single('image'), async (req, res) => {
+  if (req.file?.path && !hasValidImageMagicBytes(req.file.path)) {
+    fs.unlink(req.file.path, () => {});
+    res.status(400).json({ error: 'Unsupported or invalid image file' });
+    return;
+  }
   const title = String(req.body?.title || '');
   const description = String(req.body?.description || '');
   const hintCategory = req.body?.category ? String(req.body.category) : undefined;
@@ -284,6 +306,11 @@ router.get('/:id', optionalAuth, (req, res) => {
 
 // Create new civic report
 router.post('/', requireAuth, upload.single('image'), async (req, res) => {
+  if (req.file?.path && !hasValidImageMagicBytes(req.file.path)) {
+    fs.unlink(req.file.path, () => {});
+    res.status(400).json({ error: 'Unsupported or invalid image file' });
+    return;
+  }
   const lat = Number(req.body?.lat);
   const lng = Number(req.body?.lng);
   const title = String(req.body?.title || '').trim();
@@ -575,15 +602,26 @@ router.post(
       res.status(400).json({ error: 'An after-repair verification photograph is required' });
       return;
     }
+    if (!hasValidImageMagicBytes(req.file.path)) {
+      fs.unlink(req.file.path, () => {});
+      res.status(400).json({ error: 'Unsupported or invalid image file' });
+      return;
+    }
+    if (row.status === 'verified_resolved') {
+      fs.unlink(req.file.path, () => {});
+      res.status(409).json({ error: 'Verified closed tickets cannot be overwritten' });
+      return;
+    }
 
-    const note = String(req.body?.note || 'Field repair completed and site inspected.').trim();
+    const note = String(req.body?.note || 'Field repair completed and site inspected.').trim().slice(0, 500);
     const afterUrl = `/uploads/${req.file.filename}`;
 
     let verificationResult = null;
-    if (row.image_url) {
+    if (row.image_url && row.image_url.startsWith('/uploads/')) {
       const beforeFilename = row.image_url.replace(/^\/uploads\//, '');
-      const beforeFullPath = path.join(config.uploadsDir, beforeFilename);
-      if (fs.existsSync(beforeFullPath)) {
+      const uploadsRoot = path.resolve(config.uploadsDir);
+      const beforeFullPath = path.resolve(uploadsRoot, beforeFilename);
+      if (beforeFullPath.startsWith(uploadsRoot + path.sep) && fs.existsSync(beforeFullPath)) {
         verificationResult = await verifyResolutionWithAi({
           beforePath: beforeFullPath,
           afterPath: req.file.path,
@@ -646,8 +684,33 @@ router.post('/:id/verify', requireAuth, async (req, res) => {
     return;
   }
 
-  const approved = Boolean(req.body?.approved);
-  const feedback = String(req.body?.feedback || '').trim();
+  // Enforce ownership: only original reporter or municipal authority can verify/reopen
+  if (row.reporter_id !== req.user!.sub && req.user!.role !== 'authority') {
+    res.status(403).json({
+      error: 'Only the original reporter or a municipal authority can verify resolution',
+    });
+    return;
+  }
+
+  if (typeof req.body?.approved !== 'boolean') {
+    res.status(400).json({ error: 'Boolean approved decision is required' });
+    return;
+  }
+
+  const approved = req.body.approved;
+  if (row.status === 'verified_resolved' && approved) {
+    res.status(409).json({ error: 'Ticket is already verified resolved' });
+    return;
+  }
+  if (
+    row.status !== 'resolved_pending_verification' &&
+    !(row.status === 'verified_resolved' && !approved)
+  ) {
+    res.status(409).json({ error: 'Ticket is not awaiting citizen verification' });
+    return;
+  }
+
+  const feedback = String(req.body?.feedback || '').trim().slice(0, 500);
   const nextStatus = approved ? 'verified_resolved' : 'reopened';
   const db = getDb();
   const now = new Date().toISOString();
@@ -658,7 +721,7 @@ router.post('/:id/verify', requireAuth, async (req, res) => {
      WHERE id = ?`
   ).run(nextStatus, approved ? 1 : 0, feedback || null, now, row.id);
 
-  if (approved) {
+  if (approved && row.citizen_verified !== 1) {
     db.prepare('UPDATE users SET civic_score = civic_score + 15 WHERE id = ?').run(req.user!.sub);
   }
 

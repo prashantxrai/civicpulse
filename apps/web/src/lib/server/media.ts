@@ -3,7 +3,7 @@ import path from 'node:path';
 import crypto from 'node:crypto';
 import { put } from '@vercel/blob';
 
-const MAX_UPLOAD_BYTES = 4_200_000; // Stay safely under Vercel Serverless 4.5 MB request cap
+export const MAX_UPLOAD_BYTES = 4_200_000; // Stay safely under Vercel Serverless 4.5 MB request cap
 
 export class UploadValidationError extends Error {
   status: number;

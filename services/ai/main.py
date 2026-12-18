@@ -1,12 +1,19 @@
 import json
 import os
 from typing import Any, List, Optional
-from fastapi import FastAPI, File, Form, HTTPException, UploadFile
+from fastapi import FastAPI, File, Form, Header, HTTPException, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel
 
 from embeddings import compute_image_embedding, find_duplicate_matches
 from vision_engine import CATEGORY_META, analyze_civic_issue, verify_resolution_images
+
+MAX_IMAGE_BYTES = 5 * 1024 * 1024
+ALLOWED_ORIGINS = [
+    o.strip()
+    for o in os.getenv("ALLOWED_ORIGINS", "http://localhost:3000,http://localhost:4000").split(",")
+    if o.strip()
+]
 
 app = FastAPI(
     title="CivicPulse AI Vision & Duplicate Engine",
@@ -16,10 +23,23 @@ app = FastAPI(
 
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["*"],
-    allow_methods=["*"],
-    allow_headers=["*"],
+    allow_origins=ALLOWED_ORIGINS,
+    allow_methods=["GET", "POST"],
+    allow_headers=["Content-Type", "X-Internal-Token"],
 )
+
+
+async def read_bounded_upload(upload: UploadFile) -> bytes:
+    data = await upload.read(MAX_IMAGE_BYTES + 1)
+    if len(data) > MAX_IMAGE_BYTES:
+        raise HTTPException(status_code=413, detail="Image exceeds 5 MB limit")
+    return data
+
+
+def verify_internal_token(token: Optional[str]) -> None:
+    expected = os.getenv("AI_INTERNAL_TOKEN", "").strip()
+    if expected and token != expected:
+        raise HTTPException(status_code=401, detail="Unauthorized internal AI call")
 
 
 class DuplicateRequest(BaseModel):
@@ -50,11 +70,13 @@ async def analyze(
     lat: Optional[float] = Form(default=None),
     lng: Optional[float] = Form(default=None),
     candidates_json: Optional[str] = Form(default=None),
+    x_internal_token: Optional[str] = Header(default=None),
 ):
+    verify_internal_token(x_internal_token)
     image_bytes: Optional[bytes] = None
     mime_type = "image/jpeg"
     if image is not None:
-        image_bytes = await image.read()
+        image_bytes = await read_bounded_upload(image)
         mime_type = image.content_type or "image/jpeg"
         if not image_bytes:
             image_bytes = None
@@ -87,15 +109,23 @@ async def analyze(
 
 
 @app.post("/embed")
-async def embed(image: UploadFile = File(...)):
-    image_bytes = await image.read()
+async def embed(
+    image: UploadFile = File(...),
+    x_internal_token: Optional[str] = Header(default=None),
+):
+    verify_internal_token(x_internal_token)
+    image_bytes = await read_bounded_upload(image)
     if not image_bytes:
         raise HTTPException(status_code=400, detail="Empty image upload")
     return {"embedding": compute_image_embedding(image_bytes), "dims": 64}
 
 
 @app.post("/duplicates")
-async def duplicates(req: DuplicateRequest):
+async def duplicates(
+    req: DuplicateRequest,
+    x_internal_token: Optional[str] = Header(default=None),
+):
+    verify_internal_token(x_internal_token)
     matches = find_duplicate_matches(
         embedding=req.embedding,
         lat=req.lat,
@@ -112,9 +142,11 @@ async def verify_resolution(
     before_image: UploadFile = File(...),
     after_image: UploadFile = File(...),
     category: str = Form(default="pothole"),
+    x_internal_token: Optional[str] = Header(default=None),
 ):
-    before_bytes = await before_image.read()
-    after_bytes = await after_image.read()
+    verify_internal_token(x_internal_token)
+    before_bytes = await read_bounded_upload(before_image)
+    after_bytes = await read_bounded_upload(after_image)
     if not before_bytes or not after_bytes:
         raise HTTPException(status_code=400, detail="Both before and after images are required")
     return await verify_resolution_images(before_bytes, after_bytes, category)

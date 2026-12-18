@@ -2,18 +2,16 @@ import crypto from 'node:crypto';
 import { Router } from 'express';
 import { z } from 'zod';
 import { getDb } from '../db/index.js';
-import { hashPassword, requireAuth, signJwt, verifyPassword, type UserRole } from '../middleware/auth.js';
+import { hashPassword, optionalAuth, requireAuth, signJwt, verifyPassword, type UserRole } from '../middleware/auth.js';
 
 const router = Router();
 
 const registerSchema = z.object({
   name: z.string().min(2).max(80),
-  email: z.string().email(),
+  email: z.string().email().max(120),
   password: z.string().min(6).max(100),
-  role: z.enum(['citizen', 'authority', 'field_worker']).default('citizen'),
-  phone: z.string().optional(),
-  department: z.string().optional(),
-  ward_id: z.string().optional(),
+  phone: z.string().max(32).optional(),
+  ward_id: z.string().max(48).optional(),
 });
 
 const loginSchema = z.object({
@@ -67,17 +65,16 @@ router.post('/register', (req, res) => {
   const now = new Date().toISOString();
   const passwordHash = hashPassword(parsed.data.password);
 
+  // Public registration always provisions citizen accounts to prevent privilege escalation
   db.prepare(
     `INSERT INTO users (id, name, email, password_hash, role, phone, department, ward_id, civic_score, created_at)
-     VALUES (?, ?, ?, ?, ?, ?, ?, ?, 25, ?)`
+     VALUES (?, ?, ?, ?, 'citizen', ?, NULL, ?, 25, ?)`
   ).run(
     id,
     parsed.data.name.trim(),
     email,
     passwordHash,
-    parsed.data.role,
     parsed.data.phone || null,
-    parsed.data.department || null,
     parsed.data.ward_id || 'ward-080',
     now
   );
@@ -124,6 +121,10 @@ router.post('/login', (req, res) => {
 });
 
 router.post('/demo-login', (req, res) => {
+  if (process.env.DISABLE_DEMO_LOGIN === 'true') {
+    res.status(403).json({ error: 'Demo passwordless switching is disabled in strict mode' });
+    return;
+  }
   const role = req.body?.role as UserRole | undefined;
   const emailByRole: Record<UserRole, string> = {
     citizen: 'citizen@civicpulse.in',
@@ -176,9 +177,10 @@ router.get('/me', requireAuth, (req, res) => {
   res.json({ user: sanitizeUser(user), unread_notifications: unread.cnt });
 });
 
-router.get('/workers', (_req, res) => {
+router.get('/workers', optionalAuth, (req, res) => {
   const db = getDb();
-  const workers = db
+  const includePii = req.user?.role === 'authority';
+  const rows = db
     .prepare(
       `SELECT u.id, u.name, u.email, u.phone, u.department, u.ward_id, w.name as ward_name,
               (SELECT COUNT(*) FROM reports r WHERE r.assigned_worker_id = u.id AND r.status NOT IN ('verified_resolved')) as active_tasks
@@ -187,7 +189,16 @@ router.get('/workers', (_req, res) => {
        WHERE u.role = 'field_worker'
        ORDER BY u.name ASC`
     )
-    .all();
+    .all() as Array<Record<string, unknown>>;
+  const workers = rows.map((u) => ({
+    id: u.id,
+    name: u.name,
+    ...(includePii ? { email: u.email, phone: u.phone } : {}),
+    department: u.department,
+    ward_id: u.ward_id,
+    ward_name: u.ward_name,
+    active_tasks: u.active_tasks,
+  }));
   res.json({ workers });
 });
 

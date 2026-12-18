@@ -8,10 +8,10 @@ interface Bucket {
 const buckets = new Map<string, Bucket>();
 
 export function getClientIp(req: NextRequest): string {
-  const realIp = req.headers.get('x-real-ip');
-  if (realIp) return realIp.trim();
   const vercelFwd = req.headers.get('x-vercel-forwarded-for');
   if (vercelFwd) return vercelFwd.split(',')[0].trim();
+  const realIp = req.headers.get('x-real-ip');
+  if (realIp) return realIp.trim();
   const fwd = req.headers.get('x-forwarded-for');
   if (fwd) return fwd.split(',')[0].trim();
   return '127.0.0.1';

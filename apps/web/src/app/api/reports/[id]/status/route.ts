@@ -1,6 +1,7 @@
 import crypto from 'node:crypto';
 import { NextRequest, NextResponse } from 'next/server';
 import { extractBearerToken, verifyToken } from '@/lib/server/auth';
+import { checkRateLimit, getClientIp } from '@/lib/server/rateLimit';
 import { loadState, pushNotification, saveState, stripEmbedding } from '@/lib/server/store';
 
 export const runtime = 'nodejs';
@@ -10,6 +11,18 @@ export async function PATCH(
   req: NextRequest,
   context: { params: Promise<{ id: string }> }
 ) {
+  const rl = checkRateLimit({
+    key: `status:${getClientIp(req)}`,
+    limit: 30,
+    windowMs: 60_000,
+  });
+  if (!rl.allowed) {
+    return NextResponse.json(
+      { error: 'Too many status updates. Please wait a minute and retry.' },
+      { status: 429, headers: { 'Retry-After': String(rl.retryAfterSec) } }
+    );
+  }
+
   const token = extractBearerToken(req);
   const payload = token ? verifyToken(token) : null;
   if (!payload || (payload.role !== 'field_worker' && payload.role !== 'authority')) {

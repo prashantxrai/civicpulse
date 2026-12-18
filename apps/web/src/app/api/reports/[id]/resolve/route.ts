@@ -5,24 +5,39 @@ import { NextRequest, NextResponse } from 'next/server';
 import { verifyResolutionImages } from '@/lib/server/ai';
 import { extractBearerToken, verifyToken } from '@/lib/server/auth';
 import {
+  MAX_UPLOAD_BYTES,
   saveUploadedPhoto,
   UploadValidationError,
   validateImageBuffer,
 } from '@/lib/server/media';
+import { checkRateLimit, getClientIp } from '@/lib/server/rateLimit';
 import { loadState, pushNotification, saveState, stripEmbedding } from '@/lib/server/store';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
 
+const ALLOWED_BEFORE_IMAGE_HOSTS = ['.public.blob.vercel-storage.com'];
+
 async function loadBeforeImageBuffer(imageUrl: string | null): Promise<Buffer | null> {
   if (!imageUrl) return null;
   try {
-    if (imageUrl.startsWith('http://') || imageUrl.startsWith('https://')) {
-      const res = await fetch(imageUrl);
-      if (res.ok) return Buffer.from(await res.arrayBuffer());
-      return null;
+    if (imageUrl.startsWith('https://')) {
+      const parsed = new URL(imageUrl);
+      const host = parsed.hostname.toLowerCase();
+      if (!ALLOWED_BEFORE_IMAGE_HOSTS.some((suffix) => host.endsWith(suffix))) {
+        return null;
+      }
+      const res = await fetch(parsed.toString(), { signal: AbortSignal.timeout(8000) });
+      if (!res.ok) return null;
+      const contentLen = Number(res.headers.get('content-length') || 0);
+      if (contentLen > MAX_UPLOAD_BYTES * 2) return null;
+      const buf = Buffer.from(await res.arrayBuffer());
+      return buf.length <= MAX_UPLOAD_BYTES * 2 ? buf : null;
     }
-    const localPath = path.join(process.cwd(), 'public', imageUrl.replace(/^\//, ''));
+    if (!imageUrl.startsWith('/uploads/')) return null;
+    const uploadsRoot = path.resolve(process.cwd(), 'public', 'uploads');
+    const localPath = path.resolve(process.cwd(), 'public', imageUrl.replace(/^\/+/, ''));
+    if (!localPath.startsWith(uploadsRoot + path.sep)) return null;
     return await fs.readFile(localPath);
   } catch {
     return null;
@@ -33,6 +48,18 @@ export async function POST(
   req: NextRequest,
   context: { params: Promise<{ id: string }> }
 ) {
+  const rl = checkRateLimit({
+    key: `resolve:${getClientIp(req)}`,
+    limit: 15,
+    windowMs: 60_000,
+  });
+  if (!rl.allowed) {
+    return NextResponse.json(
+      { error: 'Too many resolution uploads. Please wait a minute and retry.' },
+      { status: 429, headers: { 'Retry-After': String(rl.retryAfterSec) } }
+    );
+  }
+
   const token = extractBearerToken(req);
   const payload = token ? verifyToken(token) : null;
   if (!payload || (payload.role !== 'field_worker' && payload.role !== 'authority')) {
@@ -44,13 +71,27 @@ export async function POST(
   const report = state.reports.find((r) => r.id === id);
   const actor = state.users.find((u) => u.id === payload.sub);
   if (!report) return NextResponse.json({ error: 'Report not found' }, { status: 404 });
+  if (report.status === 'verified_resolved') {
+    return NextResponse.json({ error: 'Verified closed tickets cannot be overwritten' }, { status: 409 });
+  }
 
-  const form = await req.formData();
+  let form: FormData;
+  try {
+    form = await req.formData();
+  } catch {
+    return NextResponse.json({ error: 'Malformed multipart form payload' }, { status: 400 });
+  }
   const photo = form.get('after_image') || form.get('photo') || form.get('image');
-  const notes = String(form.get('note') || form.get('notes') || '').trim();
+  const notes = String(form.get('note') || form.get('notes') || '').trim().slice(0, 500);
 
   if (!(photo instanceof File) || photo.size === 0) {
     return NextResponse.json({ error: 'An after-repair proof photograph is required' }, { status: 400 });
+  }
+  if (photo.size > MAX_UPLOAD_BYTES) {
+    return NextResponse.json(
+      { error: 'Image exceeds 4.2 MB limit. Please upload a smaller image.' },
+      { status: 413 }
+    );
   }
 
   const afterBuffer = Buffer.from(await photo.arrayBuffer());

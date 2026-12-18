@@ -45,7 +45,7 @@ export async function GET(req: NextRequest) {
   if (mode === 'subscribe') {
     if (!expectedToken) {
       return NextResponse.json(
-        { error: 'WHATSAPP_VERIFY_TOKEN is not configured on this deployment.' },
+        { error: 'Webhook verification is not configured on this deployment.' },
         { status: 503 }
       );
     }

@@ -128,10 +128,10 @@ docker compose up --build
 
 ## Security & Verification
 
-- **Encryption at Rest:** Application state stored in object storage is encrypted with **AES-256-GCM** using versioned snapshots.
-- **RBAC & IDOR Protection:** Strict role checks on dispatch/status endpoints; only the reporting citizen or an authority can verify or reopen resolution tickets.
-- **Upload Validation:** Server-side JPEG/PNG/WebP/GIF magic-byte inspection (`4.2 MB` cap) paired with client-side mobile image compression.
-- **HTTP & CSP Hardening:** Strict `Content-Security-Policy` (scoped `media-src`, `img-src`, `font-src`), `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`, `Referrer-Policy`, `Permissions-Policy`, and formula-safe RFC-4180 CSV export (`sanitizeCsvCell`).
+- **Encryption at Rest:** Application state (both Vercel Blob high-entropy versioned snapshots and local `.civicpulse-state.json` files) is encrypted with **AES-256-GCM** using a `JWT_SECRET`-derived key.
+- **RBAC, JWT & IDOR Protection:** Strict `HS256` algorithm/expiry validation, header-only Bearer JWTs (query tokens rejected on standard APIs), staff email/phone PII redaction on `/api/auth/workers` for non-authorities, per-IP rate limiting across auth/report/mutation routes, and ticket ownership + state-machine checks on verification & dispatch endpoints.
+- **Upload, SSRF & Secret Hygiene:** Server-side JPEG/PNG/WebP/GIF magic-byte inspection with pre-buffer `4.2 MB` size checks, strict HTTPS/path allowlists for before-image verification fetches, and header-based `x-goog-api-key` authentication for Gemini Vision requests (never passed in URL query strings).
+- **HTTP & CSP Hardening:** Strict `Content-Security-Policy` (`media-src 'self' blob:`, scoped `img-src`, `font-src`), `Strict-Transport-Security`, `Cross-Origin-Opener-Policy: same-origin`, `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`, `Referrer-Policy`, `Permissions-Policy`, `Cache-Control: no-store` on `/api/*`, `poweredByHeader: false`, and formula-safe RFC-4180 CSV export (`sanitizeCsvCell`).
 - **Webhook Security:** Meta WhatsApp Cloud API endpoint (`/api/webhooks/whatsapp`) verifies `X-Hub-Signature-256` HMAC-SHA256 digests and runs in non-mutating `sandbox_preview` mode when app secrets are absent.
 
 ### Optional Production Integration Keys

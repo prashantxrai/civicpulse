@@ -227,10 +227,13 @@ Return STRICT JSON only (no markdown fences) with these exact keys:
 }`;
 
     const res = await fetch(
-      `https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent?key=${encodeURIComponent(apiKey)}`,
+      'https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent',
       {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: {
+          'Content-Type': 'application/json',
+          'x-goog-api-key': apiKey,
+        },
         signal: AbortSignal.timeout(15000),
         body: JSON.stringify({
           contents: [
@@ -348,10 +351,13 @@ Return STRICT JSON only:
       const beforeMime = detectImageType(beforeBuffer)?.mime || 'image/jpeg';
       const afterDetectedMime = detectImageType(afterBuffer)?.mime || afterMimeType || 'image/jpeg';
       const res = await fetch(
-        `https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent?key=${encodeURIComponent(apiKey)}`,
+        'https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent',
         {
           method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
+          headers: {
+            'Content-Type': 'application/json',
+            'x-goog-api-key': apiKey,
+          },
           signal: AbortSignal.timeout(15000),
           body: JSON.stringify({
             contents: [

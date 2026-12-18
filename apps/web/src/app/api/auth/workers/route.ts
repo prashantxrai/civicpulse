@@ -1,10 +1,15 @@
-import { NextResponse } from 'next/server';
+import { NextRequest, NextResponse } from 'next/server';
+import { extractBearerToken, verifyToken } from '@/lib/server/auth';
 import { loadState } from '@/lib/server/store';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
 
-export async function GET() {
+export async function GET(req: NextRequest) {
+  const token = extractBearerToken(req);
+  const payload = token ? verifyToken(token) : null;
+  const includePii = payload?.role === 'authority';
+
   const state = await loadState();
   const wardById = new Map(state.wards.map((w) => [w.id, w.name]));
   const workers = state.users
@@ -18,8 +23,7 @@ export async function GET() {
       return {
         id: u.id,
         name: u.name,
-        email: u.email,
-        phone: u.phone ?? null,
+        ...(includePii ? { email: u.email, phone: u.phone ?? null } : {}),
         department: u.department ?? null,
         ward_id: u.ward_id ?? null,
         ward_name: u.ward_id ? wardById.get(u.ward_id) || null : null,

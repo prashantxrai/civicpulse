@@ -214,6 +214,31 @@ await test('Security: SSRF push endpoint & RBAC/state-regression bypasses blocke
     body: JSON.stringify({ worker_id: 'usr-field-1' }),
   });
   assert(lockRes.status === 409, `Expected 409 closed-ticket guard, got ${lockRes.status}`);
+
+  // Unauthenticated /api/auth/workers must NOT expose staff emails or phone numbers
+  const workersRes = await netFetch(`${BASE}/api/auth/workers`);
+  assert(workersRes.ok, `Expected 200 from /api/auth/workers, got ${workersRes.status}`);
+  const workersData = await workersRes.json();
+  assert(
+    Array.isArray(workersData.workers) &&
+      workersData.workers.every((w) => w.email === undefined && w.phone === undefined),
+    'Unauthenticated /api/auth/workers leaked staff email or phone PII'
+  );
+
+  // Query-string JWT must be rejected on standard API routes (/api/auth/me)
+  const queryJwtRes = await netFetch(`${BASE}/api/auth/me?token=${encodeURIComponent(citizenToken)}`);
+  assert(queryJwtRes.status === 401, `Expected 401 rejecting ?token= on /api/auth/me, got ${queryJwtRes.status}`);
+
+  // Repeat verification on already verified_resolved ticket must be blocked with 409
+  const dupVerifyRes = await netFetch(`${BASE}/api/reports/rep-1009/verify`, {
+    method: 'POST',
+    headers: {
+      Authorization: `Bearer ${citizenToken}`,
+      'Content-Type': 'application/json',
+    },
+    body: JSON.stringify({ approved: true, feedback: 'Score farming check' }),
+  });
+  assert(dupVerifyRes.status === 409, `Expected 409 repeat-verify guard, got ${dupVerifyRes.status}`);
 });
 
 await test('Multi-city tenancy (?city=pune, ?city=indore) & contractor ROI analytics return valid data', async () => {

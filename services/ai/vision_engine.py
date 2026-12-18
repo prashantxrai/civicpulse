@@ -268,9 +268,9 @@ async def analyze_civic_issue(
     }
 
     try:
-        url = f"https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key={api_key}"
+        url = "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent"
         async with httpx.AsyncClient(timeout=18.0) as client:
-            resp = await client.post(url, json=payload)
+            resp = await client.post(url, json=payload, headers={"x-goog-api-key": api_key})
             resp.raise_for_status()
             data = resp.json()
             raw_text = data["candidates"][0]["content"]["parts"][0]["text"]
@@ -405,9 +405,9 @@ async def verify_resolution_images(
                 ],
                 "generationConfig": {"responseMimeType": "application/json", "temperature": 0.1},
             }
-            url = f"https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key={api_key}"
+            url = "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent"
             async with httpx.AsyncClient(timeout=20.0) as client:
-                r = await client.post(url, json=payload)
+                r = await client.post(url, json=payload, headers={"x-goog-api-key": api_key})
                 r.raise_for_status()
                 parsed = json.loads(r.json()["candidates"][0]["content"]["parts"][0]["text"])
             return {
