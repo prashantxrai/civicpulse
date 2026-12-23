@@ -87,7 +87,8 @@ function decryptStatePayload(raw: string): { state: CivicPulseState | null; wasE
 }
 
 let memoryCache: { state: CivicPulseState; loadedAt: number } | null = null;
-const CACHE_TTL_MS = 1000;
+let inflightLoad: Promise<CivicPulseState> | null = null;
+const CACHE_TTL_MS = 10_000;
 
 function hoursAgo(h: number): string {
   return new Date(Date.now() - h * 3600 * 1000).toISOString();
@@ -408,6 +409,30 @@ export async function loadState(forceRefresh = false): Promise<CivicPulseState> 
     return memoryCache.state;
   }
 
+  if (!forceRefresh && inflightLoad) {
+    return inflightLoad;
+  }
+
+  const promise = loadStateInternal().finally(() => {
+    inflightLoad = null;
+  });
+  if (!forceRefresh) {
+    inflightLoad = promise;
+  }
+  return promise;
+}
+
+async function safePersistSeed(state: CivicPulseState): Promise<CivicPulseState> {
+  memoryCache = { state, loadedAt: Date.now() };
+  try {
+    await saveState(state);
+  } catch (err) {
+    console.warn('[CivicPulse Store] Non-fatal seed persist failure:', err instanceof Error ? err.message : String(err));
+  }
+  return state;
+}
+
+async function loadStateInternal(): Promise<CivicPulseState> {
   if (isPostgresConfigured()) {
     try {
       const pgRaw = await readEncryptedStateFromPostgres();
@@ -416,19 +441,17 @@ export async function loadState(forceRefresh = false): Promise<CivicPulseState> 
         if (rawState && Array.isArray(rawState.reports)) {
           const { state, upgraded } = await ensureV2State(rawState);
           if (!wasEncrypted || upgraded) {
-            await saveState(state);
-          } else {
-            memoryCache = { state, loadedAt: Date.now() };
+            return await safePersistSeed(state);
           }
+          memoryCache = { state, loadedAt: Date.now() };
           return state;
         }
       }
     } catch {
-      // fall through to seed / blob
+      if (memoryCache) return memoryCache.state;
     }
     const seededPg = await createInitialState();
-    await saveState(seededPg);
-    return seededPg;
+    return await safePersistSeed(seededPg);
   }
 
   if (process.env.BLOB_READ_WRITE_TOKEN) {
@@ -441,32 +464,36 @@ export async function loadState(forceRefresh = false): Promise<CivicPulseState> 
           if (aVer !== bVer) return bVer - aVer;
           return b.pathname.localeCompare(a.pathname);
         });
-        const latest = sorted[0];
-        const res = await fetch(latest.url, {
-          cache: 'no-store',
-          headers: { 'Cache-Control': 'no-cache' },
-        });
-        if (res.ok) {
-          const raw = await res.text();
-          const { state: rawState, wasEncrypted } = decryptStatePayload(raw);
-          if (rawState && Array.isArray(rawState.reports)) {
-            const { state, upgraded } = await ensureV2State(rawState);
-            if (!wasEncrypted || latest.pathname === 'civicpulse/state-v1.json' || upgraded) {
-              await saveState(state);
-            } else {
+        for (const candidate of sorted.slice(0, 3)) {
+          try {
+            const res = await fetch(candidate.url, {
+              cache: 'no-store',
+              headers: { 'Cache-Control': 'no-cache' },
+              signal: AbortSignal.timeout(6000),
+            });
+            if (!res.ok) continue;
+            const raw = await res.text();
+            const { state: rawState, wasEncrypted } = decryptStatePayload(raw);
+            if (rawState && Array.isArray(rawState.reports)) {
+              const { state, upgraded } = await ensureV2State(rawState);
+              if (!wasEncrypted || candidate.pathname === 'civicpulse/state-v1.json' || upgraded) {
+                return await safePersistSeed(state);
+              }
               memoryCache = { state, loadedAt: Date.now() };
+              return state;
             }
-            return state;
+          } catch {
+            // Try next most recent snapshot before reseeding
           }
         }
       }
     } catch {
-      // fall through to seed
+      if (memoryCache) return memoryCache.state;
     }
 
+    if (memoryCache) return memoryCache.state;
     const seeded = await createInitialState();
-    await saveState(seeded);
-    return seeded;
+    return await safePersistSeed(seeded);
   }
 
   try {
@@ -475,19 +502,17 @@ export async function loadState(forceRefresh = false): Promise<CivicPulseState> 
     if (rawState && Array.isArray(rawState.reports)) {
       const { state, upgraded } = await ensureV2State(rawState);
       if (upgraded) {
-        await saveState(state);
-      } else {
-        memoryCache = { state, loadedAt: Date.now() };
+        return await safePersistSeed(state);
       }
+      memoryCache = { state, loadedAt: Date.now() };
       return state;
     }
   } catch {
-    // seed fresh
+    if (memoryCache) return memoryCache.state;
   }
 
   const seeded = await createInitialState();
-  await saveState(seeded);
-  return seeded;
+  return await safePersistSeed(seeded);
 }
 
 export async function saveState(state: CivicPulseState): Promise<void> {
@@ -508,13 +533,15 @@ export async function saveState(state: CivicPulseState): Promise<void> {
       addRandomSuffix: false,
     });
 
-    // Prune older state snapshots & legacy state-v1.json so storage stays clean
+    // Keep the 3 newest snapshots and only prune blobs older than 60s so concurrent instances never 404
     try {
       const { blobs } = await list({ prefix: STATE_BLOB_PREFIX, limit: 25 });
+      const cutoff = Date.now() - 60_000;
       const stale = blobs
         .filter((b) => b.url !== created.url)
         .sort((a, b) => b.pathname.localeCompare(a.pathname))
-        .slice(1);
+        .slice(2)
+        .filter((b) => new Date(b.uploadedAt).getTime() < cutoff);
       if (stale.length > 0) {
         await del(stale.map((b) => b.url));
       }
