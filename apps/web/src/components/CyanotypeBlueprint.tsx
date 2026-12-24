@@ -189,25 +189,26 @@ export function SubsurfaceBlueprintHero({
   wardsCount,
 }: {
   cityName: string;
-  topUrgent?: CivicReport;
+  topUrgent?: CivicReport | null;
   wardsCount: number;
 }) {
   return (
-    <div className="cyanotype-deck relative h-full w-full overflow-hidden rounded-none border-0">
+    <div className="cyanotype-deck relative flex h-full w-full flex-col overflow-hidden rounded-none border-0 sm:pb-12">
       {/* Top Drafting Margin & Coordinate Scale */}
-      <div className="flex items-center justify-between border-b border-sky-300/20 bg-[#051b38]/85 px-4 py-2 font-mono text-[10px] text-sky-200">
-        <span className="font-semibold tracking-wider text-white">
+      <div className="flex items-center justify-between gap-2 border-b border-sky-300/20 bg-[#051b38]/85 px-3 py-2 font-mono text-[10px] text-sky-200 sm:px-4">
+        <span className="truncate font-semibold tracking-wider text-white">
           BLUEPRINT SYS // {cityName.toUpperCase()} SUBSURFACE CAD
         </span>
-        <span className="hidden text-sky-300 sm:inline">
-          SCALE 1:50 · GRID {wardsCount} WARDS · ISO_VIEW
+        <span className="shrink-0 whitespace-nowrap text-sky-300">
+          SCALE 1:50 <span className="hidden sm:inline">· {wardsCount} WARDS · ISO_VIEW</span>
         </span>
       </div>
 
-      {/* Exploded Street + Culvert + Manholes Isometric CAD SVG */}
+      {/* Exploded Street + Culvert + Manholes Isometric CAD SVG (safely above bottom pill zone) */}
       <svg
-        viewBox="0 0 800 420"
-        className="h-[calc(100%-34px)] w-full select-none"
+        viewBox="0 0 800 375"
+        preserveAspectRatio="xMidYMid meet"
+        className="w-full flex-1 select-none"
         role="img"
         aria-label={`Prussian cyanotype subsurface CAD blueprint for ${cityName}`}
       >
@@ -216,40 +217,40 @@ export function SubsurfaceBlueprintHero({
             <path d="M 24 0 L 0 0 0 24" fill="none" stroke="rgba(186,230,253,0.08)" strokeWidth="0.8" />
           </pattern>
         </defs>
-        <rect width="800" height="420" fill="url(#bpMinorGrid)" />
+        <rect width="800" height="375" fill="url(#bpMinorGrid)" />
 
         {/* Coordinate Frame Ticks */}
-        <path d="M24 14 L776 14 M24 14 L24 396" stroke="rgba(186,230,253,0.3)" strokeWidth="1" />
-        <text x="36" y="30" fill="#7dd3fc" fontSize="10" fontFamily="monospace">0m</text>
-        <text x="200" y="30" fill="#7dd3fc" fontSize="10" fontFamily="monospace">100m</text>
-        <text x="390" y="30" fill="#7dd3fc" fontSize="10" fontFamily="monospace">200m</text>
-        <text x="590" y="30" fill="#7dd3fc" fontSize="10" fontFamily="monospace">X-COORDS</text>
+        <path d="M24 12 L776 12 M24 12 L24 358" stroke="rgba(186,230,253,0.3)" strokeWidth="1" />
+        <text x="36" y="27" fill="#7dd3fc" fontSize="11" fontFamily="monospace">0m</text>
+        <text x="200" y="27" fill="#7dd3fc" fontSize="11" fontFamily="monospace">100m</text>
+        <text x="390" y="27" fill="#7dd3fc" fontSize="11" fontFamily="monospace">200m</text>
+        <text x="615" y="27" fill="#7dd3fc" fontSize="11" fontFamily="monospace">X-COORDS</text>
 
-        {/* Upper Isometric Road Crossroad Slab */}
+        {/* Upper Isometric Road Crossroad Slab (Shifted slightly right & compact vertically) */}
         <polygon
-          points="385,48 565,134 385,220 205,134"
+          points="410,44 575,118 410,192 245,118"
           fill="rgba(224,242,254,0.09)"
           stroke="#e0f2fe"
           strokeWidth="1.8"
         />
         <polygon
-          points="205,134 385,220 385,244 205,158"
+          points="245,118 410,192 410,212 245,138"
           fill="rgba(14,165,233,0.14)"
           stroke="#bae6fd"
           strokeWidth="1.4"
         />
         <polygon
-          points="385,220 565,134 565,158 385,244"
+          points="410,192 575,118 575,138 410,212"
           fill="rgba(7,89,133,0.28)"
           stroke="#bae6fd"
           strokeWidth="1.4"
         />
         {/* Road Zebra Crossing Hatching */}
-        <path d="M312 108 L345 124 M324 102 L357 118 M422 102 L455 118 M434 108 L467 124" stroke="#e0f2fe" strokeWidth="2.5" strokeOpacity="0.8" />
+        <path d="M344 96 L374 110 M355 91 L385 105 M442 91 L472 105 M453 96 L483 110" stroke="#e0f2fe" strokeWidth="2.5" strokeOpacity="0.8" />
 
         {/* Subbase Aggregate Bedding Layer */}
         <polygon
-          points="205,172 385,258 565,172 565,190 385,276 205,190"
+          points="245,152 410,226 575,152 575,168 410,242 245,168"
           fill="rgba(125,211,252,0.08)"
           stroke="#7dd3fc"
           strokeDasharray="5 4"
@@ -257,48 +258,48 @@ export function SubsurfaceBlueprintHero({
         />
 
         {/* Storm Drain DN900 Pipe Passing Through Subbase */}
-        <path d="M295 234 L415 292" stroke="#38bdf8" strokeWidth="14" strokeOpacity="0.28" strokeLinecap="round" />
-        <path d="M295 227 L415 285 M295 241 L415 299" stroke="#e0f2fe" strokeWidth="1.6" />
-        <ellipse cx="415" cy="292" rx="6" ry="8" fill="#082f49" stroke="#7dd3fc" strokeWidth="1.6" />
+        <path d="M326 206 L432 254" stroke="#38bdf8" strokeWidth="14" strokeOpacity="0.28" strokeLinecap="round" />
+        <path d="M326 199 L432 247 M326 213 L432 261" stroke="#e0f2fe" strokeWidth="1.6" />
+        <ellipse cx="432" cy="254" rx="6" ry="8" fill="#082f49" stroke="#7dd3fc" strokeWidth="1.6" />
 
         {/* Underground Manhole Nodes #MH-401, #MH-402, #MH-403 */}
         <g stroke="#e0f2fe" strokeWidth="1.4" fill="rgba(12,74,110,0.45)">
-          <path d="M180 304 L385 398 L575 304 M245 274 L510 342" fill="none" stroke="#38bdf8" strokeWidth="3.5" strokeOpacity="0.55" />
+          <path d="M225 270 L410 348 L580 270 M280 242 L515 302" fill="none" stroke="#38bdf8" strokeWidth="3.2" strokeOpacity="0.55" />
           {/* #MH-401 */}
-          <rect x="208" y="255" width="32" height="54" rx="4" />
-          <ellipse cx="224" cy="255" rx="16" ry="7" fill="#0a2e5c" />
+          <rect x="242" y="224" width="28" height="46" rx="4" />
+          <ellipse cx="256" cy="224" rx="14" ry="6" fill="#0a2e5c" />
           {/* #MH-402 (Urgent Open Manhole Node) */}
-          <rect x="369" y="308" width="34" height="62" rx="4" stroke="#ff6b2b" strokeWidth="2" />
-          <ellipse cx="386" cy="308" rx="17" ry="8" fill="#ff4f00" fillOpacity="0.35" stroke="#ff6b2b" />
+          <rect x="394" y="270" width="32" height="54" rx="4" stroke="#ff6b2b" strokeWidth="2" />
+          <ellipse cx="410" cy="270" rx="16" ry="7" fill="#ff4f00" fillOpacity="0.35" stroke="#ff6b2b" />
           {/* #MH-403 */}
-          <rect x="524" y="246" width="32" height="54" rx="4" />
-          <ellipse cx="540" cy="246" rx="16" ry="7" fill="#0a2e5c" />
+          <rect x="536" y="216" width="28" height="46" rx="4" />
+          <ellipse cx="550" cy="216" rx="14" ry="6" fill="#0a2e5c" />
         </g>
 
         {/* CAD Dimension Callout Leader Lines */}
         <g stroke="rgba(224,242,254,0.75)" strokeWidth="1" fill="none">
-          <path d="M510 112 L582 88 L610 88" />
-          <path d="M540 162 L588 142 L610 142" />
-          <path d="M415 292 L572 202 L610 202" />
-          <path d="M224 282 L145 256 L115 256" />
+          <path d="M525 96 L588 76 L610 76" />
+          <path d="M545 142 L592 126 L610 126" />
+          <path d="M432 254 L575 182 L610 182" />
+          <path d="M242 246 L160 228 L130 228" />
         </g>
-        <g fill="#e8f3ff" fontSize="10.5" fontFamily="monospace">
-          <text x="616" y="92">ASPHALT COURSE · 75MM</text>
-          <text x="616" y="146">HYDRAULIC GRADE · 1.8%</text>
-          <text x="616" y="206" fill="#7dd3fc">CULVERT DN900 · 3.4 m³/s</text>
-          <text x="36" y="252" fill="#7dd3fc">NODE #MH-401</text>
-          <text x="415" y="348" fill="#fdba74" fontWeight="bold">#MH-402 (-4.85m)</text>
-          <text x="562" y="274" fill="#7dd3fc">#MH-403</text>
+        <g fill="#e8f3ff" fontSize="11.5" fontFamily="monospace">
+          <text x="616" y="80">ASPHALT COURSE · 75MM</text>
+          <text x="616" y="130">HYDRAULIC GRADE · 1.8%</text>
+          <text x="616" y="186" fill="#7dd3fc">CULVERT DN900 · 3.4 m³/s</text>
+          <text x="40" y="226" fill="#7dd3fc">NODE #MH-401</text>
+          <text x="434" y="302" fill="#fdba74" fontWeight="bold">#MH-402 (-4.85m)</text>
+          <text x="572" y="244" fill="#7dd3fc">#MH-403</text>
         </g>
 
-        {/* Embossed Architectural Seal (Bottom Right) */}
-        <g transform="translate(718, 336)">
-          <circle r="38" fill="rgba(5,27,56,0.72)" stroke="#7dd3fc" strokeWidth="1.2" strokeDasharray="3 2" />
-          <circle r="30" fill="none" stroke="rgba(224,242,254,0.65)" strokeWidth="1" />
-          <text y="-6" textAnchor="middle" fill="#e8f3ff" fontSize="8" fontFamily="monospace" fontWeight="bold">
+        {/* Embossed Architectural Seal (Bottom Right, clearing wireframe) */}
+        <g transform="translate(730, 305)">
+          <circle r="35" fill="rgba(5,27,56,0.75)" stroke="#7dd3fc" strokeWidth="1.2" strokeDasharray="3 2" />
+          <circle r="27" fill="none" stroke="rgba(224,242,254,0.65)" strokeWidth="1" />
+          <text y="-5" textAnchor="middle" fill="#e8f3ff" fontSize="8" fontFamily="monospace" fontWeight="bold">
             CIVIC
           </text>
-          <text y="5" textAnchor="middle" fill="#7dd3fc" fontSize="7" fontFamily="monospace">
+          <text y="6" textAnchor="middle" fill="#7dd3fc" fontSize="7" fontFamily="monospace">
             ENG. SEAL
           </text>
           <text y="16" textAnchor="middle" fill="#e8f3ff" fontSize="7" fontFamily="monospace">
@@ -307,11 +308,11 @@ export function SubsurfaceBlueprintHero({
         </g>
       </svg>
 
-      {/* Pinned Top-Left Cyanotype Spec Callout Linking Live Ticket */}
+      {/* Desktop/Tablet Pinned Top-Left Cyanotype Spec Callout */}
       {topUrgent && (
         <Link
           href={`/reports/${topUrgent.id}`}
-          className="group absolute top-11 left-3 z-10 max-w-[215px] rounded-xl border border-sky-300/40 bg-[#051b38]/90 p-2.5 backdrop-blur-md transition hover:border-[#ff6b2b] sm:top-12 sm:left-4 sm:max-w-[245px] sm:p-3"
+          className="group hidden sm:block sm:absolute sm:top-12 sm:left-4 sm:z-20 sm:max-w-[235px] rounded-xl border border-sky-300/45 bg-[#051b38]/92 p-3 backdrop-blur-md transition hover:border-[#ff6b2b]"
         >
           <div className="flex items-center justify-between gap-2">
             <span className="inline-flex items-center gap-1 font-mono text-[10px] font-bold text-[#ff6b2b]">
@@ -322,10 +323,10 @@ export function SubsurfaceBlueprintHero({
               {topUrgent.urgency_score}/100
             </span>
           </div>
-          <p className="mt-1 truncate text-xs font-semibold text-white group-hover:text-sky-200">
+          <p className="mt-1 line-clamp-2 text-xs font-semibold leading-snug text-white group-hover:text-sky-200">
             {topUrgent.title}
           </p>
-          <p className="mt-0.5 font-mono text-[10px] text-sky-300">
+          <p className="mt-0.5 whitespace-nowrap font-mono text-[10px] text-sky-300">
             Inspect Subsurface Spec →
           </p>
         </Link>

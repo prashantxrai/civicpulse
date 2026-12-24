@@ -50,6 +50,7 @@ export default function HomePage() {
   const [selectedReportId, setSelectedReportId] = useState<string | null>(null);
   const [upvotingId, setUpvotingId] = useState<string | null>(null);
   const [feedMode, setFeedMode] = useState<'all' | 'urgent' | 'verified'>('all');
+  const fetchSeqRef = React.useRef(0);
 
   const cityConfig = getCityConfig(activeCity);
 
@@ -58,9 +59,15 @@ export default function HomePage() {
     setActiveCity(nextCity);
     setWardId('all');
     setSelectedReportId(null);
+    setReports([]);
+    setAnalytics(null);
+    setHotspots([]);
+    setWards([]);
+    setLoading(true);
   };
 
   const loadData = useCallback(async () => {
+    const seq = ++fetchSeqRef.current;
     setLoading(true);
     try {
       const qs = new URLSearchParams();
@@ -76,14 +83,16 @@ export default function HomePage() {
         apiFetch<{ wards: WardMetrics[] }>(`/api/gis/wards?city=${activeCity}`),
         apiFetch<AnalyticsPayload>(`/api/gis/analytics?city=${activeCity}`),
       ]);
+      if (seq !== fetchSeqRef.current) return;
       setReports(repRes.reports);
       setWards(wardRes.wards);
       setAnalytics(anaRes);
       setHotspots(anaRes.hotspots);
     } catch (err) {
+      if (seq !== fetchSeqRef.current) return;
       console.error('Failed loading GIS dashboard:', err);
     } finally {
-      setLoading(false);
+      if (seq === fetchSeqRef.current) setLoading(false);
     }
   }, [activeCity, category, severity, status, wardId, search]);
 
@@ -125,6 +134,7 @@ export default function HomePage() {
         analytics={analytics}
         wardsCount={wards.length}
         reports={reports}
+        loading={loading}
       />
 
       {/* COMPACT BOTANICAL SPRUCE TELEMETRY STRIP ABOVE GIS STAGE */}
@@ -133,7 +143,8 @@ export default function HomePage() {
           <div className="flex flex-wrap items-center gap-3">
             <span className="inline-flex items-center gap-2 font-mono text-[11px] font-semibold uppercase tracking-[0.16em] text-[#22d3ee]">
               <span className="radar-dot h-2 w-2 rounded-full bg-emerald-400" />
-              {cityConfig.name} ({cityConfig.authority}) · {hotspots.length} Hotspots
+              {cityConfig.name} ({cityConfig.authority}) · {hotspots.length}{' '}
+              {hotspots.length === 1 ? 'Hotspot' : 'Hotspots'}
             </span>
             <span className="hidden h-4 w-px bg-white/15 sm:inline-block" />
             <div className="flex flex-wrap items-center gap-2 font-mono text-xs text-emerald-50/85">

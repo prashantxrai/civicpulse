@@ -15,7 +15,7 @@ import {
   ShieldAlert,
 } from 'lucide-react';
 import { SubsurfaceBlueprintHero } from '@/components/CyanotypeBlueprint';
-import type { AnalyticsPayload, CivicReport } from '@/lib/api';
+import { mediaUrl, type AnalyticsPayload, type CivicReport } from '@/lib/api';
 import { CITIES, type CityId } from '@/lib/cities';
 
 interface CivicFlythroughProps {
@@ -24,6 +24,7 @@ interface CivicFlythroughProps {
   analytics: AnalyticsPayload | null;
   wardsCount: number;
   reports?: CivicReport[];
+  loading?: boolean;
 }
 
 export function CivicFlythrough({
@@ -32,21 +33,26 @@ export function CivicFlythrough({
   analytics,
   wardsCount,
   reports = [],
+  loading = false,
 }: CivicFlythroughProps) {
   const [twinMode, setTwinMode] = useState<'twin' | 'ar' | 'cad'>('twin');
 
   const cityCfg = CITIES.find((c) => c.id === activeCity) || CITIES[0];
+  const hasStats = analytics !== null && !loading;
   const openCount = analytics?.summary?.open_reports ?? 0;
   const urgentCount = analytics?.summary?.urgent_open ?? 0;
-  const resolutionRate = analytics?.summary?.resolution_rate_pct ?? 44;
+  const resolutionRate = analytics?.summary?.resolution_rate_pct ?? 0;
   const escrowInr = analytics?.roi?.frozen_payouts_inr ?? 0;
 
   const topUrgent =
     reports.find((r) => r.status !== 'verified_resolved' && (r.is_urgent || r.severity === 'critical')) ||
-    reports[0];
+    reports.find((r) => r.status !== 'verified_resolved') ||
+    null;
   const topResolved =
-    reports.find((r) => r.status === 'verified_resolved') ||
-    reports[reports.length - 1];
+    reports.find((r) => r.status === 'verified_resolved' && r.id !== topUrgent?.id) ||
+    null;
+
+  const arPhotoUrl = mediaUrl(topUrgent?.image_url) || '/uploads/seed/manhole_before.png';
 
   return (
     <section
@@ -112,33 +118,43 @@ export function CivicFlythrough({
 
           {/* #08 Deep Botanical Spruce Hydrology & SLA Readout Card */}
           <div className="spruce-deck p-4 sm:p-5">
-            <div className="flex items-center justify-between border-b border-white/12 pb-3">
-              <div className="flex items-center gap-2 font-mono text-[10px] uppercase tracking-[0.16em] text-[#22d3ee]">
-                <Droplets className="h-3.5 w-3.5 text-[#22d3ee]" />
-                {cityCfg.authority} Hydrology &amp; SLA Matrix
+            <div className="flex items-center justify-between gap-2 border-b border-white/12 pb-3">
+              <div className="flex min-w-0 items-center gap-1.5 font-mono text-[9.5px] uppercase tracking-[0.11em] text-[#22d3ee] sm:text-[10px] sm:tracking-[0.15em]">
+                <Droplets className="h-3.5 w-3.5 shrink-0 text-[#22d3ee]" />
+                <span className="truncate">{cityCfg.authority} Hydrology &amp; SLA Matrix</span>
               </div>
-              <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-400/15 px-2 py-0.5 font-mono text-[10px] font-semibold text-emerald-300">
+              <span className="inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full bg-emerald-400/15 px-2 py-0.5 font-mono text-[10px] font-semibold text-emerald-300">
                 <span className="radar-dot h-1.5 w-1.5 rounded-full bg-emerald-400" />
-                LIVE SYNC
+                {loading ? 'SYNCING' : 'LIVE SYNC'}
               </span>
             </div>
 
-            <div className="mt-3.5 grid grid-cols-3 gap-2.5">
-              <div className="oled-screen p-2.5">
+            <div className="mt-3.5 grid grid-cols-3 gap-2 sm:gap-2.5">
+              <div className="oled-screen min-w-0 p-2 sm:p-2.5">
                 <p className="font-mono text-[10px] text-slate-400">OPEN</p>
-                <p className="mt-0.5 font-mono text-xl font-bold text-white">{openCount}</p>
-                <p className="font-mono text-[10px] text-[#22d3ee]">Active queue</p>
+                <p className="mt-0.5 font-mono text-xl font-bold text-white">
+                  {hasStats ? openCount : '—'}
+                </p>
+                <p className="whitespace-nowrap font-mono text-[9.5px] text-[#22d3ee] sm:text-[10px]">
+                  Active queue
+                </p>
               </div>
-              <div className="oled-screen p-2.5">
+              <div className="oled-screen min-w-0 p-2 sm:p-2.5">
                 <p className="font-mono text-[10px] text-slate-400">CRITICAL</p>
-                <p className="mt-0.5 font-mono text-xl font-bold text-[#ff6b2b]">{urgentCount}</p>
-                <p className="font-mono text-[10px] text-rose-300">Priority &lt;12h</p>
+                <p className="mt-0.5 font-mono text-xl font-bold text-[#ff6b2b]">
+                  {hasStats ? urgentCount : '—'}
+                </p>
+                <p className="whitespace-nowrap font-mono text-[9.5px] text-rose-300 sm:text-[10px]">
+                  Priority &lt;12h
+                </p>
               </div>
-              <div className="oled-screen p-2.5">
+              <div className="oled-screen min-w-0 p-2 sm:p-2.5">
                 <p className="font-mono text-[10px] text-slate-400">VERIFIED</p>
-                <p className="mt-0.5 font-mono text-xl font-bold text-emerald-400">{resolutionRate}%</p>
-                <p className="font-mono text-[10px] text-emerald-200/80">
-                  ₹{Math.round(escrowInr / 1000)}k hold
+                <p className="mt-0.5 font-mono text-xl font-bold text-emerald-400">
+                  {hasStats ? `${resolutionRate}%` : '—'}
+                </p>
+                <p className="whitespace-nowrap font-mono text-[9.5px] text-emerald-200/80 sm:text-[10px]">
+                  {hasStats ? `₹${Math.round(escrowInr / 1000)}k hold` : 'Escrow sync'}
                 </p>
               </div>
             </div>
@@ -190,260 +206,358 @@ export function CivicFlythrough({
             </div>
           </div>
 
+          {/* Preload Spatial AR hazard photo so tab switch has zero grey flash */}
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src={arPhotoUrl} alt="" aria-hidden="true" className="hidden" />
+
           {/* Interactive Stage */}
-          <div className="relative h-[330px] overflow-hidden rounded-2xl border border-slate-900/10 bg-[#eef3f1] sm:h-[440px]">
-            {twinMode === 'twin' ? (
-              <>
-                {/* Concept 10 + 08: Daylight Isometric Digital Twin Neighborhood SVG */}
-                <svg
-                  viewBox="0 0 800 480"
-                  className="h-full w-full select-none"
-                  role="img"
-                  aria-label={`Interactive 3D Isometric Digital Twin of ${cityCfg.name}`}
-                >
-                  <defs>
-                    <linearGradient id="twinSky" x1="0%" y1="0%" x2="100%" y2="100%">
-                      <stop offset="0%" stopColor="#f6faf8" />
-                      <stop offset="100%" stopColor="#e5efec" />
-                    </linearGradient>
-                    <linearGradient id="hydroGlow" x1="0%" y1="0%" x2="100%" y2="0%">
-                      <stop offset="0%" stopColor="#06b6d4" stopOpacity="0.2" />
-                      <stop offset="50%" stopColor="#06b6d4" stopOpacity="0.95" />
-                      <stop offset="100%" stopColor="#10b981" stopOpacity="0.8" />
-                    </linearGradient>
-                  </defs>
+          <div className="relative flex flex-col overflow-hidden rounded-2xl border border-slate-900/10 bg-[#eef3f1] sm:h-[440px]">
+            <div className="relative h-[235px] w-full overflow-hidden sm:h-full">
+              {twinMode === 'twin' ? (
+                <>
+                  {/* Concept 10 + 08: Daylight Isometric Digital Twin Neighborhood SVG */}
+                  <svg
+                    viewBox="0 0 800 450"
+                    className="h-full w-full select-none"
+                    role="img"
+                    aria-label={`Interactive 3D Isometric Digital Twin of ${cityCfg.name}`}
+                  >
+                    <defs>
+                      <linearGradient id="twinSky" x1="0%" y1="0%" x2="100%" y2="100%">
+                        <stop offset="0%" stopColor="#f6faf8" />
+                        <stop offset="100%" stopColor="#e5efec" />
+                      </linearGradient>
+                      <linearGradient id="hydroGlow" x1="0%" y1="0%" x2="100%" y2="0%">
+                        <stop offset="0%" stopColor="#06b6d4" stopOpacity="0.2" />
+                        <stop offset="50%" stopColor="#06b6d4" stopOpacity="0.95" />
+                        <stop offset="100%" stopColor="#10b981" stopOpacity="0.8" />
+                      </linearGradient>
+                    </defs>
 
-                  <rect width="800" height="480" fill="url(#twinSky)" />
+                    <rect width="800" height="450" fill="url(#twinSky)" />
 
-                  {/* Isometric Base City Slab */}
-                  <polygon points="400,60 730,240 400,420 70,240" fill="#dfe8e4" stroke="#cbd8d3" strokeWidth="2" />
-                  <polygon points="70,240 400,420 400,444 70,264" fill="#c4d3cd" />
-                  <polygon points="400,420 730,240 730,264 400,444" fill="#b3c4bd" />
+                    {/* Isometric Base City Slab */}
+                    <polygon points="400,52 720,222 400,392 80,222" fill="#dfe8e4" stroke="#cbd8d3" strokeWidth="2" />
+                    <polygon points="80,222 400,392 400,414 80,244" fill="#c4d3cd" />
+                    <polygon points="400,392 720,222 720,244 400,414" fill="#b3c4bd" />
 
-                  {/* Arterial Roads Crossroad */}
-                  <polygon points="220,158 265,134 585,310 540,334" fill="#334155" />
-                  <polygon points="205,314 535,134 580,158 250,338" fill="#334155" />
-                  {/* Center Rotary Intersection */}
-                  <ellipse cx="400" cy="236" rx="46" ry="26" fill="#475569" stroke="#cbd5e1" strokeWidth="2" />
-                  <ellipse cx="400" cy="236" rx="22" ry="12" fill="#e2e8f0" />
+                    {/* Arterial Roads Crossroad */}
+                    <polygon points="225,146 270,122 580,292 535,316" fill="#334155" />
+                    <polygon points="210,296 530,122 575,146 255,320" fill="#334155" />
+                    {/* Center Rotary Intersection */}
+                    <ellipse cx="400" cy="218" rx="44" ry="24" fill="#475569" stroke="#cbd5e1" strokeWidth="2" />
+                    <ellipse cx="400" cy="218" rx="20" ry="11" fill="#e2e8f0" />
 
-                  {/* Concept 08 Stormwater Hydrology Flow Channels */}
-                  <path
-                    d="M 180 296 L 400 176 L 620 296"
-                    fill="none"
-                    stroke="url(#hydroGlow)"
-                    strokeWidth="4"
-                    strokeDasharray="10 6"
-                  />
-                  <path
-                    d="M 240 164 L 400 250 L 560 164"
-                    fill="none"
-                    stroke="#06b6d4"
-                    strokeWidth="2.5"
-                    strokeOpacity="0.65"
-                    strokeDasharray="6 6"
-                  />
+                    {/* Concept 08 Stormwater Hydrology Flow Channels */}
+                    <path
+                      d="M 185 278 L 400 162 L 615 278"
+                      fill="none"
+                      stroke="url(#hydroGlow)"
+                      strokeWidth="4"
+                      strokeDasharray="10 6"
+                    />
+                    <path
+                      d="M 245 150 L 400 232 L 555 150"
+                      fill="none"
+                      stroke="#06b6d4"
+                      strokeWidth="2.5"
+                      strokeOpacity="0.65"
+                      strokeDasharray="6 6"
+                    />
 
-                  {/* Quadrant 1 Isometric Buildings (Top Left) */}
-                  <g>
-                    <polygon points="270,118 320,90 370,118 320,146" fill="#ffffff" stroke="#cbd5e1" />
-                    <polygon points="270,118 320,146 320,184 270,156" fill="#e2e8f0" />
-                    <polygon points="320,146 370,118 370,156 320,184" fill="#cbd5e1" />
+                    {/* Quadrant 1 Isometric Buildings (Top Left) */}
+                    <g>
+                      <polygon points="275,108 323,82 371,108 323,134" fill="#ffffff" stroke="#cbd5e1" />
+                      <polygon points="275,108 323,134 323,170 275,144" fill="#e2e8f0" />
+                      <polygon points="323,134 371,108 371,144 323,170" fill="#cbd5e1" />
 
-                    <polygon points="355,95 405,68 455,95 405,122" fill="#ffffff" stroke="#cbd5e1" />
-                    <polygon points="355,95 405,122 405,168 355,141" fill="#e8eef2" />
-                    <polygon points="405,122 455,95 455,141 405,168" fill="#d0dae2" />
-                  </g>
-
-                  {/* Quadrant 2 Isometric Buildings (Top Right - Municipal Complex) */}
-                  <g>
-                    <polygon points="465,126 525,94 585,126 525,158" fill="#ffffff" stroke="#cbd5e1" />
-                    <polygon points="465,126 525,158 525,202 465,170" fill="#0b2b26" opacity="0.9" />
-                    <polygon points="525,158 585,126 585,170 525,202" fill="#134e4a" opacity="0.9" />
-                    {/* Solar Roof Panel */}
-                    <polygon points="495,124 525,108 555,124 525,140" fill="#0ea5e9" opacity="0.8" />
-                  </g>
-
-                  {/* Quadrant 3 Isometric Buildings (Bottom Left) */}
-                  <g>
-                    <polygon points="150,214 205,184 260,214 205,244" fill="#ffffff" stroke="#cbd5e1" />
-                    <polygon points="150,214 205,244 205,286 150,256" fill="#e2e8f0" />
-                    <polygon points="205,244 260,214 260,256 205,286" fill="#cbd5e1" />
-
-                    <polygon points="270,296 330,264 390,296 330,328" fill="#fff7ed" stroke="#fed7aa" />
-                    <polygon points="270,296 330,328 330,368 270,336" fill="#f1f5f9" />
-                    <polygon points="330,328 390,296 390,336 330,368" fill="#dbe3ec" />
-                  </g>
-
-                  {/* Quadrant 4 Isometric Buildings (Bottom Right) */}
-                  <g>
-                    <polygon points="440,300 495,270 550,300 495,330" fill="#ffffff" stroke="#cbd5e1" />
-                    <polygon points="440,300 495,330 495,368 440,338" fill="#e2e8f0" />
-                    <polygon points="495,330 550,300 550,338 495,368" fill="#cbd5e1" />
-
-                    <polygon points="560,234 620,202 680,234 620,266" fill="#ffffff" stroke="#cbd5e1" />
-                    <polygon points="560,234 620,266 620,298 560,266" fill="#e2e8f0" />
-                    <polygon points="620,266 680,234 680,266 620,298" fill="#cbd5e1" />
-                  </g>
-
-                  {/* Green Canopy Trees */}
-                  {[
-                    [235, 198],
-                    [292, 165],
-                    [448, 174],
-                    [528, 250],
-                    [378, 362],
-                    [198, 278],
-                  ].map(([cx, cy], idx) => (
-                    <g key={idx}>
-                      <ellipse cx={cx} cy={cy + 8} rx="12" ry="6" fill="#94a3b8" opacity="0.3" />
-                      <circle cx={cx} cy={cy} r="13" fill="#10b981" />
-                      <circle cx={cx - 4} cy={cy - 4} r="8" fill="#34d399" />
+                      <polygon points="355,86 403,60 451,86 403,112" fill="#ffffff" stroke="#cbd5e1" />
+                      <polygon points="355,86 403,112 403,156 355,130" fill="#e8eef2" />
+                      <polygon points="403,112 451,86 451,130 403,156" fill="#d0dae2" />
                     </g>
-                  ))}
 
-                  {/* Safety Orange Hazard Beacon at Intersection */}
-                  <circle cx="386" cy="242" r="24" fill="#ff4f00" opacity="0.22" />
-                  <circle cx="386" cy="242" r="10" fill="#ff4f00" stroke="#ffffff" strokeWidth="2.5" />
+                    {/* Quadrant 2 Isometric Buildings (Top Right - Municipal Complex) */}
+                    <g>
+                      <polygon points="465,116 523,86 581,116 523,146" fill="#ffffff" stroke="#cbd5e1" />
+                      <polygon points="465,116 523,146 523,188 465,158" fill="#0b2b26" opacity="0.9" />
+                      <polygon points="523,146 581,116 581,158 523,188" fill="#134e4a" opacity="0.9" />
+                      <polygon points="494,114 523,99 552,114 523,129" fill="#0ea5e9" opacity="0.82" />
+                    </g>
 
-                  {/* Emerald Verified Culvert Repair Zone */}
-                  <polygon
-                    points="460,185 492,168 518,182 486,199"
-                    fill="#10b981"
-                    fillOpacity="0.45"
-                    stroke="#059669"
-                    strokeWidth="2"
+                    {/* Quadrant 3 Isometric Buildings (Bottom Left) */}
+                    <g>
+                      <polygon points="155,198 208,170 261,198 208,226" fill="#ffffff" stroke="#cbd5e1" />
+                      <polygon points="155,198 208,226 208,266 155,238" fill="#e2e8f0" />
+                      <polygon points="208,226 261,198 261,238 208,266" fill="#cbd5e1" />
+
+                      <polygon points="272,276 330,246 388,276 330,306" fill="#fff7ed" stroke="#fed7aa" />
+                      <polygon points="272,276 330,306 330,344 272,314" fill="#f1f5f9" />
+                      <polygon points="330,306 388,276 388,314 330,344" fill="#dbe3ec" />
+                    </g>
+
+                    {/* Quadrant 4 Isometric Buildings (Bottom Right) */}
+                    <g>
+                      <polygon points="440,280 493,252 546,280 493,308" fill="#ffffff" stroke="#cbd5e1" />
+                      <polygon points="440,280 493,308 493,344 440,316" fill="#e2e8f0" />
+                      <polygon points="493,308 546,280 546,316 493,344" fill="#cbd5e1" />
+
+                      <polygon points="558,218 616,188 674,218 616,248" fill="#ffffff" stroke="#cbd5e1" />
+                      <polygon points="558,218 616,248 616,280 558,250" fill="#e2e8f0" />
+                      <polygon points="616,248 674,218 674,250 616,280" fill="#cbd5e1" />
+                    </g>
+
+                    {/* Green Canopy Trees */}
+                    {[
+                      [238, 184],
+                      [294, 152],
+                      [446, 162],
+                      [524, 234],
+                      [378, 340],
+                      [200, 260],
+                    ].map(([cx, cy], idx) => (
+                      <g key={idx}>
+                        <ellipse cx={cx} cy={cy + 8} rx="12" ry="6" fill="#94a3b8" opacity="0.3" />
+                        <circle cx={cx} cy={cy} r="13" fill="#10b981" />
+                        <circle cx={cx - 4} cy={cy - 4} r="8" fill="#34d399" />
+                      </g>
+                    ))}
+
+                    {/* Safety Orange Hazard Beacon at Intersection */}
+                    <circle cx="386" cy="224" r="24" fill="#ff4f00" opacity="0.22" />
+                    <circle cx="386" cy="224" r="10" fill="#ff4f00" stroke="#ffffff" strokeWidth="2.5" />
+
+                    {/* Emerald Verified Culvert Repair Zone */}
+                    <polygon
+                      points="460,172 492,155 518,169 486,186"
+                      fill="#10b981"
+                      fillOpacity="0.45"
+                      stroke="#059669"
+                      strokeWidth="2"
+                    />
+                    <circle cx="488" cy="171" r="7" fill="#059669" stroke="#ffffff" strokeWidth="2" />
+                  </svg>
+
+                  {/* Desktop/Tablet Floating AR Pins (Hidden on <640px so mobile diorama is 100% unobstructed) */}
+                  {topUrgent && (
+                    <Link
+                      href={`/reports/${topUrgent.id}`}
+                      className="vg-panel-strong group hidden sm:block sm:absolute sm:top-6 sm:left-6 sm:z-20 sm:max-w-[248px] sm:p-3 transition hover:-translate-y-0.5 hover:border-[#ff4f00]/50"
+                    >
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="inline-flex items-center gap-1 whitespace-nowrap font-mono text-[10px] font-bold text-[#ff4f00]">
+                          <ShieldAlert className="h-3 w-3 shrink-0" />
+                          {topUrgent.ticket_code}
+                        </span>
+                        <span className="shrink-0 whitespace-nowrap rounded bg-[#ff4f00] px-1.5 py-0.5 font-mono text-[10px] font-bold text-white">
+                          {topUrgent.urgency_score}/100
+                        </span>
+                      </div>
+                      <p className="mt-1 line-clamp-2 text-xs font-bold leading-snug text-slate-900 group-hover:text-[#ff4f00]">
+                        {topUrgent.title}
+                      </p>
+                      <p className="mt-0.5 whitespace-nowrap text-[11px] text-slate-500">
+                        {topUrgent.ward_name} · Inspect →
+                      </p>
+                    </Link>
+                  )}
+
+                  {topResolved && (
+                    <Link
+                      href={`/reports/${topResolved.id}`}
+                      className="vg-panel-strong group hidden sm:block sm:absolute sm:right-6 sm:bottom-16 sm:z-20 sm:max-w-[248px] sm:p-3 transition hover:-translate-y-0.5 hover:border-emerald-500/50"
+                    >
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="inline-flex items-center gap-1 whitespace-nowrap font-mono text-[10px] font-bold text-emerald-700">
+                          <CheckCircle2 className="h-3 w-3 shrink-0" />
+                          VERIFIED
+                        </span>
+                        <span className="shrink-0 whitespace-nowrap font-mono text-[10px] font-semibold text-emerald-700">
+                          180d Warranty
+                        </span>
+                      </div>
+                      <p className="mt-1 line-clamp-2 text-xs font-bold leading-snug text-slate-900 group-hover:text-emerald-700">
+                        {topResolved.title}
+                      </p>
+                      <p className="mt-0.5 whitespace-nowrap text-[11px] text-slate-500">
+                        Before/After AI Delta Ready →
+                      </p>
+                    </Link>
+                  )}
+                </>
+              ) : twinMode === 'cad' ? (
+                <SubsurfaceBlueprintHero
+                  cityName={cityCfg.name}
+                  topUrgent={topUrgent}
+                  wardsCount={wardsCount}
+                />
+              ) : (
+                <>
+                  {/* Concept 06: Live Street-Level Spatial AR Overlay on Daylight Hazard Photo */}
+                  <Image
+                    src={arPhotoUrl}
+                    alt={
+                      topUrgent
+                        ? `Street hazard inspection for ${topUrgent.ticket_code}: ${topUrgent.title}`
+                        : 'Street hazard inspection with Spatial AR Vision AI overlays'
+                    }
+                    fill
+                    priority
+                    sizes="(max-width: 1024px) 100vw, 60vw"
+                    className="object-cover object-center"
                   />
-                  <circle cx="488" cy="184" r="7" fill="#059669" stroke="#ffffff" strokeWidth="2" />
-                </svg>
+                  <div
+                    aria-hidden="true"
+                    className="absolute inset-0 bg-gradient-to-t from-slate-950/75 via-slate-950/15 to-slate-950/35"
+                  />
 
-                {/* #06 Spatial AR Frosted Tooltips Pinned on Twin */}
-                {topUrgent && (
-                  <Link
-                    href={`/reports/${topUrgent.id}`}
-                    className="vg-panel-strong group absolute top-3 left-3 z-10 max-w-[196px] p-2.5 transition hover:-translate-y-0.5 hover:border-[#ff4f00]/50 sm:top-20 sm:left-8 sm:max-w-[230px] sm:p-3"
+                  {/* Spatial AR Detection Bracket Reticle inside street scene (z-10, clears top card) */}
+                  <svg
+                    aria-hidden="true"
+                    viewBox="0 0 800 440"
+                    className="pointer-events-none absolute inset-0 z-10 h-full w-full"
                   >
-                    <div className="flex items-center justify-between gap-2">
-                      <span className="inline-flex items-center gap-1 font-mono text-[10px] font-bold text-[#ff4f00]">
-                        <ShieldAlert className="h-3 w-3" />
-                        {topUrgent.ticket_code}
-                      </span>
-                      <span className="rounded bg-[#ff4f00] px-1.5 py-0.5 font-mono text-[10px] font-bold text-white">
-                        {topUrgent.urgency_score}/100
+                    <g stroke="#22d3ee" strokeWidth="2.5" fill="none">
+                      <path d="M355 185 L355 160 L382 160" />
+                      <path d="M495 160 L522 160 L522 185" />
+                      <path d="M355 290 L355 315 L382 315" />
+                      <path d="M495 315 L522 315 L522 290" />
+                    </g>
+                    <circle cx="438" cy="238" r="20" fill="#ff4f00" fillOpacity="0.24" stroke="#ff4f00" strokeWidth="2" />
+                    <circle cx="438" cy="238" r="5" fill="#ffffff" />
+                    <rect x="355" y="136" width="166" height="20" rx="4" fill="rgba(11,32,29,0.88)" stroke="rgba(34,211,238,0.65)" />
+                    <text x="438" y="150" textAnchor="middle" fill="#22d3ee" fontSize="10" fontFamily="monospace" fontWeight="bold">
+                      AI VISION TARGET LOCK
+                    </text>
+                  </svg>
+
+                  {/* Vision AI Optical Scan Sweep (z-[5] runs underneath z-20 frosted glass cards) */}
+                  <div
+                    aria-hidden="true"
+                    className="scan-sweep-line pointer-events-none absolute inset-x-0 top-12 z-[5] h-px bg-gradient-to-r from-transparent via-[#22d3ee] to-transparent shadow-[0_0_14px_#22d3ee]"
+                  />
+
+                  {/* Spatial Frosted AR Card Left (Desktop/Tablet) */}
+                  {topUrgent && (
+                    <Link
+                      href={`/reports/${topUrgent.id}`}
+                      className="spatial-glass hidden sm:block sm:absolute sm:top-5 sm:left-5 sm:z-20 sm:max-w-[248px] bg-[#0b201d]/90 p-3.5 transition hover:border-[#22d3ee]"
+                    >
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="whitespace-nowrap font-mono text-[10px] font-bold uppercase text-[#22d3ee]">
+                          AI VISION · ACTIVE PIN
+                        </span>
+                        <span className="shrink-0 rounded-full bg-[#ff4f00] px-2 py-0.5 font-mono text-[10px] font-bold text-white">
+                          {topUrgent.urgency_score}
+                        </span>
+                      </div>
+                      <p className="mt-1.5 line-clamp-2 text-xs font-bold leading-snug text-white">
+                        {topUrgent.title}
+                      </p>
+                      <p className="mt-0.5 whitespace-nowrap font-mono text-[10px] text-emerald-200/85">
+                        {topUrgent.ticket_code} · {topUrgent.ward_name}
+                      </p>
+                    </Link>
+                  )}
+
+                  {/* Spatial AR Street Hazard Marker (Always visible across viewports, clears top card on mobile) */}
+                  <div className="spatial-glass pointer-events-none absolute top-3 right-3 z-20 bg-[#0b201d]/90 px-3 py-1.5 text-[10px] sm:top-auto sm:right-5 sm:bottom-16 sm:px-3.5 sm:py-2 sm:text-xs">
+                    <div className="flex items-center gap-2 whitespace-nowrap">
+                      <span className="radar-dot h-2 w-2 rounded-full bg-emerald-400" />
+                      <span className="font-mono font-semibold text-white">
+                        <span className="sm:hidden">AI Delta Live</span>
+                        <span className="hidden sm:inline">Before/After AI Delta Verification Ready</span>
                       </span>
                     </div>
-                    <p className="mt-1 truncate text-xs font-bold text-slate-900 group-hover:text-[#ff4f00]">
-                      {topUrgent.title}
-                    </p>
-                    <p className="mt-0.5 text-[11px] text-slate-500">
-                      {topUrgent.ward_name} · Click to inspect →
-                    </p>
-                  </Link>
-                )}
-
-                {topResolved && (
-                  <Link
-                    href={`/reports/${topResolved.id}`}
-                    className="vg-panel-strong group absolute right-3 bottom-14 z-10 max-w-[196px] p-2.5 transition hover:-translate-y-0.5 hover:border-emerald-500/50 sm:right-8 sm:bottom-20 sm:max-w-[230px] sm:p-3"
-                  >
-                    <div className="flex items-center justify-between gap-2">
-                      <span className="inline-flex items-center gap-1 font-mono text-[10px] font-bold text-emerald-700">
-                        <CheckCircle2 className="h-3 w-3" />
-                        VERIFIED FIXED
-                      </span>
-                      <span className="font-mono text-[10px] font-semibold text-emerald-700">
-                        180d Warranty
-                      </span>
-                    </div>
-                    <p className="mt-1 truncate text-xs font-bold text-slate-900 group-hover:text-emerald-700">
-                      {topResolved.title}
-                    </p>
-                    <p className="mt-0.5 text-[11px] text-slate-500">
-                      Before/After AI Delta Ready →
-                    </p>
-                  </Link>
-                )}
-              </>
-            ) : twinMode === 'cad' ? (
-              <SubsurfaceBlueprintHero
-                cityName={cityCfg.name}
-                topUrgent={topUrgent}
-                wardsCount={wardsCount}
-              />
-            ) : (
-              <>
-                {/* Concept 06: Spatial Street-Level AR Overlay over Urban Corridor */}
-                <Image
-                  src="/images/city-corridor-flythrough.jpg"
-                  alt="Urban corridor street view with Spatial AR Vision AI overlays"
-                  fill
-                  priority
-                  sizes="(max-width: 1024px) 100vw, 60vw"
-                  className="object-cover object-center"
-                />
-                <div
-                  aria-hidden="true"
-                  className="absolute inset-0 bg-gradient-to-t from-slate-950/70 via-slate-950/20 to-slate-950/35"
-                />
-                {/* Vision AI Optical Scan Sweep */}
-                <div
-                  aria-hidden="true"
-                  className="scan-sweep-line pointer-events-none absolute inset-x-0 top-12 h-px bg-gradient-to-r from-transparent via-[#22d3ee] to-transparent shadow-[0_0_14px_#22d3ee]"
-                />
-
-                {/* Spatial Frosted AR Card Left */}
-                {topUrgent && (
-                  <Link
-                    href={`/reports/${topUrgent.id}`}
-                    className="spatial-glass absolute top-3 left-3 z-10 max-w-[225px] p-3 transition hover:border-[#22d3ee] sm:top-6 sm:left-4 sm:max-w-[240px] sm:p-3.5"
-                  >
-                    <div className="flex items-center justify-between gap-2">
-                      <span className="font-mono text-[10px] font-bold uppercase text-[#22d3ee]">
-                        AI VISION · ACTIVE PIN
-                      </span>
-                      <span className="rounded-full bg-[#ff4f00] px-2 py-0.5 font-mono text-[10px] font-bold text-white">
-                        {topUrgent.urgency_score}
-                      </span>
-                    </div>
-                    <p className="mt-1.5 text-xs font-bold text-white line-clamp-1">
-                      {topUrgent.title}
-                    </p>
-                    <p className="mt-0.5 font-mono text-[10px] text-emerald-200/85">
-                      {topUrgent.ticket_code} · {topUrgent.ward_name}
-                    </p>
-                  </Link>
-                )}
-
-                {/* Spatial AR Street Hazard Marker */}
-                <div className="spatial-glass pointer-events-none absolute right-6 bottom-16 z-10 hidden px-3.5 py-2.5 text-xs sm:block">
-                  <div className="flex items-center gap-2">
-                    <span className="radar-dot h-2 w-2 rounded-full bg-emerald-400" />
-                    <span className="font-mono text-[11px] font-semibold text-white">
-                      Before/After AI Delta Verification Ready
-                    </span>
                   </div>
-                </div>
-              </>
-            )}
+                </>
+              )}
 
-            {/* Bottom Centered Porcelain Floating Pill Dock */}
-            <div className="vg-pill absolute inset-x-3 bottom-3 z-20 mx-auto flex w-fit max-w-[calc(100%-24px)] flex-wrap items-center justify-center gap-x-2.5 gap-y-1 px-3 py-1.5 text-[11px] font-medium text-slate-800 sm:inset-x-4 sm:gap-3 sm:px-4">
-              <span className="inline-flex items-center gap-1.5 whitespace-nowrap">
-                <span className="h-2 w-2 rounded-full bg-[#0b2b26]" />
-                <strong>{resolutionRate}%</strong> Verified
-                <span className="hidden sm:inline">Closure</span>
-              </span>
-              <span className="h-3 w-px bg-slate-900/15" />
-              <span className="inline-flex items-center gap-1.5 whitespace-nowrap">
-                <span className="h-2 w-2 rounded-full bg-[#ff4f00]" />
-                <strong>{openCount}</strong> Active
-                <span className="hidden sm:inline">Issues</span>
-              </span>
-              <span className="hidden h-3 w-px bg-slate-900/15 sm:inline-block" />
-              <span className="hidden items-center gap-1.5 whitespace-nowrap sm:inline-flex">
-                <span className="h-2 w-2 rounded-full bg-[#06b6d4]" />
-                DBSCAN Geo-Fenced
-              </span>
+              {/* Desktop/Tablet Floating Bottom Porcelain Pill Dock */}
+              <div className="vg-pill hidden sm:flex sm:absolute sm:inset-x-4 sm:bottom-3 sm:z-30 sm:mx-auto sm:w-fit sm:max-w-[calc(100%-32px)] items-center justify-center gap-3 px-4 py-1.5 text-[11px] font-medium text-slate-800">
+                <span className="inline-flex items-center gap-1.5 whitespace-nowrap">
+                  <span className="h-2 w-2 rounded-full bg-[#0b2b26]" />
+                  <strong>{hasStats ? `${resolutionRate}%` : '—'}</strong> Verified Closure
+                </span>
+                <span className="h-3 w-px bg-slate-900/15" />
+                <span className="inline-flex items-center gap-1.5 whitespace-nowrap">
+                  <span className="h-2 w-2 rounded-full bg-[#ff4f00]" />
+                  <strong>{hasStats ? openCount : '—'}</strong> Active Issues
+                </span>
+                <span className="h-3 w-px bg-slate-900/15" />
+                <span className="inline-flex items-center gap-1.5 whitespace-nowrap">
+                  <span className="h-2 w-2 rounded-full bg-[#06b6d4]" />
+                  DBSCAN Geo-Fenced
+                </span>
+              </div>
+            </div>
+
+            {/* Mobile-Only Docked Ticket Strip + Telemetry Footer (0% image/SVG obstruction on 390px) */}
+            <div className="space-y-2 border-t border-slate-900/10 bg-white/95 p-2.5 sm:hidden">
+              {(topUrgent || topResolved) && (
+                <div className={`grid gap-2 ${topUrgent && topResolved ? 'grid-cols-2' : 'grid-cols-1'}`}>
+                  {topUrgent && (
+                    <Link
+                      href={`/reports/${topUrgent.id}`}
+                      className="vg-cell block p-2.5 transition active:scale-[0.99]"
+                    >
+                      <div className="flex items-center justify-between gap-1">
+                        <span className="truncate font-mono text-[10px] font-bold text-[#ff4f00]">
+                          {topUrgent.ticket_code}
+                        </span>
+                        <span className="shrink-0 rounded bg-[#ff4f00] px-1.5 py-0.5 font-mono text-[9.5px] font-bold text-white">
+                          {topUrgent.urgency_score}
+                        </span>
+                      </div>
+                      <p className="mt-1 line-clamp-1 text-[11px] font-bold text-slate-900">
+                        {topUrgent.title}
+                      </p>
+                      <p className="mt-0.5 truncate font-mono text-[9.5px] text-slate-500">
+                        {topUrgent.ward_name}
+                      </p>
+                    </Link>
+                  )}
+
+                  {topResolved && (
+                    <Link
+                      href={`/reports/${topResolved.id}`}
+                      className="vg-cell block border-emerald-500/30 p-2.5 transition active:scale-[0.99]"
+                    >
+                      <div className="flex items-center justify-between gap-1">
+                        <span className="inline-flex items-center gap-1 whitespace-nowrap font-mono text-[10px] font-bold text-emerald-700">
+                          <CheckCircle2 className="h-3 w-3 shrink-0" />
+                          VERIFIED
+                        </span>
+                        <span className="shrink-0 font-mono text-[9.5px] font-semibold text-emerald-700">
+                          180d
+                        </span>
+                      </div>
+                      <p className="mt-1 line-clamp-1 text-[11px] font-bold text-slate-900">
+                        {topResolved.title}
+                      </p>
+                      <p className="mt-0.5 truncate font-mono text-[9.5px] text-slate-500">
+                        Before/After AI Delta →
+                      </p>
+                    </Link>
+                  )}
+                </div>
+              )}
+
+              <div className="flex items-center justify-center gap-3 rounded-full border border-slate-900/10 bg-[#f4f7f6] px-3 py-1.5 text-[11px] font-medium text-slate-800">
+                <span className="inline-flex items-center gap-1.5 whitespace-nowrap">
+                  <span className="h-2 w-2 rounded-full bg-[#0b2b26]" />
+                  <strong>{hasStats ? `${resolutionRate}%` : '—'}</strong> Verified
+                </span>
+                <span className="h-3 w-px bg-slate-900/15" />
+                <span className="inline-flex items-center gap-1.5 whitespace-nowrap">
+                  <span className="h-2 w-2 rounded-full bg-[#ff4f00]" />
+                  <strong>{hasStats ? openCount : '—'}</strong> Active
+                </span>
+                <span className="h-3 w-px bg-slate-900/15" />
+                <span className="inline-flex items-center gap-1.5 whitespace-nowrap">
+                  <span className="h-2 w-2 rounded-full bg-[#06b6d4]" />
+                  Geo-Fenced
+                </span>
+              </div>
             </div>
           </div>
         </div>
