@@ -2,10 +2,10 @@ import fs from 'node:fs/promises';
 import path from 'node:path';
 import crypto from 'node:crypto';
 import { del, list, put } from '@vercel/blob';
-import type { AppNotification, CivicReport, ReportEvent } from '@/lib/api';
+import type { AppNotification, CivicReport, CrewLocationPing, ReportEvent } from '@/lib/api';
 import { hashPassword, getJwtSecret, type StoredUser } from './auth';
 import { computeImageEmbedding } from './ai';
-import type { WardRecord } from './gis';
+import { buildWardPolygon, type WardRecord } from './gis';
 import {
   isPostgresConfigured,
   readEncryptedStateFromPostgres,
@@ -23,6 +23,47 @@ export interface StoredReport extends CivicReport {
   embedding: number[];
 }
 
+export interface ContractorDispute {
+  id: string;
+  contractor_name: string;
+  report_id: string;
+  ticket_code: string;
+  reason: string;
+  evidence_note: string;
+  claimed_amount_inr: number;
+  status: 'pending_review' | 'upheld_freeze' | 'released';
+  resolution_note: string | null;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface OnboardedTenant {
+  tenant_id: string;
+  city_name: string;
+  municipal_body: string;
+  state_name: string;
+  subdomain: string;
+  plan_tier: 'pilot' | 'metro' | 'state_grid';
+  ward_count: number;
+  sla_critical_hours: number;
+  departments: string[];
+  contact_email: string;
+  cpgrams_state_code: string;
+  created_at: string;
+}
+
+export interface CpgramsSyncRecord {
+  id: string;
+  report_id: string;
+  ticket_code: string;
+  cpgrams_reg_no: string;
+  portal_name: string;
+  ministry_dept: string;
+  direction: 'outbound_push' | 'inbound_pull';
+  sync_status: 'synced' | 'acknowledged' | 'closed_synced';
+  synced_at: string;
+}
+
 export interface CivicPulseState {
   version: number;
   nextTicketNum: number;
@@ -33,6 +74,10 @@ export interface CivicPulseState {
   notifications: AppNotification[];
   upvotes: Record<string, string[]>;
   pushSubscriptions: StoredPushSubscription[];
+  crewLocations?: CrewLocationPing[];
+  contractorDisputes?: ContractorDispute[];
+  onboardedTenants?: OnboardedTenant[];
+  cpgramsSyncLog?: CpgramsSyncRecord[];
 }
 
 const STATE_BLOB_PREFIX = 'civicpulse/state-v1';
@@ -350,6 +395,13 @@ async function ensureV2State(state: CivicPulseState): Promise<{ state: CivicPuls
     }
   }
 
+  for (const ward of state.wards) {
+    if (!ward.polygon || ward.polygon.length < 3) {
+      ward.polygon = buildWardPolygon(ward);
+      upgraded = true;
+    }
+  }
+
   for (const report of state.reports) {
     if (!report.city) {
       const matchedWard = state.wards.find((w) => w.id === report.ward_id);
@@ -396,8 +448,157 @@ async function ensureV2State(state: CivicPulseState): Promise<{ state: CivicPuls
     upgraded = true;
   }
 
-  if ((state.version ?? 1) < 2) {
-    state.version = 2;
+  if (!Array.isArray(state.crewLocations) || state.crewLocations.length === 0) {
+    state.crewLocations = [
+      {
+        worker_id: 'usr-field-1',
+        worker_name: 'Vikram Nair (Roads)',
+        department: 'Roads & Infrastructure (BBMP)',
+        city: 'Bengaluru',
+        lat: 12.9785,
+        lng: 77.6395,
+        speed_kmh: 24,
+        heading_deg: 118,
+        status: 'en_route',
+        active_report_id: 'rep-1002',
+        active_ticket_code: 'CP-2026-1002',
+        distance_to_target_m: 145,
+        eta_minutes: 3,
+        updated_at: hoursAgo(0.1),
+      },
+      {
+        worker_id: 'usr-field-2',
+        worker_name: 'Priya Menon (Sanitation)',
+        department: 'Solid Waste Management',
+        city: 'Bengaluru',
+        lat: 12.9357,
+        lng: 77.6246,
+        speed_kmh: 18,
+        heading_deg: 64,
+        status: 'on_site',
+        active_report_id: 'rep-1006',
+        active_ticket_code: 'CP-2026-1006',
+        distance_to_target_m: 72,
+        eta_minutes: 1,
+        updated_at: hoursAgo(0.05),
+      },
+      {
+        worker_id: 'usr-field-3',
+        worker_name: 'Deepak Verma (Electrical)',
+        department: 'Electrical & Street Lighting',
+        city: 'Bengaluru',
+        lat: 12.9119,
+        lng: 77.6453,
+        speed_kmh: 0,
+        heading_deg: 210,
+        status: 'on_site',
+        active_report_id: 'rep-1008',
+        active_ticket_code: 'CP-2026-1008',
+        distance_to_target_m: 95,
+        eta_minutes: 1,
+        updated_at: hoursAgo(0.08),
+      },
+    ];
+    upgraded = true;
+  }
+
+  if (!Array.isArray(state.contractorDisputes)) {
+    state.contractorDisputes = [
+      {
+        id: 'disp-101',
+        contractor_name: 'Kaveri Asphalt Works',
+        report_id: 'rep-1001',
+        ticket_code: 'CP-2026-1001',
+        reason: 'Third-party BWSSB utility trenching cut across resurfaced lane after sign-off.',
+        evidence_note: 'Submitted utility excavation permit #BWSSB-IND-442 & night supervisor timestamped photos.',
+        claimed_amount_inr: 84000,
+        status: 'pending_review',
+        resolution_note: null,
+        created_at: hoursAgo(2),
+        updated_at: hoursAgo(2),
+      },
+    ];
+    upgraded = true;
+  }
+
+  if (!Array.isArray(state.onboardedTenants)) {
+    state.onboardedTenants = [
+      {
+        tenant_id: 'ten-blr',
+        city_name: 'Bengaluru',
+        municipal_body: 'Bruhat Bengaluru Mahanagara Palike (BBMP)',
+        state_name: 'Karnataka',
+        subdomain: 'bengaluru.civicpulse.in',
+        plan_tier: 'metro',
+        ward_count: 8,
+        sla_critical_hours: 6,
+        departments: ['Roads & Infrastructure (BBMP)', 'Stormwater & Drainage Wing', 'Water Supply & BWSSB', 'Solid Waste Management', 'Electrical & Street Lighting'],
+        contact_email: 'commissioner@bbmp.gov.in',
+        cpgrams_state_code: 'KAR-BBMP',
+        created_at: hoursAgo(240),
+      },
+      {
+        tenant_id: 'ten-pnq',
+        city_name: 'Pune',
+        municipal_body: 'Pune Municipal Corporation (PMC)',
+        state_name: 'Maharashtra',
+        subdomain: 'pune.civicpulse.in',
+        plan_tier: 'metro',
+        ward_count: 4,
+        sla_critical_hours: 8,
+        departments: ['Roads & Traffic Dept (PMC)', 'Stormwater & Drainage (PMC)', 'Electrical Dept (PMC)'],
+        contact_email: 'commissioner@punecorporation.org',
+        cpgrams_state_code: 'MAH-PMC',
+        created_at: hoursAgo(180),
+      },
+      {
+        tenant_id: 'ten-idr',
+        city_name: 'Indore',
+        municipal_body: 'Indore Municipal Corporation (IMC)',
+        state_name: 'Madhya Pradesh',
+        subdomain: 'indore.civicpulse.in',
+        plan_tier: 'pilot',
+        ward_count: 4,
+        sla_critical_hours: 6,
+        departments: ['PHE Water Wing (IMC)', 'Swachh Indore Wing', 'Drainage Maintenance (IMC)', 'Civil Public Works (IMC)'],
+        contact_email: 'commissioner@imcindore.mp.gov.in',
+        cpgrams_state_code: 'MP-IMC',
+        created_at: hoursAgo(120),
+      },
+    ];
+    upgraded = true;
+  }
+
+  if (!Array.isArray(state.cpgramsSyncLog)) {
+    state.cpgramsSyncLog = [
+      {
+        id: 'cpg-1',
+        report_id: 'rep-1002',
+        ticket_code: 'CP-2026-1002',
+        cpgrams_reg_no: 'GOVKA/E/2026/048192',
+        portal_name: 'CPGRAMS / Janaspandana Karnataka',
+        ministry_dept: 'Ministry of Housing & Urban Affairs · BBMP East',
+        direction: 'outbound_push',
+        sync_status: 'acknowledged',
+        synced_at: hoursAgo(2.5),
+      },
+      {
+        id: 'cpg-2',
+        report_id: 'rep-pnq-2001',
+        ticket_code: 'CP-PMC-2001',
+        cpgrams_reg_no: 'GOVMH/E/2026/019844',
+        portal_name: 'CPGRAMS / Aaple Sarkar Maharashtra',
+        ministry_dept: 'Urban Development Dept · PMC Kothrud',
+        direction: 'outbound_push',
+        sync_status: 'synced',
+        synced_at: hoursAgo(3.2),
+      },
+    ];
+    upgraded = true;
+  }
+
+  if ((state.version ?? 1) < 3) {
+    state.version = 3;
     upgraded = true;
   }
 
@@ -525,34 +726,49 @@ export async function saveState(state: CivicPulseState): Promise<void> {
   }
 
   if (process.env.BLOB_READ_WRITE_TOKEN) {
-    const encrypted = encryptStatePayload(serialized);
-    const snapshotKey = `${STATE_BLOB_PREFIX}/${Date.now().toString().padStart(15, '0')}-${crypto.randomBytes(12).toString('hex')}.json`;
-    const created = await put(snapshotKey, encrypted, {
-      access: 'public',
-      contentType: 'application/json',
-      addRandomSuffix: false,
-    });
-
-    // Keep the 3 newest snapshots and only prune blobs older than 60s so concurrent instances never 404
     try {
-      const { blobs } = await list({ prefix: STATE_BLOB_PREFIX, limit: 25 });
-      const cutoff = Date.now() - 60_000;
-      const stale = blobs
-        .filter((b) => b.url !== created.url)
-        .sort((a, b) => b.pathname.localeCompare(a.pathname))
-        .slice(2)
-        .filter((b) => new Date(b.uploadedAt).getTime() < cutoff);
-      if (stale.length > 0) {
-        await del(stale.map((b) => b.url));
+      const encrypted = encryptStatePayload(serialized);
+      const snapshotKey = `${STATE_BLOB_PREFIX}/${Date.now().toString().padStart(15, '0')}-${crypto.randomBytes(12).toString('hex')}.json`;
+      const created = await put(snapshotKey, encrypted, {
+        access: 'public',
+        contentType: 'application/json',
+        addRandomSuffix: false,
+      });
+
+      // Keep the 3 newest snapshots and only prune blobs older than 60s so concurrent instances never 404
+      try {
+        const { blobs } = await list({ prefix: STATE_BLOB_PREFIX, limit: 25 });
+        const cutoff = Date.now() - 60_000;
+        const stale = blobs
+          .filter((b) => b.url !== created.url)
+          .sort((a, b) => b.pathname.localeCompare(a.pathname))
+          .slice(2)
+          .filter((b) => new Date(b.uploadedAt).getTime() < cutoff);
+        if (stale.length > 0) {
+          await del(stale.map((b) => b.url));
+        }
+      } catch {
+        // non-fatal cleanup
       }
-    } catch {
-      // non-fatal cleanup
+      return;
+    } catch (err) {
+      console.warn(
+        '[CivicPulse Store] Non-fatal Blob write fallback (warm memory cache preserved):',
+        err instanceof Error ? err.message : String(err)
+      );
+      return;
     }
-    return;
   }
 
-  const encryptedLocal = encryptStatePayload(serialized);
-  await fs.writeFile(LOCAL_STATE_PATH, encryptedLocal, { encoding: 'utf8', mode: 0o600 });
+  try {
+    const encryptedLocal = encryptStatePayload(serialized);
+    await fs.writeFile(LOCAL_STATE_PATH, encryptedLocal, { encoding: 'utf8', mode: 0o600 });
+  } catch (err) {
+    console.warn(
+      '[CivicPulse Store] Non-fatal local state write fallback:',
+      err instanceof Error ? err.message : String(err)
+    );
+  }
 }
 
 export function stripEmbedding(report: StoredReport): CivicReport {

@@ -8,10 +8,14 @@ import {
   ExternalLink,
   HardHat,
   MapPin,
+  Navigation,
   Play,
+  Radio,
+  Route,
   Sparkles,
   Upload,
 } from 'lucide-react';
+import { CivicMap } from '@/components/CivicMap';
 import { SeverityBadge, StatusBadge } from '@/components/StatusBadge';
 import {
   API_BASE,
@@ -20,6 +24,8 @@ import {
   formatRelativeTime,
   mediaUrl,
   type CivicReport,
+  type CrewLocationPing,
+  type PhotoForensics,
   type VerificationAnalysis,
 } from '@/lib/api';
 import { useAuth } from '@/lib/auth';
@@ -37,9 +43,35 @@ const SAMPLE_AFTER_BY_CATEGORY: Record<string, string> = {
   damaged_infrastructure: '/uploads/seed/pothole_after.png',
 };
 
+interface RoutePlanData {
+  stops: Array<{
+    stop_number: number;
+    report_id: string;
+    ticket_code: string;
+    title: string;
+    ward_name: string;
+    severity: string;
+    leg_distance_km: number;
+    leg_drive_minutes: number;
+    estimated_repair_hours: number;
+    equipment_needed: string;
+  }>;
+  total_distance_km: number;
+  distance_saved_km: number;
+  fuel_saved_pct: number;
+  estimated_drive_minutes: number;
+  estimated_repair_hours: number;
+  waypoints: Array<[number, number]>;
+  google_maps_url: string | null;
+}
+
 export default function FieldWorkerPage() {
   const { user, loginDemo } = useAuth();
   const [reports, setReports] = useState<CivicReport[]>([]);
+  const [routePlan, setRoutePlan] = useState<RoutePlanData | null>(null);
+  const [crews, setCrews] = useState<CrewLocationPing[]>([]);
+  const [pingingGps, setPingingGps] = useState(false);
+  const [captureModes, setCaptureModes] = useState<Record<string, 'camera' | 'upload'>>({});
   const [loadingTasks, setLoadingTasks] = useState(true);
   const [cityFilter, setCityFilter] = useState<CityId | 'all'>('all');
   const [scope, setScope] = useState<'mine' | 'all'>('all');
@@ -53,17 +85,30 @@ export default function FieldWorkerPage() {
     verdict: string;
     score: number;
     delta: number;
+    authenticity_score?: number;
   } | null>(null);
 
   const loadTasks = useCallback(async () => {
     setLoadingTasks(true);
     try {
-      const res = await apiFetch<{ reports: CivicReport[] }>(`/api/reports?city=${cityFilter}`);
+      const workerParam =
+        user?.role === 'field_worker' ? `&worker_id=${encodeURIComponent(user.id)}` : '';
+      const [res, routeRes, gpsRes] = await Promise.all([
+        apiFetch<{ reports: CivicReport[] }>(`/api/reports?city=${cityFilter}`),
+        apiFetch<RoutePlanData>(`/api/field/route-plan?city=${cityFilter}${workerParam}`).catch(
+          () => null
+        ),
+        apiFetch<{ crews: CrewLocationPing[] }>(`/api/field/gps?city=${cityFilter}`).catch(
+          () => null
+        ),
+      ]);
       setReports(res.reports);
+      if (routeRes) setRoutePlan(routeRes);
+      if (gpsRes) setCrews(gpsRes.crews);
     } finally {
       setLoadingTasks(false);
     }
-  }, [cityFilter]);
+  }, [cityFilter, user?.id, user?.role]);
 
   useEffect(() => {
     loadTasks();
@@ -72,6 +117,36 @@ export default function FieldWorkerPage() {
   const ensureWorker = async () => {
     if (user?.role !== 'field_worker' && user?.role !== 'authority') {
       await loginDemo('field_worker');
+    }
+  };
+
+  const handleBroadcastGps = async () => {
+    setPingingGps(true);
+    setError(null);
+    try {
+      await ensureWorker();
+      let coords: { lat?: number; lng?: number } = {};
+      if (typeof navigator !== 'undefined' && navigator.geolocation) {
+        coords = await new Promise<{ lat?: number; lng?: number }>((resolve) => {
+          navigator.geolocation.getCurrentPosition(
+            (pos) => resolve({ lat: pos.coords.latitude, lng: pos.coords.longitude }),
+            () => resolve({}),
+            { timeout: 2500 }
+          );
+        });
+      }
+      await apiFetch('/api/field/gps', {
+        method: 'POST',
+        body: JSON.stringify({
+          ...coords,
+          simulate_advance: !coords.lat,
+        }),
+      });
+      await loadTasks();
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Unable to update crew GPS');
+    } finally {
+      setPingingGps(false);
     }
   };
 
@@ -119,9 +194,11 @@ export default function FieldWorkerPage() {
       const form = new FormData();
       form.append('after_image', file);
       form.append('note', notes[report.id] || 'Repair completed on site.');
+      form.append('capture_mode', captureModes[report.id] || 'camera');
       const res = await apiFetch<{
         report: CivicReport;
         verification: VerificationAnalysis | null;
+        after_photo_forensics?: PhotoForensics;
       }>(`/api/reports/${report.id}/resolve`, {
         method: 'POST',
         body: form,
@@ -134,6 +211,7 @@ export default function FieldWorkerPage() {
           verdict: res.verification.verdict,
           score: res.verification.verification_score,
           delta: res.verification.visual_change_pct,
+          authenticity_score: res.after_photo_forensics?.authenticity_score,
         });
       }
     } catch (err) {
@@ -251,7 +329,11 @@ export default function FieldWorkerPage() {
               Verified {lastSubmitted.ticket_code} ·{' '}
               <span className="font-mono text-emerald-300">Score {lastSubmitted.score}/100</span>{' '}
               <span className="font-mono text-xs text-slate-400">
-                (Delta {lastSubmitted.delta}%)
+                (Delta {lastSubmitted.delta}%
+                {lastSubmitted.authenticity_score != null
+                  ? ` · Forensics ${lastSubmitted.authenticity_score}/100`
+                  : ''}
+                )
               </span>
             </p>
             <p className="text-xs text-slate-300">{lastSubmitted.verdict}</p>
@@ -260,6 +342,100 @@ export default function FieldWorkerPage() {
             Inspect slider
           </Link>
         </div>
+      )}
+
+      {/* Optimized Morning Crew Route & Live Duty GPS Telemetry */}
+      {routePlan && routePlan.stops.length > 0 && (
+        <section className="vg-panel space-y-4 p-5">
+          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-white/10 pb-3.5">
+            <div>
+              <div className="flex items-center gap-2">
+                <Route className="h-4 w-4 text-[#e8b48a]" />
+                <h2 className="text-sm font-semibold text-white">
+                  Urgency-Weighted Morning Crew Route ({routePlan.stops.length} Stops ·{' '}
+                  {routePlan.total_distance_km} km)
+                </h2>
+                {routePlan.fuel_saved_pct > 0 && (
+                  <span className="rounded-full bg-emerald-500/15 px-2.5 py-0.5 font-mono text-[10px] text-emerald-300">
+                    -{routePlan.distance_saved_km} km / {routePlan.fuel_saved_pct}% fuel saved
+                  </span>
+                )}
+              </div>
+              <p className="mt-0.5 text-xs text-slate-400">
+                Drive time: {routePlan.estimated_drive_minutes}m · Total BoQ on-site repair:{' '}
+                {routePlan.estimated_repair_hours}h · Active GPS units: {crews.length}
+              </p>
+            </div>
+
+            <div className="flex flex-wrap items-center gap-2">
+              <button
+                type="button"
+                disabled={pingingGps}
+                onClick={handleBroadcastGps}
+                className="vg-btn-glass min-h-8 px-3 text-xs text-sky-300"
+              >
+                <Radio className={`h-3.5 w-3.5 ${pingingGps ? 'animate-pulse' : ''}`} />
+                {pingingGps ? 'Broadcasting…' : 'Broadcast Duty GPS'}
+              </button>
+              {routePlan.google_maps_url && (
+                <a
+                  href={routePlan.google_maps_url}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="vg-btn-primary min-h-8 px-3.5 text-xs"
+                >
+                  <Navigation className="h-3.5 w-3.5" />
+                  Multi-Stop Navigation
+                </a>
+              )}
+            </div>
+          </div>
+
+          <div className="grid grid-cols-1 gap-4 lg:grid-cols-12">
+            <div className="space-y-2 lg:col-span-7">
+              {routePlan.stops.map((st) => (
+                <div
+                  key={st.report_id}
+                  className="vg-cell flex items-center justify-between gap-3 px-3.5 py-2.5 text-xs"
+                >
+                  <div className="flex min-w-0 items-center gap-2.5">
+                    <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[#e8b48a] font-mono text-[11px] font-bold text-[#2a1406]">
+                      {st.stop_number}
+                    </span>
+                    <div className="min-w-0">
+                      <Link
+                        href={`/reports/${st.report_id}`}
+                        className="font-mono text-[11px] text-sky-300 hover:underline"
+                      >
+                        {st.ticket_code} · {st.ward_name}
+                      </Link>
+                      <p className="truncate font-medium text-white">{st.title}</p>
+                      <p className="truncate text-[10px] text-slate-400">{st.equipment_needed}</p>
+                    </div>
+                  </div>
+                  <div className="shrink-0 text-right font-mono text-[11px]">
+                    <p className="text-white">
+                      +{st.leg_distance_km} km ({st.leg_drive_minutes}m)
+                    </p>
+                    <p className="text-slate-400">{st.estimated_repair_hours}h repair</p>
+                  </div>
+                </div>
+              ))}
+            </div>
+
+            <div className="lg:col-span-5">
+              <CivicMap
+                reports={actionable.slice(0, 8)}
+                crewLocations={crews}
+                routeWaypoints={routePlan.waypoints}
+                showHotspots={false}
+                center={routePlan.waypoints[0] || [12.9615, 77.6387]}
+                zoom={12}
+                heightClass="h-56"
+              />
+            </div>
+          </div>
+        </section>
       )}
 
       <div className="space-y-5">
@@ -369,6 +545,7 @@ export default function FieldWorkerPage() {
                               const rawFile = e.target.files?.[0];
                               if (!rawFile) return;
                               const compressed = await compressImageFile(rawFile);
+                              setCaptureModes((prev) => ({ ...prev, [r.id]: 'camera' }));
                               setFiles((prev) => ({
                                 ...prev,
                                 [r.id]: compressed,

@@ -2,6 +2,8 @@ import crypto from 'node:crypto';
 import { NextRequest, NextResponse } from 'next/server';
 import { analyzeReportImage, computeImageEmbedding, findDuplicates } from '@/lib/server/ai';
 import { extractBearerToken, verifyToken } from '@/lib/server/auth';
+import { estimateReportBoq } from '@/lib/server/boq';
+import { inspectPhotoForensics } from '@/lib/server/forensics';
 import { cityNameFromParam, normalizeCityParam } from '@/lib/cities';
 import { findNearestWard, haversineMeters } from '@/lib/server/gis';
 import { saveUploadedPhoto, MAX_UPLOAD_BYTES, UploadValidationError } from '@/lib/server/media';
@@ -84,6 +86,8 @@ export async function POST(req: NextRequest) {
   const description = String(form.get('description') || '').trim().slice(0, 1500);
   const categoryInput = String(form.get('category') || '').trim().slice(0, 48);
   const severityInput = String(form.get('severity') || '').trim().slice(0, 16);
+  const captureMode = String(form.get('capture_mode') || '').trim().toLowerCase();
+  const intakeChannelInput = String(form.get('intake_channel') || '').trim().toLowerCase();
   const address = String(form.get('address') || 'Bengaluru Street Corridor').trim().slice(0, 200);
   const rawLat = Number(form.get('lat'));
   const rawLng = Number(form.get('lng'));
@@ -159,6 +163,22 @@ export async function POST(req: NextRequest) {
   const slaHours = analysis.recommended_sla_hours || 24;
   const slaDeadline = new Date(Date.now() + slaHours * 3600 * 1000).toISOString();
 
+  const boqEstimate = estimateReportBoq({
+    category,
+    severity,
+    urgency_score: finalUrgency,
+    title: titleInput || analysis.suggested_title,
+    description: description || analysis.summary,
+  });
+  const photoForensics = inspectPhotoForensics({
+    buffer,
+    captureChannel: captureMode === 'camera' ? 'live_camera' : buffer ? 'file_upload' : 'seed_reference',
+    existingReports: state.reports,
+  });
+  const intakeChannel = (
+    ['voice', 'batch_scan'].includes(intakeChannelInput) ? intakeChannelInput : 'web'
+  ) as 'web' | 'voice' | 'batch_scan';
+
   const newReport = {
     id,
     ticket_code: ticketCode,
@@ -187,10 +207,13 @@ export async function POST(req: NextRequest) {
     assigned_worker_name: null,
     upvotes: 1,
     contractor_name: warrantyParent?.contractor_name,
-    repair_cost_inr: warrantyParent?.repair_cost_inr ?? 35000,
+    repair_cost_inr: warrantyParent?.repair_cost_inr ?? boqEstimate.total_estimate_inr,
     warranty_days: warrantyParent?.warranty_days,
     warranty_breach: Boolean(warrantyParent),
     warranty_parent_code: warrantyParent?.ticket_code,
+    boq_estimate: boqEstimate,
+    photo_forensics: photoForensics,
+    intake_channel: intakeChannel,
     sla_deadline: slaDeadline,
     resolved_at: null,
     citizen_verified: null,

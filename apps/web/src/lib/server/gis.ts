@@ -11,6 +11,67 @@ export interface WardRecord {
   center_lng: number;
   radius_meters: number;
   population: number;
+  polygon?: Array<[number, number]>;
+}
+
+function deterministicHash(seed: string): number {
+  let h = 2166136261;
+  for (let i = 0; i < seed.length; i++) {
+    h ^= seed.charCodeAt(i);
+    h = Math.imul(h, 16777619);
+  }
+  return h >>> 0;
+}
+
+/**
+ * Generates an 8-vertex GeoJSON-compatible ward boundary polygon ([lat, lng][])
+ * scaled accurately for latitude/longitude degree lengths around the ward centroid.
+ */
+export function buildWardPolygon(
+  ward: Pick<WardRecord, 'id' | 'center_lat' | 'center_lng' | 'radius_meters'>
+): Array<[number, number]> {
+  const vertices = 8;
+  const baseRadius = Math.max(700, ward.radius_meters || 1450);
+  const cosLat = Math.max(0.25, Math.cos((ward.center_lat * Math.PI) / 180));
+  const ring: Array<[number, number]> = [];
+
+  for (let i = 0; i < vertices; i++) {
+    const h = deterministicHash(`${ward.id}:v${i}`);
+    const jitter = 0.84 + ((h % 33) / 100); // 0.84x .. 1.16x radius variation
+    const rMeters = baseRadius * jitter;
+    const angle = (i / vertices) * Math.PI * 2 + (((h >> 8) % 17) - 8) * 0.015;
+    const dLat = (rMeters * Math.sin(angle)) / 111_320;
+    const dLng = (rMeters * Math.cos(angle)) / (111_320 * cosLat);
+    ring.push([
+      Number((ward.center_lat + dLat).toFixed(6)),
+      Number((ward.center_lng + dLng).toFixed(6)),
+    ]);
+  }
+  return ring;
+}
+
+/**
+ * Ray-casting point-in-polygon check for [lat, lng] coordinates against a ward ring.
+ */
+export function pointInPolygon(
+  lat: number,
+  lng: number,
+  polygon: Array<[number, number]>
+): boolean {
+  if (!polygon || polygon.length < 3) return false;
+  let inside = false;
+  for (let i = 0, j = polygon.length - 1; i < polygon.length; j = i++) {
+    const yi = polygon[i][0];
+    const xi = polygon[i][1];
+    const yj = polygon[j][0];
+    const xj = polygon[j][1];
+
+    const intersect =
+      yi > lat !== yj > lat &&
+      lng < ((xj - xi) * (lat - yi)) / (yj - yi || 1e-12) + xi;
+    if (intersect) inside = !inside;
+  }
+  return inside;
 }
 
 export function haversineMeters(lat1: number, lng1: number, lat2: number, lng2: number): number {
@@ -25,14 +86,25 @@ export function haversineMeters(lat1: number, lng1: number, lat2: number, lng2: 
 }
 
 export function findNearestWard(lat: number, lng: number, wards: WardRecord[]): WardRecord {
+  const polygonMatches: Array<{ ward: WardRecord; dist: number }> = [];
   let best = wards[0];
   let bestDist = Infinity;
+
   for (const w of wards) {
     const d = haversineMeters(lat, lng, w.center_lat, w.center_lng);
     if (d < bestDist) {
       bestDist = d;
       best = w;
     }
+    const ring = w.polygon && w.polygon.length >= 3 ? w.polygon : buildWardPolygon(w);
+    if (pointInPolygon(lat, lng, ring)) {
+      polygonMatches.push({ ward: w, dist: d });
+    }
+  }
+
+  if (polygonMatches.length > 0) {
+    polygonMatches.sort((a, b) => a.dist - b.dist);
+    return polygonMatches[0].ward;
   }
   return best;
 }

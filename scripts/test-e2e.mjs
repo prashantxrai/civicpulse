@@ -162,6 +162,10 @@ await test('GET /api/gis/wards and /api/gis/analytics compute DBSCAN hotspots', 
   const wData = await wRes.json();
   const aData = await aRes.json();
   assert(wData.wards.length === 8, 'Expected 8 Bengaluru wards');
+  assert(
+    Array.isArray(wData.wards[0].polygon) && wData.wards[0].polygon.length >= 6,
+    'Expected GeoJSON ward boundary polygon ring on wards'
+  );
   assert(aData.hotspots.length >= 3, `Expected >=3 DBSCAN hotspots, got ${aData.hotspots.length}`);
   assert(aData.ai_engine.reachable === true, 'Expected ai_engine.reachable === true');
 });
@@ -199,6 +203,9 @@ await test('GET /api/reports/rep-1009 returns verified before/after resolution p
   assert(data.report.status === 'verified_resolved', 'Expected verified_resolved');
   assert(Boolean(data.report.after_image_url), 'Missing after_image_url');
   assert(data.report.verification_analysis?.verification_score >= 80, 'Expected verification score >=80');
+  assert(data.report.boq_estimate?.total_estimate_inr > 0, 'Expected itemized BoQ estimate');
+  assert(data.report.photo_forensics?.authenticity_score >= 60, 'Expected photo forensics score');
+  assert(Array.isArray(data.events) && Boolean(data.events[0]?.event_hash), 'Expected SHA-256 event_hash');
 });
 
 await test('GET /api/notifications returns role-scoped alerts for authority', async () => {
@@ -342,6 +349,121 @@ await test('WhatsApp Cloud API webhook readiness (GET) & sandbox preview triage 
   assert(typeof reply.reply_text === 'string' && reply.reply_text.includes('Ward:'), 'Missing formatted reply_text');
 });
 
+await test('Proactive sensing endpoints (Satellite/Dashcam CV, IoT Telemetry, Social Geo-NER, 2G SMS) preview cleanly', async () => {
+  const [satRes, iotRes, socRes, smsRes] = await Promise.all([
+    netFetch(`${BASE}/api/sensing/imagery-scan`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ corridor_id: 'sat-blr-orr', commit: false }),
+    }),
+    netFetch(`${BASE}/api/iot/ingest`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ sensor_id: 'IOT-SWD-BLR-09', commit: false }),
+    }),
+    netFetch(`${BASE}/api/sensing/social`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        post_text: '#BBMP open manhole near Indiranagar CMH Metro',
+        commit: false,
+      }),
+    }),
+    netFetch(`${BASE}/api/webhooks/sms`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ from: '+919845011223', body: 'WATER PUNE KOTHRUD PAUD RD', commit: false }),
+    }),
+  ]);
+  assert(satRes.ok && iotRes.ok && socRes.ok && smsRes.ok, 'Proactive sensing preview failed');
+  const sat = await satRes.json();
+  const iot = await iotRes.json();
+  const soc = await socRes.json();
+  const sms = await smsRes.json();
+  assert(sat.boq_estimate?.total_estimate_inr > 0, 'Missing BoQ on imagery scan');
+  assert(iot.threshold_breached === true, 'Expected IoT threshold breach');
+  assert(soc.parsed?.category === 'open_manhole', 'Expected open_manhole from social post');
+  assert(sms.parsed?.city === 'Pune' && sms.sms_reply_preview.includes('CP-SMS-'), 'Expected Pune SMS receipt');
+});
+
+await test('Field Crew Route TSP Optimizer & Live Duty GPS tracker return waypoints and ETAs', async () => {
+  const [routeRes, gpsRes] = await Promise.all([
+    netFetch(`${BASE}/api/field/route-plan?city=bengaluru&worker_id=usr-field-1`),
+    netFetch(`${BASE}/api/field/gps?city=all`),
+  ]);
+  assert(routeRes.ok && gpsRes.ok, 'Field route-plan or gps failed');
+  const route = await routeRes.json();
+  const gps = await gpsRes.json();
+  assert(Array.isArray(route.stops) && route.stops.length >= 1, 'Expected >=1 route stop');
+  assert(typeof route.google_maps_url === 'string' && route.google_maps_url.includes('google.com/maps'), 'Missing Google Maps route URL');
+  assert(Array.isArray(gps.crews) && gps.crews.length >= 3, 'Expected >=3 active GPS crews');
+});
+
+await test('SHA-256 Hash-Chained Audit Ledger & Section-4 RTI Dossier export verify integrity', async () => {
+  const [jsonRes, rtiRes] = await Promise.all([
+    netFetch(`${BASE}/api/audit/ledger`),
+    netFetch(`${BASE}/api/audit/ledger?report_id=rep-1002&format=rti`),
+  ]);
+  assert(jsonRes.ok && rtiRes.ok, 'Audit ledger or RTI export failed');
+  const ledger = await jsonRes.json();
+  const rtiText = await rtiRes.text();
+  assert(ledger.integrity_verified === true && ledger.chain_root_hash.length === 64, 'Invalid SHA-256 chain root');
+  assert(rtiText.includes('RTI ACT, 2005') && rtiText.includes('CP-2026-1002'), 'Invalid RTI dossier content');
+});
+
+await test('Official AI Suite: Commissioner Copilot, Weekly Brief & 90-Day Budget Forecast respond accurately', async () => {
+  const [copRes, briefRes, budRes] = await Promise.all([
+    netFetch(`${BASE}/api/ai/copilot`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        question: 'Which contractors breached warranty and how much escrow is frozen?',
+        city: 'all',
+      }),
+    }),
+    netFetch(`${BASE}/api/ai/weekly-brief?city=bengaluru`),
+    netFetch(`${BASE}/api/gis/budget-forecast?city=all`),
+  ]);
+  assert(copRes.ok && briefRes.ok && budRes.ok, 'Official AI suite endpoints failed');
+  const cop = await copRes.json();
+  const brief = await briefRes.json();
+  const bud = await budRes.json();
+  assert(typeof cop.answer === 'string' && cop.key_metrics?.frozen_escrow_inr > 0, 'Invalid Copilot response');
+  assert(typeof brief.markdown === 'string' && brief.markdown.includes('Commissioner Brief'), 'Invalid Weekly Brief');
+  assert(bud.summary?.gross_projected_quarter_inr > 0 && bud.by_ward?.length >= 16, 'Invalid 90d Budget Forecast');
+});
+
+await test('GovTech & B2G SaaS: CPGRAMS Sync, City GeoJSON Onboarding, SaaS Billing & Contractor Portal serve 200 OK', async () => {
+  const [cpgRes, onbGet, onbPost, billGet, billPost, conApi, conPage, onbPage] = await Promise.all([
+    netFetch(`${BASE}/api/interop/cpgrams`),
+    netFetch(`${BASE}/api/tenants/onboard`),
+    netFetch(`${BASE}/api/tenants/onboard`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ city_name: 'Hyderabad', state_name: 'Telangana', commit: false }),
+    }),
+    netFetch(`${BASE}/api/saas/billing`),
+    netFetch(`${BASE}/api/saas/billing`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ plan_id: 'metro', ward_count: 20, billing_cycle: 'annual' }),
+    }),
+    netFetch(`${BASE}/api/contractors/disputes`),
+    netFetch(`${BASE}/contractors`),
+    netFetch(`${BASE}/onboarding`),
+  ]);
+  assert(
+    cpgRes.ok && onbGet.ok && onbPost.ok && billGet.ok && billPost.ok && conApi.ok && conPage.ok && onbPage.ok,
+    'GovTech or B2G SaaS endpoints/pages failed'
+  );
+  const onbPreview = await onbPost.json();
+  const quote = await billPost.json();
+  const conData = await conApi.json();
+  assert(onbPreview.validated_wards?.length >= 2, 'Expected >=2 validated GeoJSON polygons');
+  assert(quote.breakdown?.gst_18_pct_inr > 0 && quote.order_id.startsWith('order_cp_'), 'Invalid GST quote');
+  assert(conData.contractors?.length >= 5 && conData.work_orders?.length >= 10, 'Invalid contractor portal payload');
+});
+
 if (RUN_WRITE_TESTS) {
   let escalatedToken = '';
   let createdReportId = '';
@@ -449,6 +571,58 @@ if (RUN_WRITE_TESTS) {
       vData.report.status === 'verified_resolved' && vData.report.citizen_verified === true,
       `Expected verified_resolved, got ${vData.report.status}`
     );
+  });
+
+  await test('Enterprise Write Flows: Crew GPS ping, CPGRAMS sync & Contractor Dispute adjudication', async () => {
+    const gpsPing = await netFetch(`${BASE}/api/field/gps`, {
+      method: 'POST',
+      headers: {
+        Authorization: `Bearer ${fieldToken}`,
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({ simulate_advance: true }),
+    });
+    assert(gpsPing.ok, `Crew GPS POST failed (${gpsPing.status})`);
+
+    const cpgPost = await netFetch(`${BASE}/api/interop/cpgrams`, {
+      method: 'POST',
+      headers: {
+        Authorization: `Bearer ${authorityToken}`,
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({ city: 'bengaluru' }),
+    });
+    assert(cpgPost.ok, `CPGRAMS POST failed (${cpgPost.status})`);
+
+    const dispRes = await netFetch(`${BASE}/api/contractors/disputes`, {
+      method: 'POST',
+      headers: {
+        Authorization: `Bearer ${fieldToken}`,
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({
+        action: 'file_dispute',
+        report_id: 'rep-1001',
+        reason: 'E2E automated utility trench verification note',
+        evidence_note: 'Permit #E2E-404',
+      }),
+    });
+    assert(dispRes.status === 201, `Dispute filing failed (${dispRes.status})`);
+    const dispId = (await dispRes.json()).dispute.id;
+
+    const adjRes = await netFetch(`${BASE}/api/contractors/disputes`, {
+      method: 'POST',
+      headers: {
+        Authorization: `Bearer ${authorityToken}`,
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({
+        action: 'adjudicate',
+        dispute_id: dispId,
+        decision: 'upheld_freeze',
+      }),
+    });
+    assert(adjRes.ok, `Dispute adjudication failed (${adjRes.status})`);
   });
 }
 

@@ -4,6 +4,7 @@ import React, { useCallback, useEffect, useState } from 'react';
 import Link from 'next/link';
 import { FileWarning, ShieldCheck } from 'lucide-react';
 import { AnimatedCounter } from '@/components/AnimatedCounter';
+import { CommandIntelligenceHub } from '@/components/CommandIntelligenceHub';
 import { EscrowNoticeModal } from '@/components/EscrowNoticeModal';
 import { InvestorRoiSimulator } from '@/components/InvestorRoiSimulator';
 import { SeverityBadge, StatusBadge } from '@/components/StatusBadge';
@@ -305,6 +306,20 @@ export default function AuthorityDashboardPage() {
           <p className="mt-0.5 text-[11px] text-slate-400">Tracked across active civic work orders</p>
         </div>
       </section>
+
+      {/* AI Copilot, Proactive Sensing, SHA-256 RTI & CPGRAMS Hub */}
+      <CommandIntelligenceHub
+        selectedCity={selectedCity}
+        ensureAuthority={async () => {
+          if (user?.role !== 'authority') {
+            await loginDemo('authority');
+          }
+        }}
+        onTicketCreated={(msg) => {
+          setBanner(msg);
+          void loadAll();
+        }}
+      />
 
       {/* Dispatch Table */}
       <section className="vg-panel overflow-hidden">

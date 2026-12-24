@@ -13,7 +13,7 @@ AI-Powered Multi-City Civic Intelligence, Spatial Hotspot GIS, Contractor Warran
 [![Vision AI](https://img.shields.io/badge/Vision%20AI-Gemini%203.5%20Flash%20Lite-4285F4?style=for-the-badge&logo=google)](https://ai.google.dev)
 [![CI](https://github.com/prashantxrai/civicpulse/actions/workflows/ci-deploy.yml/badge.svg)](https://github.com/prashantxrai/civicpulse/actions/workflows/ci-deploy.yml)
 
-[Live App](https://civicpulse-virid-six.vercel.app) · [Report Issue](https://civicpulse-virid-six.vercel.app/report) · [Authority Dashboard](https://civicpulse-virid-six.vercel.app/dashboard) · [Field Ops](https://civicpulse-virid-six.vercel.app/field) · [Pitch Deck](docs/civicpulse-pitch-deck.html) · [Architecture Diagram](docs/civicpulse-architecture.html)
+[Live App](https://civicpulse-virid-six.vercel.app) · [Report Issue](https://civicpulse-virid-six.vercel.app/report) · [Authority Dashboard](https://civicpulse-virid-six.vercel.app/dashboard) · [Field Ops](https://civicpulse-virid-six.vercel.app/field) · [Contractor Portal](https://civicpulse-virid-six.vercel.app/contractors) · [City SaaS & Billing](https://civicpulse-virid-six.vercel.app/onboarding) · [Pitch Deck](docs/civicpulse-pitch-deck.html) · [Architecture Diagram](docs/civicpulse-architecture.html)
 
 </div>
 
@@ -42,13 +42,13 @@ Across Indian cities, citizens deal with infrastructure failures every day — p
    + GPS / Offline IndexedDB    Urgency 0–100 + 45m check   16 wards (BLR·PMC·IMC)     Escrow hold + Citizen sign-off
 ```
 
-1. **Multi-City Tenant Switcher (`/`, `/#live-map`, `/dashboard`)**: Switch seamlessly between **Bengaluru · BBMP** (8 wards), **Pune · PMC** (4 wards), and **Indore · IMC** (4 wards) — backed by `?city=` API filtering across reports, wards, and analytics plus smooth Leaflet `flyTo` transitions and a live GIS HUD telemetry strip.
-2. **Live Full-Stack Backend Workbench (`/#live-workbench`, `GET /api/system/status`)**: Real-time diagnostics panel monitoring all 6 live backend subsystems (Vision AI, DBSCAN GIS, Encrypted State Store, WhatsApp Cloud Webhook, HttpOnly Cookie + HS256 RBAC/PII Guard, Web Push/SSE), 1-click live API probes, scannable **WhatsApp / Mobile Intake QR Code**, and a live audit ledger.
-3. **Citizen Reporter (`/report`), WhatsApp Webhook & Simulator**: Submit photos via web/mobile PWA (client-compressed + offline **IndexedDB** sync queue) or scan the QR deep-link (`/report?wa=1`) to launch the **WhatsApp Bot** simulator powered by `/api/webhooks/whatsapp`.
-4. **Public Ward Scorecard & Investor ROI Simulator (`/scorecard`, `/dashboard`)**: Transparent multi-city citizen leaderboard ranking wards by Civic Index, contractor warranty compliance, and an interactive **Municipal SaaS & Escrow ROI Simulator** calibrated to live telemetry.
-5. **Authority Dispatch & Official Escrow Freeze Notice (`/dashboard`)**: Monitor avoided duplicate truck dispatches, frozen escrow payouts (`₹`), SLA compliance, **1-click Official Escrow Freeze Notice modal** (printable PDF / `.txt` legal brief), formula-safe **Audit CSV Export**, and **Executive Brief**.
-6. **Field Engineering Portal (`/field`) & Proof Verification (`/reports/[id]`)**: Multi-city crew queue (`All 3 Cities | Bengaluru | Pune | Indore`), GPS routing, after-photo AI verification, interactive **Before/After slider**, and chronological audit trail.
-7. **Scroll-Driven 3D Flythrough & Dark-Copper UI (`CivicFlythrough`)**: Zero-rerender GPU-composited `420vh` scroll runway travelling down the corridor past Z-projected signs, an expandable **AI Triage Zone** drawer, a 3-card receding depth fan (**Citizen · Command · Warranty**), and an overhead orthographic city diorama carousel, paired with `CityCorridorMarquee` and `Lenis` smooth scrolling (`prefers-reduced-motion` aware).
+1. **Multi-City GeoJSON Polygon GIS (`/`, `/#live-map`, `/dashboard`)**: Switch seamlessly between **Bengaluru · BBMP** (8 wards), **Pune · PMC** (4 wards), and **Indore · IMC** (4 wards) — backed by **GeoJSON Ward Polygon boundaries + Ray-Casting Point-in-Polygon matching**, DBSCAN hotspot clustering, 7-day monsoon failure risk scoring (`/api/gis/risk`), and smooth Leaflet `flyTo` transitions.
+2. **Proactive Sensing & Universal 2G/WhatsApp/Voice Intake (`/report`, `/dashboard`)**: Detect hazards *before* citizen complaints via **Satellite & Transit-Dashcam Change Detection** (`/api/sensing/imagery-scan`), **LoRaWAN/NB-IoT Drain & Streetlight Telemetry Webhooks** (`/api/iot/ingest`), **Social Listening Geo-NER** (`/api/sensing/social`), **2G Basic-Phone SMS Shortcode & Missed-Call Bridge** (`/api/webhooks/sms`), multilingual **EN/HI/KN/MR Voice Dictation + 5-Photo Batch Street Scanner**, and **Meta WhatsApp Cloud API** (`/api/webhooks/whatsapp`).
+3. **Commissioner AI Suite & GovTech Interop (`/dashboard`)**: Natural-language **Commissioner Copilot** (`/api/ai/copilot`), **Monday Auto Weekly Executive Brief** (`/api/ai/weekly-brief`), **90-Day Quarterly Repair & Monsoon Budget Forecaster** (`/api/gis/budget-forecast`), **SLA Auto-Escalation Cron** (`/api/cron/escalate`), and **CPGRAMS / State Grievance Portal Two-Way Sync** (`/api/interop/cpgrams`).
+4. **Tamper-Proof Evidence, BoQ Estimator & SHA-256 RTI Audit Chain (`/reports/[id]`, `/api/audit/ledger`)**: Automated **CPWD/SOR Material & Bill of Quantities (BoQ) Cost Estimator**, **Photo Authenticity & EXIF/Entropy Forensics**, and a **SHA-256 Hash-Chained Audit Ledger** with **1-Click Certified RTI Act Section-4 Dossier Export** (`?format=rti`).
+5. **Field Crew Route TSP Optimizer & Live Duty GPS (`/field`)**: Urgency-weighted **Nearest-Neighbor TSP Morning Route Planner** (`/api/field/route-plan`) with fuel/distance savings and 1-click multi-stop Google Maps turn-by-turn navigation, **Live Crew GPS Telemetry & ETAs** (`/api/field/gps`), and post-repair AI photo verification.
+6. **Empaneled Contractor Portal & 180-Day Escrow Lock (`/contractors`)**: Dedicated vendor workspace showing active work orders, 180-day warranty countdowns, frozen escrow holds (`<= 45 m` repeat defect lock), reliability scores (`0–100`), **Official Escrow Freeze Notice PDF/TXT generator**, and evidence-backed **Warranty Dispute Filing & Authority Adjudication** (`/api/contractors/disputes`).
+7. **Self-Serve City Onboarding & B2G SaaS Billing Studio (`/onboarding`, `/scorecard`)**: Upload/validate municipal **Ward GeoJSON `FeatureCollection` polygons** (`/api/tenants/onboard`), preview `<city>.civicpulse.in` white-label grids, monitor live cloud usage metering, and generate **Razorpay Subscription Orders & 18% IGST Pro-Forma Tax Invoices** (`/api/saas/billing`), paired with the public `/scorecard` and embeddable `/embed/ward/[code]` widget.
 
 ---
 
@@ -64,11 +64,11 @@ Across Indian cities, citizens deal with infrastructure failures every day — p
 
 | Metric | Current Repository State |
 |---|---|
-| **Web UI Pages** (8) | `/`, `/dashboard`, `/embed/ward/[code]`, `/field`, `/login`, `/report`, `/reports/[id]`, `/scorecard` |
-| **Serverless API Endpoints** | `26` Next.js App Router handlers (`/api/*`) |
+| **Web UI Pages** (10) | `/`, `/contractors`, `/dashboard`, `/embed/ward/[code]`, `/field`, `/login`, `/onboarding`, `/report`, `/reports/[id]`, `/scorecard` |
+| **Serverless API Endpoints** | `40` Next.js App Router handlers (`/api/*`) |
 | **Active City Tenants** | `3` configured tenants — Bengaluru (BBMP), Pune (PMC), Indore (IMC) |
-| **Automated E2E Coverage** | `17` read-only production checks · `19` total full-write & security checks |
-| **Environment Variables** (`.env.example`) | `JWT_SECRET`, `GEMINI_API_KEY`, `NEXT_PUBLIC_VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`, `VAPID_SUBJECT`, `BLOB_READ_WRITE_TOKEN`, `DATABASE_URL`, `WHATSAPP_VERIFY_TOKEN`, `WHATSAPP_APP_SECRET`, `DISABLE_DEMO_LOGIN`, `UPSTASH_REDIS_REST_URL`, `UPSTASH_REDIS_REST_TOKEN`, `TURNSTILE_SECRET_KEY`, `NEXT_PUBLIC_TURNSTILE_SITE_KEY`, `NEXT_PUBLIC_WHATSAPP_NUMBER` |
+| **Automated E2E Coverage** | `22` read-only production checks · `25` total full-write & security checks |
+| **Environment Variables** (`.env.example`) | `JWT_SECRET`, `GEMINI_API_KEY`, `NEXT_PUBLIC_VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`, `VAPID_SUBJECT`, `BLOB_READ_WRITE_TOKEN`, `DATABASE_URL`, `WHATSAPP_VERIFY_TOKEN`, `WHATSAPP_APP_SECRET`, `DISABLE_DEMO_LOGIN`, `UPSTASH_REDIS_REST_URL`, `UPSTASH_REDIS_REST_TOKEN`, `TURNSTILE_SECRET_KEY`, `NEXT_PUBLIC_TURNSTILE_SITE_KEY`, `NEXT_PUBLIC_WHATSAPP_NUMBER`, `IOT_WEBHOOK_SECRET`, `SMS_WEBHOOK_SECRET`, `RAZORPAY_KEY_ID` |
 <!-- AUTO-SYNC:END -->
 
 ---
@@ -78,7 +78,7 @@ Across Indian cities, citizens deal with infrastructure failures every day — p
 | Layer | Technologies | Location |
 |---|---|---|
 | **Frontend, Motion & PWA** | Next.js 15 (`App Router`), React 19, TypeScript, Tailwind CSS v4, Lenis Smooth Scroll, GPU Transform Flythrough (`CivicFlythrough`), Leaflet + OpenStreetMap, Service Worker + IndexedDB | [`apps/web`](apps/web) |
-| **Serverless API** | Next.js Node.js API Routes (26 endpoints incl. Meta WhatsApp Cloud API webhook), HMAC-SHA256 JWT + `scrypt` RBAC, Web Push (`web-push` VAPID), SSE live notifications | [`apps/web/src/app/api`](apps/web/src/app/api) |
+| **Serverless API** | Next.js Node.js API Routes (40 endpoints incl. Meta WhatsApp Cloud API webhook), HMAC-SHA256 JWT + `scrypt` RBAC, Web Push (`web-push` VAPID), SSE live notifications | [`apps/web/src/app/api`](apps/web/src/app/api) |
 | **Vision AI, GIS & Ledger** | Gemini 3.5 Flash Lite Vision API, Edge CV fallback, 64-dim visual cosine similarity, Haversine & DBSCAN clustering, contractor warranty SLA ledger | [`apps/web/src/lib/server`](apps/web/src/lib/server) |
 | **Storage & Database** | Managed **PostgreSQL + PostGIS** adapter (`DATABASE_URL`) or Vercel Blob CDN / Local JSON with **AES-256-GCM** encrypted state snapshots (`v2`), plus standalone Express/FastAPI services | [`db/postgres-postgis.sql`](db/postgres-postgis.sql), [`apps/api`](apps/api), [`services/ai`](services/ai) |
 
@@ -147,9 +147,9 @@ docker compose up --build
 
 Run the automated E2E API, multi-city, webhook, security, and PWA verification suite:
 ```bash
-# 17 read-only checks against live production
+# 22 read-only checks against live production
 node scripts/test-e2e.mjs https://civicpulse-virid-six.vercel.app
 
-# Full 19-test write-lifecycle verification against local server
+# Full 25-test write-lifecycle verification against local server
 node scripts/test-e2e.mjs http://localhost:3000 --write-tests
 ```

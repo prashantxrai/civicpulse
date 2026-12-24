@@ -64,6 +64,41 @@ export interface VerificationAnalysis {
   checks: string[];
 }
 
+export interface BoqLineItem {
+  item: string;
+  unit: string;
+  quantity: number;
+  unit_rate_inr: number;
+  amount_inr: number;
+}
+
+export interface BoqEstimate {
+  estimated_dimensions: string;
+  labor_hours: number;
+  crew_size: number;
+  equipment: string;
+  materials: BoqLineItem[];
+  material_subtotal_inr: number;
+  labor_cost_inr: number;
+  total_estimate_inr: number;
+  schedule_of_rates_ref: string;
+}
+
+export interface PhotoForensics {
+  authentic: boolean;
+  authenticity_score: number;
+  format: string;
+  byte_size: number;
+  shannon_entropy: number;
+  exif_present: boolean;
+  exif_camera_make?: string | null;
+  exif_gps_tag?: boolean;
+  capture_channel: 'live_camera' | 'file_upload' | 'system_sensor' | 'seed_reference';
+  recycled_match_ticket?: string | null;
+  flags: string[];
+  verdict: string;
+}
+
 export interface CivicReport {
   id: string;
   ticket_code: string;
@@ -104,6 +139,19 @@ export interface CivicReport {
   warranty_expires_at?: string | null;
   warranty_breach?: boolean;
   warranty_parent_code?: string | null;
+  boq_estimate?: BoqEstimate | null;
+  photo_forensics?: PhotoForensics | null;
+  after_photo_forensics?: PhotoForensics | null;
+  intake_channel?:
+    | 'web'
+    | 'voice'
+    | 'batch_scan'
+    | 'satellite_cv'
+    | 'iot_sensor'
+    | 'social_listening'
+    | 'sms_basic'
+    | 'cpgrams_sync';
+  cpgrams_ref?: string | null;
   sla_deadline: string | null;
   resolved_at: string | null;
   citizen_verified: boolean | null;
@@ -121,6 +169,8 @@ export interface ReportEvent {
   event_type: string;
   message: string;
   created_at: string;
+  prev_hash?: string;
+  event_hash?: string;
 }
 
 export interface Hotspot {
@@ -154,6 +204,24 @@ export interface WardMetrics {
   resolved_reports: number;
   urgent_reports: number;
   avg_open_urgency: number | null;
+  polygon?: Array<[number, number]>;
+}
+
+export interface CrewLocationPing {
+  worker_id: string;
+  worker_name: string;
+  department: string;
+  city: string;
+  lat: number;
+  lng: number;
+  speed_kmh: number;
+  heading_deg: number;
+  status: 'en_route' | 'on_site' | 'idle';
+  active_report_id: string | null;
+  active_ticket_code: string | null;
+  distance_to_target_m: number | null;
+  eta_minutes: number | null;
+  updated_at: string;
 }
 
 export interface ContractorMetric {
@@ -210,6 +278,9 @@ export interface AppNotification {
 export function mediaUrl(pathOrUrl: string | null | undefined): string | null {
   if (!pathOrUrl) return null;
   const trimmed = pathOrUrl.trim();
+  if (/^data:image\/(jpeg|png|webp|gif);base64,[A-Za-z0-9+/=]+$/.test(trimmed)) {
+    return trimmed;
+  }
   if (trimmed.startsWith('/') && !trimmed.startsWith('//')) {
     return `${API_BASE}${trimmed}`;
   }

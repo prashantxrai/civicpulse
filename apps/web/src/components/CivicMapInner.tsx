@@ -7,6 +7,7 @@ import {
   mediaUrl,
   STATUS_LABELS,
   type CivicReport,
+  type CrewLocationPing,
   type Hotspot,
   type WardMetrics,
 } from '@/lib/api';
@@ -15,6 +16,8 @@ export interface CivicMapProps {
   reports?: CivicReport[];
   hotspots?: Hotspot[];
   wards?: WardMetrics[];
+  crewLocations?: CrewLocationPing[];
+  routeWaypoints?: Array<[number, number]>;
   showHotspots?: boolean;
   showWards?: boolean;
   center?: [number, number];
@@ -54,6 +57,8 @@ export default function CivicMapInner({
   reports = [],
   hotspots = [],
   wards = [],
+  crewLocations = [],
+  routeWaypoints = [],
   showHotspots = true,
   showWards = false,
   center = [12.9615, 77.6387],
@@ -170,19 +175,55 @@ export default function CivicMapInner({
 
     if (showWards) {
       wards.forEach((w) => {
-        const circle = L.circle([w.center_lat, w.center_lng], {
-          radius: w.radius_meters || 1500,
-          color: '#38bdf8',
-          weight: 1.5,
-          dashArray: '5 5',
-          fillColor: '#38bdf8',
-          fillOpacity: 0.08,
-        });
-        circle.bindTooltip(
-          `<div style="font-size:12px;"><strong>${escapeHtml(w.name)}</strong> (${escapeHtml(w.code)})<br/>${Number(w.open_reports) || 0} open, ${Number(w.resolved_reports) || 0} resolved</div>`,
+        const shape =
+          Array.isArray(w.polygon) && w.polygon.length >= 3
+            ? L.polygon(w.polygon, {
+                color: '#e8b48a',
+                weight: 1.8,
+                dashArray: '6 4',
+                fillColor: '#38bdf8',
+                fillOpacity: 0.09,
+              })
+            : L.circle([w.center_lat, w.center_lng], {
+                radius: w.radius_meters || 1500,
+                color: '#38bdf8',
+                weight: 1.5,
+                dashArray: '5 5',
+                fillColor: '#38bdf8',
+                fillOpacity: 0.08,
+              });
+        shape.bindTooltip(
+          `<div style="font-size:12px;"><strong>${escapeHtml(w.name)}</strong> (${escapeHtml(w.code)}) · GeoJSON Polygon<br/>${Number(w.open_reports) || 0} open, ${Number(w.resolved_reports) || 0} resolved</div>`,
           { sticky: true }
         );
-        circle.addTo(group);
+        shape.addTo(group);
+      });
+    }
+
+    if (routeWaypoints.length >= 2) {
+      const polyline = L.polyline(routeWaypoints, {
+        color: '#38bdf8',
+        weight: 3.5,
+        dashArray: '8 6',
+        opacity: 0.9,
+      });
+      polyline.addTo(group);
+    }
+
+    if (crewLocations.length > 0) {
+      crewLocations.forEach((crew) => {
+        const crewIcon = L.divIcon({
+          className: 'vg-crew-marker',
+          html: `<div style="width:22px;height:22px;border-radius:7px;background:#0ea5e9;border:2px solid #ffffff;box-shadow:0 0 16px rgba(14,165,233,0.9);display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:700;color:#04111d;">GPS</div>`,
+          iconSize: [22, 22],
+          iconAnchor: [11, 11],
+        });
+        const crewMarker = L.marker([crew.lat, crew.lng], { icon: crewIcon });
+        crewMarker.bindTooltip(
+          `<div style="font-size:12px;line-height:1.4;"><strong>${escapeHtml(crew.worker_name)}</strong><br/>${escapeHtml(crew.department)} · ${escapeHtml(crew.status.replace('_', ' '))}${crew.active_ticket_code ? `<br/>Target: ${escapeHtml(crew.active_ticket_code)} (${Number(crew.eta_minutes) || 1}m ETA)` : ''}</div>`,
+          { sticky: true }
+        );
+        crewMarker.addTo(group);
       });
     }
 
@@ -259,7 +300,7 @@ export default function CivicMapInner({
         map.panTo([r.lat, r.lng], { animate: true });
       }
     });
-  }, [reports, hotspots, wards, showHotspots, showWards, selectedReportId, onSelectReport]);
+  }, [reports, hotspots, wards, crewLocations, routeWaypoints, showHotspots, showWards, selectedReportId, onSelectReport]);
 
   return (
     <div

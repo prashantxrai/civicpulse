@@ -9,11 +9,11 @@ import {
   Building2,
   Camera,
   CheckCheck,
+  Globe2,
   HardHat,
   LogIn,
   Map as MapIcon,
   ShieldCheck,
-  Terminal,
   User as UserIcon,
   X,
 } from 'lucide-react';
@@ -25,8 +25,9 @@ const NAV_ITEMS = [
   { href: '/report', label: 'Report', icon: Camera },
   { href: '/dashboard', label: 'Authority', icon: Building2 },
   { href: '/field', label: 'Field', icon: HardHat },
+  { href: '/contractors', label: 'Contractors', icon: ShieldCheck },
+  { href: '/onboarding', label: 'City SaaS', icon: Globe2 },
   { href: '/scorecard', label: 'Scorecard', icon: Award },
-  { href: '/#live-workbench', label: 'Backend', icon: Terminal },
 ];
 
 export function Navbar() {
@@ -89,14 +90,14 @@ export function Navbar() {
               <span className="text-[#e8b48a]">PULSE</span>
             </Link>
 
-            <nav aria-label="Primary navigation" className="hidden items-center gap-6 md:flex">
+            <nav aria-label="Primary navigation" className="hidden items-center gap-5 md:flex">
               {NAV_ITEMS.map((item) => {
                 const active = pathname === item.href;
                 return (
                   <Link
                     key={item.href}
                     href={item.href}
-                    className={`relative py-1 text-[14px] font-medium whitespace-nowrap transition ${
+                    className={`relative py-1 text-[13.5px] font-medium whitespace-nowrap transition ${
                       active ? 'text-[#e8b48a]' : 'text-white/80 hover:text-white'
                     }`}
                   >
@@ -290,9 +291,9 @@ export function Navbar() {
       {/* iOS Floating Liquid Glass Tab Bar (Mobile) */}
       <nav
         aria-label="Mobile navigation"
-        className="vg-pill fixed inset-x-4 bottom-4 z-50 grid grid-cols-4 p-1.5 md:hidden"
+        className="vg-pill fixed inset-x-4 bottom-4 z-50 grid grid-cols-5 p-1.5 md:hidden"
       >
-        {NAV_ITEMS.map((item) => {
+        {NAV_ITEMS.slice(0, 5).map((item) => {
           const Icon = item.icon;
           const active = pathname === item.href;
           return (

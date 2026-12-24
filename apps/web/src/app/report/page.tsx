@@ -262,7 +262,10 @@ export default function ReportIssuePage() {
 
       if (!user) await loginDemo('citizen');
       const form = new FormData();
-      if (imageFile) form.append('image', imageFile);
+      if (imageFile) {
+        form.append('image', imageFile);
+        form.append('capture_mode', 'camera');
+      }
       form.append('title', title.trim());
       form.append('description', description.trim());
       form.append('address', address.trim());

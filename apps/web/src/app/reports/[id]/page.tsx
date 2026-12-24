@@ -3,7 +3,15 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useParams } from 'next/navigation';
-import { ArrowLeft, CheckCircle2, RotateCcw, ThumbsUp } from 'lucide-react';
+import {
+  ArrowLeft,
+  Calculator,
+  CheckCircle2,
+  FileCheck2,
+  RotateCcw,
+  ShieldCheck,
+  ThumbsUp,
+} from 'lucide-react';
 import { BeforeAfterCompare } from '@/components/BeforeAfterCompare';
 import { CivicMap } from '@/components/CivicMap';
 import { SeverityBadge, StatusBadge } from '@/components/StatusBadge';
@@ -116,10 +124,19 @@ export default function ReportDetailPage() {
           <ArrowLeft className="h-3.5 w-3.5" />
           Back to map
         </Link>
-        <button type="button" onClick={handleUpvote} className="vg-btn-glass min-h-9 px-4 text-xs">
-          <ThumbsUp className="h-3.5 w-3.5 text-sky-400" />
-          Upvote (<span className="font-mono">{report.upvotes}</span>)
-        </button>
+        <div className="flex flex-wrap items-center gap-2">
+          <a
+            href={`/api/audit/ledger?report_id=${encodeURIComponent(report.id)}&format=rti`}
+            className="vg-btn-glass min-h-9 px-3.5 text-xs text-[#e8b48a]"
+          >
+            <FileCheck2 className="h-3.5 w-3.5" />
+            RTI Dossier (.TXT)
+          </a>
+          <button type="button" onClick={handleUpvote} className="vg-btn-glass min-h-9 px-4 text-xs">
+            <ThumbsUp className="h-3.5 w-3.5 text-sky-400" />
+            Upvote (<span className="font-mono">{report.upvotes}</span>)
+          </button>
+        </div>
       </div>
 
       {/* Main Incident Glass Card */}
@@ -128,6 +145,11 @@ export default function ReportDetailPage() {
           <span className="font-mono text-xs text-sky-400">{report.ticket_code}</span>
           <SeverityBadge severity={report.severity} />
           <StatusBadge status={report.status} />
+          {report.cpgrams_ref && (
+            <span className="rounded-full border border-emerald-400/35 bg-emerald-500/12 px-2.5 py-0.5 font-mono text-[10px] text-emerald-300">
+              CPGRAMS: {report.cpgrams_ref}
+            </span>
+          )}
           <span className="ml-auto text-xs text-slate-400">
             Reported {formatRelativeTime(report.created_at)} by {report.reporter_name}
           </span>
@@ -293,6 +315,75 @@ export default function ReportDetailPage() {
             verification={report.verification_analysis}
           />
 
+          {/* AI Material & Bill of Quantities (BoQ) Estimate */}
+          {report.boq_estimate && (
+            <section className="vg-panel space-y-3.5 p-5 sm:p-6">
+              <div className="flex flex-wrap items-center justify-between gap-2 border-b border-white/10 pb-3">
+                <div className="flex items-center gap-2">
+                  <Calculator className="h-4 w-4 text-[#e8b48a]" />
+                  <h2 className="text-base font-semibold text-white">
+                    AI Material &amp; Bill of Quantities (BoQ)
+                  </h2>
+                </div>
+                <span className="font-mono text-sm font-bold text-[#e8b48a]">
+                  ₹{report.boq_estimate.total_estimate_inr.toLocaleString('en-IN')} Est.
+                </span>
+              </div>
+
+              <div className="grid grid-cols-1 gap-2 text-xs sm:grid-cols-3">
+                <div className="vg-cell p-2.5">
+                  <span className="text-[11px] text-slate-400">Scope / Dimensions</span>
+                  <p className="mt-0.5 font-medium text-white">
+                    {report.boq_estimate.estimated_dimensions}
+                  </p>
+                </div>
+                <div className="vg-cell p-2.5">
+                  <span className="text-[11px] text-slate-400">Crew &amp; Labor</span>
+                  <p className="mt-0.5 font-medium text-white">
+                    {report.boq_estimate.crew_size} Workers · {report.boq_estimate.labor_hours} hrs (₹
+                    {report.boq_estimate.labor_cost_inr.toLocaleString('en-IN')})
+                  </p>
+                </div>
+                <div className="vg-cell p-2.5">
+                  <span className="text-[11px] text-slate-400">Plant &amp; Equipment</span>
+                  <p className="mt-0.5 font-medium text-white">{report.boq_estimate.equipment}</p>
+                </div>
+              </div>
+
+              <div className="overflow-x-auto">
+                <table className="w-full text-left text-xs">
+                  <thead className="border-b border-white/10 text-[11px] text-slate-400">
+                    <tr>
+                      <th className="pb-2">Schedule of Rates Item</th>
+                      <th className="pb-2 text-right">Qty</th>
+                      <th className="pb-2 text-right">Rate</th>
+                      <th className="pb-2 text-right">Amount</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-white/8">
+                    {report.boq_estimate.materials.map((m) => (
+                      <tr key={m.item}>
+                        <td className="py-2 text-slate-200">{m.item}</td>
+                        <td className="py-2 text-right font-mono text-slate-300">
+                          {m.quantity} {m.unit}
+                        </td>
+                        <td className="py-2 text-right font-mono text-slate-400">
+                          ₹{m.unit_rate_inr.toLocaleString('en-IN')}
+                        </td>
+                        <td className="py-2 text-right font-mono text-white">
+                          ₹{m.amount_inr.toLocaleString('en-IN')}
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+              <p className="font-mono text-[10px] text-slate-400">
+                Ref: {report.boq_estimate.schedule_of_rates_ref}
+              </p>
+            </section>
+          )}
+
           <section className="vg-panel p-5 sm:p-6">
             <div className="mb-3 flex flex-wrap items-baseline justify-between gap-2">
               <h2 className="text-base font-semibold text-white">Location</h2>
@@ -333,6 +424,34 @@ export default function ReportDetailPage() {
             )}
           </section>
 
+          {report.photo_forensics && (
+            <section className="vg-panel space-y-2.5 p-5">
+              <div className="flex items-center justify-between">
+                <div className="flex items-center gap-2">
+                  <ShieldCheck className="h-4 w-4 text-emerald-400" />
+                  <h2 className="text-sm font-semibold text-white">
+                    Photo Authenticity &amp; Forensics
+                  </h2>
+                </div>
+                <span className="rounded-full bg-emerald-500/15 px-2.5 py-0.5 font-mono text-xs text-emerald-300">
+                  {report.photo_forensics.authenticity_score}/100 Trust
+                </span>
+              </div>
+              <p className="text-xs text-slate-300">{report.photo_forensics.verdict}</p>
+              <div className="flex flex-wrap gap-1.5 font-mono text-[10px] text-slate-300">
+                <span className="rounded-md border border-white/10 bg-white/[0.04] px-2 py-0.5">
+                  Entropy: {report.photo_forensics.shannon_entropy} bits/B
+                </span>
+                <span className="rounded-md border border-white/10 bg-white/[0.04] px-2 py-0.5">
+                  Channel: {report.photo_forensics.capture_channel.replace('_', ' ')}
+                </span>
+                <span className="rounded-md border border-white/10 bg-white/[0.04] px-2 py-0.5">
+                  EXIF: {report.photo_forensics.exif_present ? 'Verified' : 'Stripped'}
+                </span>
+              </div>
+            </section>
+          )}
+
           {report.citizen_verified !== null && report.citizen_feedback && (
             <section className="vg-panel border-emerald-400/30 p-5">
               <h2 className="text-sm font-semibold text-emerald-300">Citizen verification</h2>
@@ -341,9 +460,12 @@ export default function ReportDetailPage() {
           )}
 
           <section className="vg-panel p-6">
-            <h2 className="border-b border-white/10 pb-3 text-base font-semibold text-white">
-              Audit trail
-            </h2>
+            <div className="flex items-center justify-between border-b border-white/10 pb-3">
+              <h2 className="text-base font-semibold text-white">SHA-256 Audit trail</h2>
+              <span className="rounded-full border border-emerald-400/30 bg-emerald-500/12 px-2 py-0.5 font-mono text-[10px] text-emerald-300">
+                Hash-Chained
+              </span>
+            </div>
             <ol className="mt-4 space-y-4 border-l border-white/14 pl-4">
               {events.map((ev) => (
                 <li key={ev.id} className="relative">
@@ -358,6 +480,11 @@ export default function ReportDetailPage() {
                     </span>
                   </div>
                   <p className="mt-1 text-xs text-slate-300">{ev.message}</p>
+                  {ev.event_hash && (
+                    <p className="mt-1 font-mono text-[10px] text-sky-400/80">
+                      sha256:{ev.event_hash.slice(0, 16)}…
+                    </p>
+                  )}
                 </li>
               ))}
             </ol>

@@ -80,6 +80,21 @@ export function SiteFooter() {
           <Link href="/field" className="transition hover:text-[#e8b48a]">
             Field Ops
           </Link>
+          <Link href="/contractors" className="transition hover:text-[#e8b48a]">
+            Contractors
+          </Link>
+          <Link href="/onboarding" className="transition hover:text-[#e8b48a]">
+            City SaaS
+          </Link>
+          <a
+            href="/api/audit/ledger"
+            target="_blank"
+            rel="noreferrer"
+            className="inline-flex items-center gap-1 font-mono text-[11px] text-emerald-300 transition hover:underline"
+          >
+            SHA-256 Audit
+            <ExternalLink className="h-3 w-3" />
+          </a>
           <a
             href="/api/system/status"
             target="_blank"

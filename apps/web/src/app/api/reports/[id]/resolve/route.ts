@@ -4,6 +4,7 @@ import path from 'node:path';
 import { NextRequest, NextResponse } from 'next/server';
 import { verifyResolutionImages } from '@/lib/server/ai';
 import { extractBearerToken, verifyToken } from '@/lib/server/auth';
+import { inspectPhotoForensics } from '@/lib/server/forensics';
 import {
   MAX_UPLOAD_BYTES,
   saveUploadedPhoto,
@@ -84,6 +85,7 @@ export async function POST(
   }
   const photo = form.get('after_image') || form.get('photo') || form.get('image');
   const notes = String(form.get('note') || form.get('notes') || '').trim().slice(0, 500);
+  const captureMode = String(form.get('capture_mode') || '').trim().toLowerCase();
 
   if (!(photo instanceof File) || photo.size === 0) {
     return NextResponse.json({ error: 'An after-repair proof photograph is required' }, { status: 400 });
@@ -113,10 +115,17 @@ export async function POST(
     afterMimeType: photo.type || 'image/jpeg',
     category: report.category,
   });
+  const afterForensics = inspectPhotoForensics({
+    buffer: afterBuffer,
+    captureChannel: captureMode === 'camera' ? 'live_camera' : 'file_upload',
+    existingReports: state.reports,
+    excludeReportId: report.id,
+  });
 
   const now = new Date().toISOString();
   report.after_image_url = afterUrl;
   report.verification_analysis = verification;
+  report.after_photo_forensics = afterForensics;
   report.status = 'resolved_pending_verification';
   report.resolved_at = now;
   report.updated_at = now;
@@ -152,5 +161,6 @@ export async function POST(
   return NextResponse.json({
     report: stripEmbedding(report),
     verification,
+    after_photo_forensics: afterForensics,
   });
 }
