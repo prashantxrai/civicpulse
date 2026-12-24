@@ -3,6 +3,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { extractBearerToken, verifyToken } from '@/lib/server/auth';
 import { checkRateLimit, getClientIp } from '@/lib/server/rateLimit';
 import { loadState, pushNotification, saveState, stripEmbedding } from '@/lib/server/store';
+import { sendWhatsAppStatusPush } from '@/lib/server/whatsapp';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -77,6 +78,15 @@ async function handleAssign(
     report_id: report.id,
     title: `Crew Dispatched · ${report.ticket_code}`,
     body: `${worker.name} has been assigned to resolve your report in ${report.ward_name}.`,
+  });
+
+  const reporter = state.users.find((u) => u.id === report.reporter_id);
+  void sendWhatsAppStatusPush({
+    toPhone: reporter?.phone,
+    ticketCode: report.ticket_code,
+    title: report.title,
+    status: report.status,
+    reportUrl: `https://civicpulse-virid-six.vercel.app/reports/${report.id}`,
   });
 
   await saveState(state);

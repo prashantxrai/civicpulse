@@ -113,6 +113,19 @@ await test('GET /scorecard public transparency leaderboard serves 200 OK', async
   assert(res.ok, `Expected 200 on /scorecard, got ${res.status}`);
 });
 
+await test('GET /api/gis/risk, /api/public/summary & /embed/ward/BLR-W080 serve valid data', async () => {
+  const [riskRes, pubRes, embedRes] = await Promise.all([
+    netFetch(`${BASE}/api/gis/risk?city=all`),
+    netFetch(`${BASE}/api/public/summary?city=bengaluru`),
+    netFetch(`${BASE}/embed/ward/BLR-W080`),
+  ]);
+  assert(riskRes.ok && pubRes.ok && embedRes.ok, 'Risk/Public/Embed routes failed');
+  const risk = await riskRes.json();
+  const pub = await pubRes.json();
+  assert(Array.isArray(risk.wards) && risk.wards.length >= 16, 'Expected >=16 risk wards');
+  assert(pub.schema === 'civicpulse.open-data.v1' && pub.metrics?.total_reports >= 14, 'Invalid public summary');
+});
+
 await test('POST /api/auth/demo-login works for authority & field_worker', async () => {
   const [aRes, fRes] = await Promise.all([
     netFetch(`${BASE}/api/auth/demo-login`, {

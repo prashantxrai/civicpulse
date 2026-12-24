@@ -12,6 +12,7 @@ import {
 } from '@/lib/server/media';
 import { checkRateLimit, getClientIp } from '@/lib/server/rateLimit';
 import { loadState, pushNotification, saveState, stripEmbedding } from '@/lib/server/store';
+import { sendWhatsAppStatusPush } from '@/lib/server/whatsapp';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -136,6 +137,15 @@ export async function POST(
     report_id: report.id,
     title: `Verify Fix · ${report.ticket_code}`,
     body: `Field crew uploaded after-repair proof (${verification.verification_score}/100). Confirm or reopen now.`,
+  });
+
+  const reporter = state.users.find((u) => u.id === report.reporter_id);
+  void sendWhatsAppStatusPush({
+    toPhone: reporter?.phone,
+    ticketCode: report.ticket_code,
+    title: report.title,
+    status: report.status,
+    reportUrl: `https://civicpulse-virid-six.vercel.app/reports/${report.id}`,
   });
 
   await saveState(state);

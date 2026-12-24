@@ -210,6 +210,42 @@ export default function PublicScorecardPage() {
 
       {/* Investor Municipal ROI Simulator */}
       <InvestorRoiSimulator analytics={analytics} />
+
+      {/* Open Municipal Data API & Embeddable Ward Widget Bar */}
+      <section className="copper-surface flex flex-col justify-between gap-4 p-5 sm:flex-row sm:items-center">
+        <div>
+          <p className="font-mono text-[10px] uppercase tracking-[0.18em] text-[#e8b48a]">
+            Open Municipal Data API &amp; Adopt-a-Ward Embed
+          </p>
+          <p className="mt-1 text-xs text-white/75">
+            Journalists, RWAs, and researchers can embed live ward health widgets or query zero-PII JSON telemetry directly.
+          </p>
+        </div>
+        <div className="flex flex-wrap items-center gap-2 font-mono text-[11px]">
+          <a
+            href="/api/public/summary?city=bengaluru"
+            target="_blank"
+            rel="noreferrer"
+            className="vg-btn-glass min-h-8 px-3 text-[11px]"
+          >
+            /api/public/summary ↗
+          </a>
+          <a
+            href="/api/gis/risk?city=all"
+            target="_blank"
+            rel="noreferrer"
+            className="vg-btn-glass min-h-8 px-3 text-[11px]"
+          >
+            /api/gis/risk ↗
+          </a>
+          <Link
+            href="/embed/ward/BLR-W080"
+            className="vg-btn-primary min-h-8 px-3.5 text-[11px]"
+          >
+            Live Ward Widget →
+          </Link>
+        </div>
+      </section>
     </div>
   );
 }

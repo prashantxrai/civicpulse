@@ -105,18 +105,33 @@ export async function GET(req: NextRequest) {
   }
 
   const contractors: ContractorMetric[] = [...contractorAcc.values()]
-    .map((c) => ({
-      contractor_name: c.contractor_name,
-      tickets_handled: c.tickets_handled,
-      verified_count: c.verified_count,
-      warranty_breaches: c.warranty_breaches,
-      total_budget_inr: c.total_budget_inr,
-      avg_verification_score:
+    .map((c) => {
+      const avgScore =
         c.scores.length > 0
           ? Number((c.scores.reduce((s, n) => s + n, 0) / c.scores.length).toFixed(1))
-          : null,
-    }))
-    .sort((a, b) => b.warranty_breaches - a.warranty_breaches || b.tickets_handled - a.tickets_handled);
+          : null;
+      const verifyRate = c.tickets_handled > 0 ? (c.verified_count / c.tickets_handled) * 100 : 100;
+      const baseReliability =
+        (avgScore ?? 80) * 0.45 + verifyRate * 0.25 + 30 - c.warranty_breaches * 32;
+      const reliability_score = Math.max(15, Math.min(99, Math.round(baseReliability)));
+      const bid_status: 'approved' | 'watch' | 'bid_review_required' =
+        c.warranty_breaches > 0 || reliability_score < 60
+          ? 'bid_review_required'
+          : reliability_score < 78
+            ? 'watch'
+            : 'approved';
+      return {
+        contractor_name: c.contractor_name,
+        tickets_handled: c.tickets_handled,
+        verified_count: c.verified_count,
+        warranty_breaches: c.warranty_breaches,
+        total_budget_inr: c.total_budget_inr,
+        avg_verification_score: avgScore,
+        reliability_score,
+        bid_status,
+      };
+    })
+    .sort((a, b) => b.warranty_breaches - a.warranty_breaches || (a.reliability_score ?? 100) - (b.reliability_score ?? 100));
 
   return NextResponse.json({
     city: cityParam,

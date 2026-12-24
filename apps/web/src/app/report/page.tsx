@@ -16,6 +16,7 @@ import {
 } from 'lucide-react';
 import { CivicMap } from '@/components/CivicMap';
 import { enqueueOfflineReport } from '@/components/PwaManager';
+import { VoiceBatchTools } from '@/components/VoiceBatchTools';
 import { compressImageFile } from '@/lib/imageCompress';
 import { SeverityBadge } from '@/components/StatusBadge';
 import { WhatsAppSimulator } from '@/components/WhatsAppSimulator';
@@ -338,6 +339,15 @@ export default function ReportIssuePage() {
           }}
         />
       )}
+
+      <VoiceBatchTools
+        lat={coords.lat}
+        lng={coords.lng}
+        onTranscript={(spoken) => {
+          setDescription((prev) => (prev ? `${prev} ${spoken}` : spoken));
+          if (!title.trim()) setTitle(spoken.slice(0, 72));
+        }}
+      />
 
       {mergedSuccess && (
         <div

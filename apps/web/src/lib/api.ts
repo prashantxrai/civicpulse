@@ -163,6 +163,8 @@ export interface ContractorMetric {
   warranty_breaches: number;
   total_budget_inr: number;
   avg_verification_score: number | null;
+  reliability_score?: number;
+  bid_status?: 'approved' | 'watch' | 'bid_review_required';
 }
 
 export interface AnalyticsPayload {

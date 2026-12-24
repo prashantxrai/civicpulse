@@ -38,6 +38,26 @@ export default function AuthorityDashboardPage() {
   const [assigningId, setAssigningId] = useState<string | null>(null);
   const [banner, setBanner] = useState<string | null>(null);
   const [noticeContractor, setNoticeContractor] = useState<ContractorMetric | null>(null);
+  const [escalating, setEscalating] = useState(false);
+
+  const handleRunEscalation = async () => {
+    setEscalating(true);
+    setBanner(null);
+    try {
+      if (user?.role !== 'authority') await loginDemo('authority');
+      const res = await apiFetch<{ warnings_75_pct: number; breached_100_pct: number }>(
+        '/api/cron/escalate',
+        { method: 'POST' }
+      );
+      setBanner(
+        `SLA Sweep Complete: ${res.breached_100_pct} breached (escalated to Ward Heads) · ${res.warnings_75_pct} at 75% warning.`
+      );
+    } catch (err) {
+      setBanner(err instanceof Error ? err.message : 'SLA sweep failed');
+    } finally {
+      setEscalating(false);
+    }
+  };
 
   const loadAll = useCallback(async () => {
     const [repRes, workRes, wardRes, anaRes] = await Promise.all([
@@ -174,6 +194,14 @@ export default function AuthorityDashboardPage() {
         </div>
 
         <div className="flex flex-wrap items-center gap-2 print:hidden">
+          <button
+            type="button"
+            disabled={escalating}
+            onClick={handleRunEscalation}
+            className="vg-btn-glass min-h-9 px-3.5 text-xs text-amber-200 hover:border-amber-400/45"
+          >
+            {escalating ? 'Escalating…' : 'Run SLA Escalation'}
+          </button>
           <button type="button" onClick={handleExportCsv} className="vg-btn-glass min-h-9 px-3.5 text-xs">
             <svg viewBox="0 0 24 24" className="h-3.5 w-3.5 fill-none stroke-current" strokeWidth={2}>
               <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
@@ -515,6 +543,19 @@ export default function AuthorityDashboardPage() {
                   </td>
                   <td className="py-3 text-right font-mono text-sky-300">
                     {c.avg_verification_score != null ? `${c.avg_verification_score}%` : '—'}
+                    {c.reliability_score != null && (
+                      <span
+                        className={`ml-1.5 rounded px-1.5 py-0.5 text-[10px] ${
+                          c.bid_status === 'bid_review_required'
+                            ? 'bg-rose-500/20 text-rose-300'
+                            : c.bid_status === 'watch'
+                              ? 'bg-amber-500/20 text-amber-300'
+                              : 'bg-emerald-500/20 text-emerald-300'
+                        }`}
+                      >
+                        {c.reliability_score}/100
+                      </span>
+                    )}
                   </td>
                   <td className="py-3 text-right font-mono text-slate-200">
                     ₹{c.total_budget_inr.toLocaleString('en-IN')}
