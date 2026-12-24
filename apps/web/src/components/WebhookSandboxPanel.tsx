@@ -137,7 +137,7 @@ export function WebhookSandboxPanel() {
   };
 
   return (
-    <section className="spruce-deck space-y-5 p-6">
+    <section className="spruce-deck space-y-5 p-4 sm:p-6">
       <div className="flex flex-wrap items-center justify-between gap-3 border-b border-white/14 pb-4">
         <div>
           <span className="font-mono text-[10px] uppercase tracking-[0.2em] text-[#22d3ee]">
@@ -198,7 +198,7 @@ export function WebhookSandboxPanel() {
             <option value="sat-pnq-paud">Pune Paud Rd Viaduct Pillar 48 (37.9% Crater Delta)</option>
             <option value="sat-idr-ab">Indore AB Rd BRTS Lane (31.4% Median Kerb Delta)</option>
           </select>
-          <div className="flex gap-2">
+          <div className="flex flex-wrap gap-2">
             <button
               type="button"
               disabled={busyKey === 'sat'}
@@ -237,7 +237,7 @@ export function WebhookSandboxPanel() {
             <option value="IOT-SLP-BLR-44">IOT-SLP-BLR-44 · HSR 19th Main Feeder (0.0 Amps)</option>
             <option value="IOT-WTR-PNQ-17">IOT-WTR-PNQ-17 · Pune JM Rd Trunk Main (46.8% Drop)</option>
           </select>
-          <div className="flex gap-2">
+          <div className="flex flex-wrap gap-2">
             <button
               type="button"
               disabled={busyKey === 'iot'}
@@ -270,7 +270,7 @@ export function WebhookSandboxPanel() {
             onChange={(e) => setSocialText(e.target.value)}
             className="vg-input min-h-9 text-xs"
           />
-          <div className="flex gap-2">
+          <div className="flex flex-wrap gap-2">
             <button
               type="button"
               disabled={busyKey === 'social'}
@@ -304,7 +304,7 @@ export function WebhookSandboxPanel() {
             placeholder="POTHOLE INDIRANAGAR 100FT RD"
             className="vg-input min-h-9 font-mono text-xs"
           />
-          <div className="flex gap-2">
+          <div className="flex flex-wrap gap-2">
             <button
               type="button"
               disabled={busyKey === 'sms'}

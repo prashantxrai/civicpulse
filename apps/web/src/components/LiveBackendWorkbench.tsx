@@ -297,7 +297,7 @@ export function LiveBackendWorkbench() {
       {/* Header Bar */}
       <div className="vg-panel flex flex-col justify-between gap-4 p-6 lg:flex-row lg:items-end">
         <div>
-          <div className="inline-flex flex-wrap items-center gap-2 rounded-full border border-emerald-600/25 bg-emerald-50 px-3 py-1 font-mono text-[10px] font-semibold uppercase tracking-[0.18em] text-emerald-800">
+          <div className="inline-flex flex-wrap items-center gap-2 rounded-2xl border border-emerald-600/25 bg-emerald-50 px-3 py-1.5 font-mono text-[10px] font-semibold uppercase leading-relaxed tracking-[0.16em] text-emerald-800 sm:rounded-full sm:py-1">
             <span className="h-2 w-2 animate-pulse rounded-full bg-emerald-600 shadow-[0_0_8px_#059669]" />
             Production PostgreSQL Cloud · Engineered by Prashant Rai, CSE Engineer
           </div>

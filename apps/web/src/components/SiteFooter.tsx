@@ -61,7 +61,7 @@ export function SiteFooter() {
               <strong className="text-[#22d3ee]">Prashant Rai</strong>, CSE Engineer
             </span>
           </p>
-          <p className="font-mono text-[11px] text-emerald-100/60">
+          <p className="font-mono text-[11px] text-emerald-100/85">
             Municipal AI + Spatial Digital Twin · Next.js 15 · Neon PostgreSQL ·{' '}
             {health?.gemini_vision_enabled ? 'Gemini Vision AI' : 'Edge CV'} · GeoJSON Polygons ·
             SHA-256 RTI Chain
