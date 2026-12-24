@@ -20,7 +20,7 @@ import { TurnstileWidget } from '@/components/TurnstileWidget';
 import { VoiceBatchTools } from '@/components/VoiceBatchTools';
 import { compressImageFile } from '@/lib/imageCompress';
 import { SeverityBadge } from '@/components/StatusBadge';
-import { WhatsAppSimulator } from '@/components/WhatsAppSimulator';
+
 import {
   apiFetch,
   CATEGORY_LABELS,
@@ -93,13 +93,9 @@ export default function ReportIssuePage() {
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [mergedSuccess, setMergedSuccess] = useState<string | null>(null);
-  const [showWhatsAppBot, setShowWhatsAppBot] = useState(false);
 
   useEffect(() => {
     if (typeof window === 'undefined') return;
-    if (new URLSearchParams(window.location.search).get('wa') === '1') {
-      setShowWhatsAppBot(true);
-    }
     try {
       const saved = window.sessionStorage.getItem('civicpulse_report_draft');
       if (saved) {
@@ -283,46 +279,20 @@ export default function ReportIssuePage() {
 
   return (
     <div className="mx-auto max-w-[1320px] space-y-6 px-4 pt-24 pb-24 sm:px-6 md:pb-12">
-      <div className="flex flex-col justify-between gap-4 border-b border-white/10 pb-5 lg:flex-row lg:items-end">
-        <div>
-          <span className="font-mono text-[10px] uppercase tracking-[0.2em] text-[#64d2ff]">
-            [ 01 ] Vision Triage Intake
-          </span>
-          <h1 className="mt-1.5 font-display text-3xl font-semibold text-white sm:text-4xl">
-            {t('report.heading', 'Report an issue')}
-          </h1>
-          <p className="mt-1 text-sm text-slate-400">
-            {t(
-              'report.subheading',
-              'Attach a photo and drop a pin. Vision triage scores urgency and checks nearby duplicates before filing.'
-            )}
-          </p>
-        </div>
-
-        <div className="flex flex-wrap items-center gap-2">
-          <button
-            type="button"
-            onClick={() => setShowWhatsAppBot((v) => !v)}
-            className={`vg-btn-glass min-h-8 px-3.5 text-xs ${
-              showWhatsAppBot
-                ? 'border-emerald-400/45 bg-emerald-500/20 text-emerald-200'
-                : 'text-emerald-300'
-            }`}
-          >
-            WhatsApp Cloud Intake
-          </button>
-        </div>
+      <div className="border-b border-white/10 pb-5">
+        <span className="font-mono text-[10px] uppercase tracking-[0.2em] text-[#64d2ff]">
+          [ 01 ] Vision Triage Intake
+        </span>
+        <h1 className="mt-1.5 font-display text-3xl font-semibold text-white sm:text-4xl">
+          {t('report.heading', 'Report an issue')}
+        </h1>
+        <p className="mt-1 text-sm text-slate-400">
+          {t(
+            'report.subheading',
+            'Attach a photo and drop a pin. Vision triage scores urgency and checks nearby duplicates before filing.'
+          )}
+        </p>
       </div>
-
-      {showWhatsAppBot && (
-        <WhatsAppSimulator
-          onClose={() => setShowWhatsAppBot(false)}
-          onFillForm={({ description: d, lat, lng }) => {
-            setDescription(d);
-            setCoords({ lat, lng });
-          }}
-        />
-      )}
 
       <VoiceBatchTools
         lat={coords.lat}

@@ -21,6 +21,7 @@ export async function GET() {
     '/contractors',
     '/onboarding',
     '/scorecard',
+    '/telemetry',
     '/login',
   ];
 

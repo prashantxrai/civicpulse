@@ -12,12 +12,8 @@ import {
   SlidersHorizontal,
   ThumbsUp,
 } from 'lucide-react';
-import { AnimatedCounter } from '@/components/AnimatedCounter';
-import { CityCorridorMarquee } from '@/components/CityCorridorMarquee';
 import { CivicFlythrough } from '@/components/CivicFlythrough';
 import { CivicMap } from '@/components/CivicMap';
-import { ClosingStageBanner } from '@/components/ClosingStageBanner';
-import { LiveBackendWorkbench } from '@/components/LiveBackendWorkbench';
 import { SeverityBadge, StatusBadge } from '@/components/StatusBadge';
 import {
   apiFetch,
@@ -123,7 +119,6 @@ export default function HomePage() {
 
   return (
     <div className="min-h-screen bg-[#150b04]">
-      {/* ACT 1: 5-STAGE 3D CORRIDOR TO OVERHEAD CITY FLYTHROUGH */}
       <CivicFlythrough
         activeCity={activeCity}
         onSelectCity={handleCityChange}
@@ -131,30 +126,47 @@ export default function HomePage() {
         wardsCount={wards.length}
       />
 
-      {/* ACT 2: CORRIDOR MARQUEE + TELEMETRY & ROI STRIP */}
-      <CityCorridorMarquee />
-
-      <section
-        id="how-it-works"
-        className="mx-auto max-w-[1440px] scroll-mt-20 space-y-5 px-5 py-16 sm:px-8"
-      >
-        <div className="flex flex-wrap items-end justify-between gap-4">
-          <div>
-            <span className="font-mono text-[11px] uppercase tracking-[0.18em] text-[#e8b48a]">
-              [ 02 ] Live Municipal Telemetry · {cityConfig.name} ({cityConfig.authority})
+      {/* COMPACT LIVE CITY STRIP ABOVE GIS STAGE */}
+      <section className="mx-auto max-w-[1440px] px-5 pt-8 pb-5 sm:px-8">
+        <div className="copper-surface flex flex-wrap items-center justify-between gap-4 px-5 py-4">
+          <div className="flex flex-wrap items-center gap-3">
+            <span className="inline-flex items-center gap-2 font-mono text-[11px] uppercase tracking-[0.16em] text-[#e8b48a]">
+              <span className="radar-dot h-2 w-2 rounded-full bg-[#30d158]" />
+              {cityConfig.name} ({cityConfig.authority}) · {hotspots.length} Hotspots
             </span>
-            <h2 className="mt-2 font-display text-2xl font-extrabold uppercase text-white sm:text-3xl">
-              REAL-TIME ROI &amp; <span className="text-[#e8b48a]">WARRANTY AUDITS</span>
-            </h2>
+            <span className="hidden h-4 w-px bg-white/15 sm:inline-block" />
+            <div className="flex flex-wrap items-center gap-1.5 font-mono text-xs text-white/80">
+              <span>
+                <strong className="text-white">{summary?.open_reports ?? 0}</strong> open
+              </span>
+              <span>·</span>
+              <span>
+                <strong className="text-[#ff453a]">{summary?.urgent_open ?? 0}</strong> urgent
+              </span>
+              <span>·</span>
+              <span>
+                <strong className="text-[#e8b48a]">
+                  ₹{(analytics?.roi?.truck_rolls_saved_inr ?? 0).toLocaleString('en-IN')}
+                </strong>{' '}
+                saved
+              </span>
+              <span>·</span>
+              <span>
+                <strong className="text-[#30d158]">
+                  ₹{(analytics?.roi?.frozen_payouts_inr ?? 0).toLocaleString('en-IN')}
+                </strong>{' '}
+                escrow frozen
+              </span>
+            </div>
           </div>
 
-          <div className="flex flex-wrap items-center gap-1.5" role="group" aria-label="Switch telemetry city">
+          <div className="flex flex-wrap items-center gap-1.5" role="group" aria-label="Switch active city map">
             {CITIES.map((c) => (
               <button
                 key={c.id}
                 type="button"
                 onClick={() => handleCityChange(c.id)}
-                className={`cursor-pointer rounded-full px-3.5 py-1.5 text-xs font-semibold transition ${
+                className={`cursor-pointer rounded-full px-3 py-1 text-xs font-semibold transition ${
                   activeCity === c.id
                     ? 'bg-[#e8b48a] text-[#2a1406]'
                     : 'border border-[#e8b48a]/25 bg-white/[0.04] text-white/75 hover:border-[#e8b48a]/60 hover:text-white'
@@ -165,49 +177,12 @@ export default function HomePage() {
             ))}
           </div>
         </div>
-
-        <div className="copper-surface grid grid-cols-2 divide-y divide-[#e8b48a]/15 md:grid-cols-4 md:divide-x md:divide-y-0">
-          <div className="px-6 py-5">
-            <p className="text-xs text-white/60">Open civic issues</p>
-            <p className="mt-1 font-mono text-3xl font-semibold text-white">
-              <AnimatedCounter value={summary?.open_reports} />
-            </p>
-            <p className="mt-0.5 text-xs text-white/55">
-              {summary?.unassigned_queue ?? 0} awaiting field dispatch
-            </p>
-          </div>
-          <div className="px-6 py-5">
-            <p className="text-xs text-white/60">Urgent hazards</p>
-            <p className="mt-1 font-mono text-3xl font-semibold text-[#ff453a]">
-              <AnimatedCounter value={summary?.urgent_open} />
-            </p>
-            <p className="mt-0.5 text-xs text-white/55">Under 12h SLA escalation</p>
-          </div>
-          <div className="px-6 py-5">
-            <p className="text-xs text-white/60">Duplicate dispatches avoided</p>
-            <p className="mt-1 font-mono text-3xl font-semibold text-[#e8b48a]">
-              ₹{(analytics?.roi?.truck_rolls_saved_inr ?? 0).toLocaleString('en-IN')}
-            </p>
-            <p className="mt-0.5 text-xs text-white/55">
-              {analytics?.roi?.duplicates_prevented ?? 0} clustered across {wards.length || 8} wards
-            </p>
-          </div>
-          <div className="px-6 py-5">
-            <p className="text-xs text-white/60">Warranty escrow holds</p>
-            <p className="mt-1 font-mono text-3xl font-semibold text-[#30d158]">
-              ₹{(analytics?.roi?.frozen_payouts_inr ?? 0).toLocaleString('en-IN')}
-            </p>
-            <p className="mt-0.5 text-xs text-white/55">
-              {analytics?.roi?.warranty_breaches ?? 0} repeat-defect freeze alert(s)
-            </p>
-          </div>
-        </div>
       </section>
 
-      {/* ACT 3: FULL-BLEED INTERACTIVE LIVE GIS MAP STAGE */}
+      {/* INTERACTIVE LIVE GIS MAP STAGE */}
       <section
         id="live-map"
-        className="relative h-[min(92dvh,880px)] min-h-[700px] w-full scroll-mt-0 overflow-hidden border-y border-[#e8b48a]/18"
+        className="relative h-[min(86dvh,840px)] min-h-[640px] w-full scroll-mt-20 overflow-hidden border-y border-[#e8b48a]/18"
       >
         <div className="fullbleed-map absolute inset-0">
           <CivicMap
@@ -223,22 +198,6 @@ export default function HomePage() {
             heightClass="h-full"
             roundedClass="rounded-none border-0"
           />
-        </div>
-
-        {/* Top-Right Copper GIS Telemetry HUD Strip */}
-        <div className="copper-glass pointer-events-auto absolute top-20 right-16 z-20 hidden w-fit items-center gap-4 rounded-full px-4 py-2 text-xs lg:flex">
-          <span className="inline-flex items-center gap-2 font-mono text-[11px] text-white/90">
-            <span className="radar-dot h-2 w-2 rounded-full bg-[#30d158]" />
-            {cityConfig.authority} LIVE GIS
-          </span>
-          <span className="h-3.5 w-px bg-[#e8b48a]/25" />
-          <span className="font-mono text-[11px] text-[#e8b48a]">
-            {hotspots.length} DBSCAN clusters
-          </span>
-          <span className="h-3.5 w-px bg-[#e8b48a]/25" />
-          <span className="font-mono text-[11px] text-white/80">
-            Avg urgency {summary?.avg_urgency ?? 0}/100
-          </span>
         </div>
 
         {/* Floating Copper Glass Issue & Hotspot Sheet */}
@@ -510,18 +469,15 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* LIVE FULL-STACK PROTOTYPE WORKBENCH & REAL API DIAGNOSTICS */}
-      <LiveBackendWorkbench />
-
-      {/* ACT 4: TRACKED COMMUNITY REPORTS LEDGER GRID */}
+      {/* TRACKED COMMUNITY REPORTS LEDGER GRID */}
       <section
         id="reports-feed"
-        className="mx-auto max-w-[1440px] scroll-mt-20 space-y-6 px-5 pt-20 pb-24 sm:px-8 md:pb-16"
+        className="mx-auto max-w-[1440px] scroll-mt-20 space-y-6 px-5 pt-16 pb-24 sm:px-8 md:pb-16"
       >
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div>
             <span className="font-mono text-[11px] uppercase tracking-[0.18em] text-[#e8b48a]">
-              [ 03 ] Verified Field Ledger
+              [ 02 ] Verified Field Ledger
             </span>
             <h2 className="mt-2 font-display text-3xl font-extrabold uppercase text-white">
               TRACKED <span className="text-[#e8b48a]">INCIDENTS</span> &amp; PROOF
@@ -627,9 +583,6 @@ export default function HomePage() {
           })}
         </div>
       </section>
-
-      {/* ACT 5: CLOSING ARCHITECTURAL OVERHEAD STAGE */}
-      <ClosingStageBanner />
     </div>
   );
 }

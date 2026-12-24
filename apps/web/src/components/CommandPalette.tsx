@@ -85,10 +85,10 @@ export function CommandPalette() {
       {
         id: 'nav-wa',
         group: 'Navigate',
-        label: 'WhatsApp Cloud Intake',
-        subtitle: 'Open Meta Cloud API webhook console on /report?wa=1',
+        label: 'Webhook & WhatsApp Sandbox',
+        subtitle: 'Test Satellite CV, IoT drains, 2G SMS & Meta WhatsApp intake on /telemetry',
         icon: <MessageSquare className="h-4 w-4 text-emerald-400" />,
-        action: () => go('/report?wa=1'),
+        action: () => go('/telemetry'),
       },
       {
         id: 'nav-dashboard',
@@ -109,8 +109,8 @@ export function CommandPalette() {
       {
         id: 'nav-scorecard',
         group: 'Navigate',
-        label: 'Public Ward Scorecard & ROI Model',
-        subtitle: 'Transparency leaderboard & B2G municipal savings model',
+        label: 'Public Ward Scorecard',
+        subtitle: 'Multi-city ward transparency leaderboard & civic index',
         icon: <Award className="h-4 w-4 text-[#e8b48a]" />,
         action: () => go('/scorecard'),
       },
@@ -125,18 +125,18 @@ export function CommandPalette() {
       {
         id: 'nav-onboarding',
         group: 'Navigate',
-        label: 'City GeoJSON Onboarding & SaaS Billing Studio',
-        subtitle: 'Upload ward polygons, meter usage & generate GST tax invoices',
+        label: 'City GeoJSON Onboarding, SaaS Billing & ROI',
+        subtitle: 'Upload ward polygons, generate GST invoices & simulate municipal ROI',
         icon: <Globe2 className="h-4 w-4 text-sky-400" />,
         action: () => go('/onboarding'),
       },
       {
         id: 'nav-workbench',
         group: 'Navigate',
-        label: 'Cloud Infrastructure & Telemetry',
-        subtitle: 'Run live HTTP probes across Postgres, AI & audit ledger',
+        label: 'System Telemetry & Webhook Sandbox',
+        subtitle: 'Run live HTTP probes across Postgres, AI & external sensor webhooks',
         icon: <Terminal className="h-4 w-4 text-emerald-400" />,
-        action: () => go('/#live-workbench'),
+        action: () => go('/telemetry'),
       },
       {
         id: 'nav-login',

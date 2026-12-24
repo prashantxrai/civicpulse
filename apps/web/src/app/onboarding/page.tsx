@@ -12,7 +12,8 @@ import {
   Sparkles,
 } from 'lucide-react';
 import { CivicMap } from '@/components/CivicMap';
-import { apiFetch, type WardMetrics } from '@/lib/api';
+import { InvestorRoiSimulator } from '@/components/InvestorRoiSimulator';
+import { apiFetch, type AnalyticsPayload, type WardMetrics } from '@/lib/api';
 import { useAuth } from '@/lib/auth';
 
 interface TenantItem {
@@ -99,6 +100,7 @@ export default function CityOnboardingAndBillingPage() {
 
   // Billing state
   const [billing, setBilling] = useState<SaasBillingInfo | null>(null);
+  const [analytics, setAnalytics] = useState<AnalyticsPayload | null>(null);
   const [selectedPlan, setSelectedPlan] = useState<'pilot' | 'metro' | 'state_grid'>('metro');
   const [wardCount, setWardCount] = useState(24);
   const [billingCycle, setBillingCycle] = useState<'monthly' | 'annual'>('annual');
@@ -106,13 +108,15 @@ export default function CityOnboardingAndBillingPage() {
   const [quote, setQuote] = useState<CheckoutQuote | null>(null);
 
   const loadInitial = useCallback(async () => {
-    const [tenRes, billRes] = await Promise.all([
+    const [tenRes, billRes, anaRes] = await Promise.all([
       apiFetch<{ tenants: TenantItem[]; sample_geojson: unknown }>('/api/tenants/onboard'),
       apiFetch<SaasBillingInfo>('/api/saas/billing'),
+      apiFetch<AnalyticsPayload>('/api/gis/analytics?city=all').catch(() => null),
     ]);
     setTenants(tenRes.tenants);
     setGeojsonText(JSON.stringify(tenRes.sample_geojson, null, 2));
     setBilling(billRes);
+    if (anaRes) setAnalytics(anaRes);
   }, []);
 
   useEffect(() => {
@@ -567,6 +571,9 @@ export default function CityOnboardingAndBillingPage() {
           )}
         </section>
       )}
+
+      {/* B2G Scale & Taxpayer ROI Model */}
+      <InvestorRoiSimulator analytics={analytics} />
     </div>
   );
 }

@@ -70,9 +70,9 @@ export function SiteFooter() {
 
         {/* Live Module & API Quick Links */}
         <div className="flex flex-wrap items-center gap-x-5 gap-y-2 font-medium text-white/75">
-          <Link href="/#live-workbench" className="inline-flex items-center gap-1 transition hover:text-[#e8b48a]">
+          <Link href="/telemetry" className="inline-flex items-center gap-1 transition hover:text-[#e8b48a]">
             <Terminal className="h-3.5 w-3.5 text-[#e8b48a]" />
-            Backend Console
+            System Telemetry
           </Link>
           <Link href="/report" className="transition hover:text-[#e8b48a]">
             AI Reporter
@@ -107,7 +107,7 @@ export function SiteFooter() {
             rel="noreferrer"
             className="inline-flex items-center gap-1 font-mono text-[11px] text-[#e8b48a] transition hover:underline"
           >
-            /api/telemetry
+            Telemetry JSON
             <ExternalLink className="h-3 w-3" />
           </a>
           <a

@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import {
@@ -9,6 +9,8 @@ import {
   Building2,
   Camera,
   CheckCheck,
+  ChevronDown,
+  Cpu,
   Globe2,
   HardHat,
   LogIn,
@@ -22,14 +24,26 @@ import { apiFetch, formatRelativeTime } from '@/lib/api';
 import { useAuth } from '@/lib/auth';
 import { LOCALE_OPTIONS, useI18n, type LocaleCode } from '@/lib/i18n';
 
-const NAV_ITEMS = [
+const PRIMARY_NAV_ITEMS = [
   { href: '/', key: 'nav.maps', label: 'Maps', icon: MapIcon },
   { href: '/report', key: 'nav.report', label: 'Report', icon: Camera },
+  { href: '/scorecard', key: 'nav.scorecard', label: 'Scorecard', icon: Award },
+];
+
+const OPERATIONS_NAV_ITEMS = [
   { href: '/dashboard', key: 'nav.authority', label: 'Authority', icon: Building2 },
   { href: '/field', key: 'nav.field', label: 'Field', icon: HardHat },
   { href: '/contractors', key: 'nav.contractors', label: 'Contractors', icon: ShieldCheck },
   { href: '/onboarding', key: 'nav.saas', label: 'City SaaS', icon: Globe2 },
+  { href: '/telemetry', key: 'nav.telemetry', label: 'System Telemetry', icon: Cpu },
+];
+
+const MOBILE_NAV_ITEMS = [
+  { href: '/', key: 'nav.maps', label: 'Maps', icon: MapIcon },
+  { href: '/report', key: 'nav.report', label: 'Report', icon: Camera },
   { href: '/scorecard', key: 'nav.scorecard', label: 'Scorecard', icon: Award },
+  { href: '/dashboard', key: 'nav.authority', label: 'Authority', icon: Building2 },
+  { href: '/field', key: 'nav.field', label: 'Field', icon: HardHat },
 ];
 
 export function Navbar() {
@@ -38,7 +52,33 @@ export function Navbar() {
     useAuth();
   const { locale, setLocale, t } = useI18n();
   const [notifOpen, setNotifOpen] = useState(false);
+  const [opsOpen, setOpsOpen] = useState(false);
+  const opsMenuRef = useRef<HTMLDivElement | null>(null);
   const [pushStatus, setPushStatus] = useState<'idle' | 'enabled' | 'unsupported'>('idle');
+
+  const isOpsRouteActive = OPERATIONS_NAV_ITEMS.some((item) => pathname === item.href);
+
+  useEffect(() => {
+    setOpsOpen(false);
+  }, [pathname]);
+
+  useEffect(() => {
+    if (!opsOpen) return;
+    const onPointerDown = (e: MouseEvent) => {
+      if (opsMenuRef.current && !opsMenuRef.current.contains(e.target as Node)) {
+        setOpsOpen(false);
+      }
+    };
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setOpsOpen(false);
+    };
+    window.addEventListener('mousedown', onPointerDown);
+    window.addEventListener('keydown', onKeyDown);
+    return () => {
+      window.removeEventListener('mousedown', onPointerDown);
+      window.removeEventListener('keydown', onKeyDown);
+    };
+  }, [opsOpen]);
 
   const handleEnablePush = async () => {
     try {
@@ -83,8 +123,8 @@ export function Navbar() {
               <span className="text-[#e8b48a]">PULSE</span>
             </Link>
 
-            <nav aria-label="Primary navigation" className="hidden items-center gap-5 md:flex">
-              {NAV_ITEMS.map((item) => {
+            <nav aria-label="Primary navigation" className="hidden items-center gap-6 md:flex">
+              {PRIMARY_NAV_ITEMS.map((item) => {
                 const active = pathname === item.href;
                 return (
                   <Link
@@ -104,6 +144,60 @@ export function Navbar() {
                   </Link>
                 );
               })}
+
+              {/* Consolidated Operations Dropdown */}
+              <div ref={opsMenuRef} className="relative">
+                <button
+                  type="button"
+                  aria-expanded={opsOpen}
+                  aria-haspopup="menu"
+                  onClick={() => setOpsOpen((v) => !v)}
+                  className={`relative inline-flex cursor-pointer items-center gap-1 py-1 text-[13.5px] font-medium whitespace-nowrap transition ${
+                    isOpsRouteActive || opsOpen
+                      ? 'text-[#e8b48a]'
+                      : 'text-white/80 hover:text-white'
+                  }`}
+                >
+                  <span>Operations</span>
+                  <ChevronDown
+                    className={`h-3.5 w-3.5 transition-transform ${opsOpen ? 'rotate-180' : ''}`}
+                  />
+                  {isOpsRouteActive && (
+                    <span
+                      aria-hidden="true"
+                      className="absolute inset-x-0 -bottom-0.5 h-[2px] rounded-full bg-[#e8b48a]"
+                    />
+                  )}
+                </button>
+
+                {opsOpen && (
+                  <div
+                    role="menu"
+                    className="vg-panel-strong absolute left-0 mt-3 w-56 overflow-hidden py-1.5"
+                  >
+                    {OPERATIONS_NAV_ITEMS.map((item) => {
+                      const Icon = item.icon;
+                      const active = pathname === item.href;
+                      return (
+                        <Link
+                          key={item.href}
+                          role="menuitem"
+                          href={item.href}
+                          onClick={() => setOpsOpen(false)}
+                          className={`flex items-center gap-2.5 px-4 py-2.5 text-xs font-medium transition ${
+                            active
+                              ? 'bg-[#e8b48a]/15 text-[#e8b48a]'
+                              : 'text-slate-200 hover:bg-white/[0.06] hover:text-white'
+                          }`}
+                        >
+                          <Icon className="h-3.5 w-3.5 shrink-0 opacity-85" />
+                          <span>{t(item.key, item.label)}</span>
+                        </Link>
+                      );
+                    })}
+                  </div>
+                )}
+              </div>
             </nav>
           </div>
 
@@ -280,7 +374,7 @@ export function Navbar() {
         aria-label="Mobile navigation"
         className="vg-pill fixed inset-x-4 bottom-4 z-50 grid grid-cols-5 p-1.5 md:hidden"
       >
-        {NAV_ITEMS.slice(0, 5).map((item) => {
+        {MOBILE_NAV_ITEMS.map((item) => {
           const Icon = item.icon;
           const active = pathname === item.href;
           return (

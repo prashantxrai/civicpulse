@@ -493,15 +493,19 @@ await test('GovTech & B2G SaaS: CPGRAMS Sync, City GeoJSON Onboarding, SaaS Bill
   assert(conData.contractors?.length >= 5 && conData.work_orders?.length >= 10, 'Invalid contractor portal payload');
 });
 
-await test('Observability, Pagination, SEO (/robots.txt, /sitemap.xml), Telemetry & /profile serve cleanly', async () => {
-  const [telRes, pagRes, robRes, sitRes, profRes] = await Promise.all([
+await test('Observability, Pagination, SEO (/robots.txt, /sitemap.xml), /telemetry & /profile serve cleanly', async () => {
+  const [telRes, telPageRes, pagRes, robRes, sitRes, profRes] = await Promise.all([
     netFetch(`${BASE}/api/telemetry`),
+    netFetch(`${BASE}/telemetry`),
     netFetch(`${BASE}/api/reports?limit=5&offset=0`),
     netFetch(`${BASE}/robots.txt`),
     netFetch(`${BASE}/sitemap.xml`),
     netFetch(`${BASE}/profile`),
   ]);
-  assert(telRes.ok && pagRes.ok && robRes.ok && sitRes.ok && profRes.ok, 'Telemetry/SEO/Pagination failed');
+  assert(
+    telRes.ok && telPageRes.ok && pagRes.ok && robRes.ok && sitRes.ok && profRes.ok,
+    'Telemetry/SEO/Pagination failed'
+  );
   const tel = await telRes.json();
   const pag = await pagRes.json();
   assert(tel.ok === true && tel.cron_schedule.includes('0 6 * * *'), 'Missing cron telemetry');

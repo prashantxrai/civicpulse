@@ -2,8 +2,8 @@
 
 import React, { useCallback, useEffect, useState } from 'react';
 import Link from 'next/link';
-import { Award, CheckCircle2, ShieldAlert, TrendingUp } from 'lucide-react';
-import { InvestorRoiSimulator } from '@/components/InvestorRoiSimulator';
+import { Award } from 'lucide-react';
+
 import { apiFetch, type AnalyticsPayload, type WardMetrics } from '@/lib/api';
 import { CITIES, type CityId } from '@/lib/cities';
 
@@ -113,18 +113,26 @@ export default function PublicScorecardPage() {
 
       {/* Ranked Wards + Contractor Public Ledger */}
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
-        <section className="vg-panel p-6 lg:col-span-6">
-          <div className="flex items-center justify-between border-b border-white/10 pb-3">
+        <section className="vg-panel p-6 lg:col-span-12">
+          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-white/10 pb-3">
             <h2 className="inline-flex items-center gap-2 text-base font-semibold text-white">
               <Award className="h-4 w-4 text-[#e8b48a]" />
               Ward Transparency Rankings
             </h2>
-            <span className="font-mono text-xs text-slate-400">
-              {loading ? 'Updating…' : `${rankedWards.length} wards scored`}
-            </span>
+            <div className="flex items-center gap-3">
+              <span className="font-mono text-xs text-slate-400">
+                {loading ? 'Updating…' : `${rankedWards.length} wards scored`}
+              </span>
+              <Link
+                href="/contractors"
+                className="vg-btn-glass min-h-8 px-3 font-mono text-xs text-[#e8b48a]"
+              >
+                Contractor Escrow Ledger →
+              </Link>
+            </div>
           </div>
 
-          <div className="mt-4 space-y-2.5">
+          <div className="mt-4 grid grid-cols-1 gap-3 md:grid-cols-2">
             {rankedWards.map((w, idx) => (
               <div
                 key={w.id}
@@ -164,52 +172,10 @@ export default function PublicScorecardPage() {
             ))}
           </div>
         </section>
-
-        <section className="vg-panel p-6 lg:col-span-6">
-          <div className="flex items-center justify-between border-b border-white/10 pb-3">
-            <h2 className="inline-flex items-center gap-2 text-base font-semibold text-white">
-              <TrendingUp className="h-4 w-4 text-sky-400" />
-              Public Contractor Warranty Standings
-            </h2>
-            <Link href="/dashboard" className="font-mono text-xs text-[#e8b48a] hover:underline">
-              Authority Notices →
-            </Link>
-          </div>
-
-          <div className="mt-4 space-y-2.5">
-            {(analytics?.contractors || []).map((c) => (
-              <div
-                key={c.contractor_name}
-                className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-white/10 bg-white/[0.03] px-4 py-3"
-              >
-                <div>
-                  <p className="text-sm font-semibold text-white">{c.contractor_name}</p>
-                  <p className="mt-0.5 font-mono text-[11px] text-slate-400">
-                    {c.tickets_handled} jobs · {c.verified_count} AI-verified · ₹
-                    {c.total_budget_inr.toLocaleString('en-IN')} contract value
-                  </p>
-                </div>
-                <div className="flex items-center gap-2">
-                  {c.warranty_breaches > 0 ? (
-                    <span className="inline-flex items-center gap-1 rounded-full border border-rose-400/35 bg-rose-500/15 px-3 py-1 text-[11px] font-semibold text-rose-200">
-                      <ShieldAlert className="h-3.5 w-3.5" />
-                      {c.warranty_breaches} Breach · Escrow Hold
-                    </span>
-                  ) : (
-                    <span className="inline-flex items-center gap-1 rounded-full border border-emerald-400/30 bg-emerald-500/15 px-3 py-1 text-[11px] font-semibold text-emerald-200">
-                      <CheckCircle2 className="h-3.5 w-3.5" />
-                      Compliant
-                    </span>
-                  )}
-                </div>
-              </div>
-            ))}
-          </div>
-        </section>
       </div>
 
       {/* Investor Municipal ROI Simulator */}
-      <InvestorRoiSimulator analytics={analytics} />
+
 
       {/* Open Municipal Data API & Embeddable Ward Widget Bar */}
       <section className="copper-surface flex flex-col justify-between gap-4 p-5 sm:flex-row sm:items-center">

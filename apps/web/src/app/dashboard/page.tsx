@@ -6,7 +6,6 @@ import { FileWarning, ShieldCheck } from 'lucide-react';
 import { AnimatedCounter } from '@/components/AnimatedCounter';
 import { CommandIntelligenceHub } from '@/components/CommandIntelligenceHub';
 import { EscrowNoticeModal } from '@/components/EscrowNoticeModal';
-import { InvestorRoiSimulator } from '@/components/InvestorRoiSimulator';
 import { SeverityBadge, StatusBadge } from '@/components/StatusBadge';
 import {
   apiFetch,
@@ -512,96 +511,42 @@ export default function AuthorityDashboardPage() {
         </div>
       </section>
 
-      {/* Contractor Warranty & Accountability Ledger */}
-      <section className="vg-panel p-6">
-        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-white/10 pb-3">
-          <div>
-            <h2 className="text-base font-semibold text-white">
-              Contractor warranty &amp; accountability ledger
+      {/* Focused Warranty Breach Summary Linking to Centralized Contractor Portal */}
+      <section className="vg-panel flex flex-wrap items-center justify-between gap-4 p-5">
+        <div className="space-y-1">
+          <div className="flex flex-wrap items-center gap-2">
+            <h2 className="text-sm font-semibold text-white">
+              Contractor Warranty &amp; Escrow Enforcement
             </h2>
-            <p className="text-xs text-slate-400">
-              Any repeat defect within 45 m inside a 180-day SLA automatically freezes contractor escrow release.
-            </p>
+            <span className="vg-pill px-2.5 py-0.5 font-mono text-[11px] text-slate-300">
+              {analytics?.contractors?.length ?? 0} empaneled vendors
+            </span>
           </div>
-          <span className="vg-pill px-3 py-1 font-mono text-xs text-slate-300">
-            {analytics?.contractors?.length ?? 0} empaneled vendors
-          </span>
+          <p className="text-xs text-slate-400">
+            Repeat failures within 45 m inside 180-day SLA freeze contractor escrow automatically. Manage work orders, BOQ sign-offs, and warranty holds in the Contractor Portal.
+          </p>
         </div>
 
-        <div className="mt-3 overflow-x-auto">
-          <table className="w-full text-left text-xs">
-            <thead className="border-b border-white/10 text-slate-400">
-              <tr>
-                <th className="pb-2.5 font-medium">Contractor</th>
-                <th className="pb-2.5 text-right font-medium">Tickets</th>
-                <th className="pb-2.5 text-right font-medium">Verified</th>
-                <th className="pb-2.5 text-right font-medium">Warranty Breaches</th>
-                <th className="pb-2.5 text-right font-medium">AI Proof Score</th>
-                <th className="pb-2.5 text-right font-medium">Audited Budget</th>
-                <th className="pb-2.5 text-right font-medium">Standing</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-white/8">
-              {(analytics?.contractors || []).map((c) => (
-                <tr key={c.contractor_name} className="hover:bg-white/[0.03]">
-                  <td className="py-3 font-medium text-white">{c.contractor_name}</td>
-                  <td className="py-3 text-right font-mono text-slate-200">{c.tickets_handled}</td>
-                  <td className="py-3 text-right font-mono text-emerald-400">{c.verified_count}</td>
-                  <td className="py-3 text-right font-mono">
-                    {c.warranty_breaches > 0 ? (
-                      <span className="rounded-full bg-rose-500/20 px-2 py-0.5 text-rose-300">
-                        {c.warranty_breaches} Breach
-                      </span>
-                    ) : (
-                      <span className="text-slate-500">0</span>
-                    )}
-                  </td>
-                  <td className="py-3 text-right font-mono text-sky-300">
-                    {c.avg_verification_score != null ? `${c.avg_verification_score}%` : '—'}
-                    {c.reliability_score != null && (
-                      <span
-                        className={`ml-1.5 rounded px-1.5 py-0.5 text-[10px] ${
-                          c.bid_status === 'bid_review_required'
-                            ? 'bg-rose-500/20 text-rose-300'
-                            : c.bid_status === 'watch'
-                              ? 'bg-amber-500/20 text-amber-300'
-                              : 'bg-emerald-500/20 text-emerald-300'
-                        }`}
-                      >
-                        {c.reliability_score}/100
-                      </span>
-                    )}
-                  </td>
-                  <td className="py-3 text-right font-mono text-slate-200">
-                    ₹{c.total_budget_inr.toLocaleString('en-IN')}
-                  </td>
-                  <td className="py-3 text-right">
-                    {c.warranty_breaches > 0 ? (
-                      <div className="inline-flex items-center justify-end gap-2">
-                        <button
-                          type="button"
-                          onClick={() => setNoticeContractor(c)}
-                          className="inline-flex cursor-pointer items-center gap-1 rounded-full border border-rose-400/45 bg-rose-500/20 px-2.5 py-0.5 text-[11px] font-medium text-rose-100 transition hover:bg-rose-500/35"
-                        >
-                          <FileWarning className="h-3 w-3" />
-                          Escrow Notice
-                        </button>
-                      </div>
-                    ) : (
-                      <span className="rounded-full border border-emerald-400/30 bg-emerald-500/15 px-2.5 py-0.5 text-[11px] font-medium text-emerald-200">
-                        Compliant
-                      </span>
-                    )}
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
+        <div className="flex flex-wrap items-center gap-2">
+          {(analytics?.contractors || [])
+            .filter((c) => c.warranty_breaches > 0)
+            .slice(0, 2)
+            .map((c) => (
+              <button
+                key={c.contractor_name}
+                type="button"
+                onClick={() => setNoticeContractor(c)}
+                className="inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-rose-400/45 bg-rose-500/20 px-3 py-1.5 text-xs font-medium text-rose-100 transition hover:bg-rose-500/35"
+              >
+                <FileWarning className="h-3.5 w-3.5" />
+                Escrow Notice: {c.contractor_name.split(' ')[0]} ({c.warranty_breaches})
+              </button>
+            ))}
+          <Link href="/contractors" className="vg-btn-primary text-xs">
+            Open Contractor Portal →
+          </Link>
         </div>
       </section>
-
-      {/* Interactive B2G Scale & Taxpayer ROI Simulator */}
-      <InvestorRoiSimulator analytics={analytics} />
 
       {noticeContractor && (
         <EscrowNoticeModal

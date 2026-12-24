@@ -7,10 +7,7 @@ import {
   Building2,
   Download,
   FileCheck2,
-  MessageSquareText,
-  Radio,
   RefreshCw,
-  Satellite,
   Send,
   ShieldCheck,
   Sparkles,
@@ -95,7 +92,7 @@ export function CommandIntelligenceHub({
   ensureAuthority: () => Promise<void>;
   onTicketCreated: (bannerMsg: string) => void;
 }) {
-  const [activeTab, setActiveTab] = useState<'ai' | 'sensing' | 'interop'>('ai');
+  const [activeTab, setActiveTab] = useState<'ai' | 'interop'>('ai');
 
   // Copilot + Brief + Budget state
   const [question, setQuestion] = useState(COPILOT_PROMPTS[0]);
@@ -104,16 +101,6 @@ export function CommandIntelligenceHub({
   const [briefMarkdown, setBriefMarkdown] = useState<string | null>(null);
   const [briefOpen, setBriefOpen] = useState(false);
   const [budget, setBudget] = useState<BudgetForecastPayload | null>(null);
-
-  // Sensing & SMS state
-  const [corridorId, setCorridorId] = useState('sat-blr-orr');
-  const [sensorId, setSensorId] = useState('IOT-SWD-BLR-09');
-  const [socialText, setSocialText] = useState(
-    'Massive water pipeline burst flooding ITPL Main Road near Hoodi Circle in Whitefield since morning #BWSSB'
-  );
-  const [smsText, setSmsText] = useState('MANHOLE INDIRANAGAR CMH METRO');
-  const [sensingResult, setSensingResult] = useState<string | null>(null);
-  const [sensingBusy, setSensingBusy] = useState<string | null>(null);
 
   // Audit + CPGRAMS + Crew GPS state
   const [ledger, setLedger] = useState<AuditLedgerPayload | null>(null);
@@ -164,122 +151,6 @@ export function CommandIntelligenceHub({
     setBriefOpen(true);
   };
 
-  const triggerSatelliteScan = async (commit: boolean) => {
-    setSensingBusy('sat');
-    try {
-      if (commit) await ensureAuthority();
-      const res = await apiFetch<{
-        mode: string;
-        report?: { ticket_code: string; ward_name: string };
-        corridor?: { title: string; surface_delta_pct: number };
-        matched_ward?: { name: string };
-      }>('/api/sensing/imagery-scan', {
-        method: 'POST',
-        body: JSON.stringify({ corridor_id: corridorId, commit }),
-      });
-      if (res.mode === 'committed' && res.report) {
-        const msg = `Satellite/Dashcam CV opened ${res.report.ticket_code} in ${res.report.ward_name}.`;
-        setSensingResult(msg);
-        onTicketCreated(msg);
-        loadTelemetry();
-      } else {
-        setSensingResult(
-          `Imagery Preview: ${res.corridor?.title} (${res.corridor?.surface_delta_pct}% surface delta in ${res.matched_ward?.name}).`
-        );
-      }
-    } catch (err) {
-      setSensingResult(err instanceof Error ? err.message : 'Imagery scan failed');
-    } finally {
-      setSensingBusy(null);
-    }
-  };
-
-  const triggerIotIngest = async (commit: boolean) => {
-    setSensingBusy('iot');
-    try {
-      if (commit) await ensureAuthority();
-      const res = await apiFetch<{
-        mode: string;
-        report?: { ticket_code: string; ward_name: string };
-        sensor?: { label: string; unit: string };
-        reading_value?: number;
-      }>('/api/iot/ingest', {
-        method: 'POST',
-        body: JSON.stringify({ sensor_id: sensorId, commit }),
-      });
-      if (res.mode === 'committed' && res.report) {
-        const msg = `IoT Telemetry Gateway opened ${res.report.ticket_code} in ${res.report.ward_name}.`;
-        setSensingResult(msg);
-        onTicketCreated(msg);
-        loadTelemetry();
-      } else {
-        setSensingResult(
-          `IoT Preview: ${res.sensor?.label} breached threshold at ${res.reading_value} ${res.sensor?.unit}.`
-        );
-      }
-    } catch (err) {
-      setSensingResult(err instanceof Error ? err.message : 'IoT ingest failed');
-    } finally {
-      setSensingBusy(null);
-    }
-  };
-
-  const triggerSocialParse = async (commit: boolean) => {
-    setSensingBusy('social');
-    try {
-      if (commit) await ensureAuthority();
-      const res = await apiFetch<{
-        mode: string;
-        report?: { ticket_code: string; ward_name: string };
-        recommended_action?: string;
-      }>('/api/sensing/social', {
-        method: 'POST',
-        body: JSON.stringify({ post_text: socialText, handle: '@citizen_watch', commit }),
-      });
-      if (res.report) {
-        const msg =
-          res.mode === 'corroborated_existing'
-            ? `Social post corroborated & boosted existing ticket ${res.report.ticket_code}.`
-            : `Social Listener opened ${res.report.ticket_code} in ${res.report.ward_name}.`;
-        setSensingResult(msg);
-        onTicketCreated(msg);
-        loadTelemetry();
-      } else {
-        setSensingResult(`Social Geo-NER Preview: ${res.recommended_action}`);
-      }
-    } catch (err) {
-      setSensingResult(err instanceof Error ? err.message : 'Social listening intake failed');
-    } finally {
-      setSensingBusy(null);
-    }
-  };
-
-  const triggerSmsIntake = async (commit: boolean) => {
-    setSensingBusy('sms');
-    try {
-      if (commit) await ensureAuthority();
-      const res = await apiFetch<{
-        mode: string;
-        report?: { ticket_code: string; ward_name: string };
-        sms_reply?: string;
-        sms_reply_preview?: string;
-      }>('/api/webhooks/sms', {
-        method: 'POST',
-        body: JSON.stringify({ from: '+919845011223', body: smsText, commit }),
-      });
-      const reply = res.sms_reply || res.sms_reply_preview || 'SMS processed.';
-      setSensingResult(`2G SMS Receipt: ${reply}`);
-      if (res.mode === 'committed' && res.report) {
-        onTicketCreated(`2G SMS Intake registered ${res.report.ticket_code} in ${res.report.ward_name}.`);
-        loadTelemetry();
-      }
-    } catch (err) {
-      setSensingResult(err instanceof Error ? err.message : 'SMS webhook intake failed');
-    } finally {
-      setSensingBusy(null);
-    }
-  };
-
   const handleCpgramsSync = async () => {
     setSyncingCpgrams(true);
     try {
@@ -304,14 +175,14 @@ export function CommandIntelligenceHub({
       <div className="flex flex-wrap items-center justify-between gap-3 border-b border-white/10 px-6 py-4">
         <div>
           <span className="font-mono text-[10px] uppercase tracking-[0.2em] text-[#e8b48a]">
-            [ Command Intelligence Suite ] AI · Proactive Sensing · GovTech Interop
+            [ Command Intelligence Suite ] AI · Budget · GovTech Interop
           </span>
           <h2 className="mt-0.5 text-lg font-semibold text-white">
-            Commissioner Copilot, Proactive Sensors &amp; SHA-256 Audit Grid
+            Commissioner Copilot, 90-Day Budget &amp; SHA-256 Audit Grid
           </h2>
         </div>
 
-        <div className="flex flex-wrap gap-1 rounded-full border border-white/12 bg-white/[0.04] p-1">
+        <div className="flex flex-wrap items-center gap-1 rounded-full border border-white/12 bg-white/[0.04] p-1">
           <button
             type="button"
             onClick={() => setActiveTab('ai')}
@@ -323,15 +194,6 @@ export function CommandIntelligenceHub({
           </button>
           <button
             type="button"
-            onClick={() => setActiveTab('sensing')}
-            className={`cursor-pointer rounded-full px-3.5 py-1.5 text-xs font-medium transition ${
-              activeTab === 'sensing' ? 'bg-[#e8b48a] font-semibold text-[#2a1406]' : 'text-slate-300 hover:text-white'
-            }`}
-          >
-            Satellite · IoT · Social · 2G SMS
-          </button>
-          <button
-            type="button"
             onClick={() => setActiveTab('interop')}
             className={`cursor-pointer rounded-full px-3.5 py-1.5 text-xs font-medium transition ${
               activeTab === 'interop' ? 'bg-[#e8b48a] font-semibold text-[#2a1406]' : 'text-slate-300 hover:text-white'
@@ -339,6 +201,12 @@ export function CommandIntelligenceHub({
           >
             SHA-256 RTI · CPGRAMS · Fleet GPS
           </button>
+          <Link
+            href="/telemetry"
+            className="rounded-full px-3 py-1.5 text-xs font-medium text-slate-400 transition hover:text-[#e8b48a]"
+          >
+            Webhook Sandbox →
+          </Link>
         </div>
       </div>
 
@@ -508,168 +376,6 @@ export function CommandIntelligenceHub({
                 </div>
               </>
             )}
-          </div>
-        </div>
-      )}
-
-      {activeTab === 'sensing' && (
-        <div className="space-y-4 p-6">
-          {sensingResult && (
-            <div className="rounded-2xl border border-[#e8b48a]/35 bg-[#e8b48a]/12 px-4 py-3 text-xs text-white">
-              {sensingResult}
-            </div>
-          )}
-
-          <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-            {/* 1. Satellite & Dashcam Change Detection */}
-            <div className="vg-cell space-y-3 p-4">
-              <div className="flex items-center gap-2">
-                <Satellite className="h-4 w-4 text-sky-400" />
-                <h3 className="text-sm font-semibold text-white">
-                  1. Satellite &amp; Transit-Dashcam Change Detection
-                </h3>
-              </div>
-              <p className="text-xs text-slate-400">
-                Flags 72-hour optical road fracture &amp; illegal dumping deltas before citizens complain.
-              </p>
-              <select
-                value={corridorId}
-                onChange={(e) => setCorridorId(e.target.value)}
-                className="vg-select min-h-9 w-full text-xs"
-              >
-                <option value="sat-blr-orr">Bengaluru ORR Flyover Ramp (42.6% Asphalt Delta)</option>
-                <option value="sat-blr-ind">Indiranagar 80ft Storm Shoulder (58.1% Rubble Delta)</option>
-                <option value="sat-pnq-paud">Pune Paud Rd Viaduct Pillar 48 (37.9% Crater Delta)</option>
-                <option value="sat-idr-ab">Indore AB Rd BRTS Lane (31.4% Median Kerb Delta)</option>
-              </select>
-              <div className="flex gap-2">
-                <button
-                  type="button"
-                  disabled={sensingBusy === 'sat'}
-                  onClick={() => triggerSatelliteScan(false)}
-                  className="vg-btn-glass min-h-8 text-xs"
-                >
-                  Preview Scan
-                </button>
-                <button
-                  type="button"
-                  disabled={sensingBusy === 'sat'}
-                  onClick={() => triggerSatelliteScan(true)}
-                  className="vg-btn-primary min-h-8 text-xs"
-                >
-                  Commit System Ticket
-                </button>
-              </div>
-            </div>
-
-            {/* 2. IoT Drain & Streetlight Telemetry Webhook */}
-            <div className="vg-cell space-y-3 p-4">
-              <div className="flex items-center gap-2">
-                <Radio className="h-4 w-4 text-emerald-400" />
-                <h3 className="text-sm font-semibold text-white">
-                  2. LoRaWAN / NB-IoT Drain &amp; Streetlight Webhook
-                </h3>
-              </div>
-              <p className="text-xs text-slate-400">
-                Auto-dispatches crews when culvert ultrasonic fill &gt;= 82% or feeder current drops to 0A.
-              </p>
-              <select
-                value={sensorId}
-                onChange={(e) => setSensorId(e.target.value)}
-                className="vg-select min-h-9 w-full text-xs"
-              >
-                <option value="IOT-SWD-BLR-09">IOT-SWD-BLR-09 · Koramangala Culvert (91.4% Fill)</option>
-                <option value="IOT-SLP-BLR-44">IOT-SLP-BLR-44 · HSR 19th Main Feeder (0.0 Amps)</option>
-                <option value="IOT-WTR-PNQ-17">IOT-WTR-PNQ-17 · Pune JM Rd Trunk Main (46.8% Drop)</option>
-              </select>
-              <div className="flex gap-2">
-                <button
-                  type="button"
-                  disabled={sensingBusy === 'iot'}
-                  onClick={() => triggerIotIngest(false)}
-                  className="vg-btn-glass min-h-8 text-xs"
-                >
-                  Simulate Ping
-                </button>
-                <button
-                  type="button"
-                  disabled={sensingBusy === 'iot'}
-                  onClick={() => triggerIotIngest(true)}
-                  className="vg-btn-primary min-h-8 text-xs"
-                >
-                  Trigger IoT Ticket
-                </button>
-              </div>
-            </div>
-
-            {/* 3. Social Listening Intake */}
-            <div className="vg-cell space-y-3 p-4">
-              <div className="flex items-center gap-2">
-                <MessageSquareText className="h-4 w-4 text-amber-400" />
-                <h3 className="text-sm font-semibold text-white">
-                  3. Social Listening Geo-NER Extractor
-                </h3>
-              </div>
-              <input
-                type="text"
-                value={socialText}
-                onChange={(e) => setSocialText(e.target.value)}
-                className="vg-input min-h-9 text-xs"
-              />
-              <div className="flex gap-2">
-                <button
-                  type="button"
-                  disabled={sensingBusy === 'social'}
-                  onClick={() => triggerSocialParse(false)}
-                  className="vg-btn-glass min-h-8 text-xs"
-                >
-                  Parse &amp; Match
-                </button>
-                <button
-                  type="button"
-                  disabled={sensingBusy === 'social'}
-                  onClick={() => triggerSocialParse(true)}
-                  className="vg-btn-primary min-h-8 text-xs"
-                >
-                  Corroborate / Open Ticket
-                </button>
-              </div>
-            </div>
-
-            {/* 4. Basic-Phone 2G SMS & Missed-Call Bridge */}
-            <div className="vg-cell space-y-3 p-4">
-              <div className="flex items-center gap-2">
-                <MessageSquareText className="h-4 w-4 text-[#e8b48a]" />
-                <h3 className="text-sm font-semibold text-white">
-                  4. 2G Basic-Phone SMS Shortcode (56161) &amp; Missed-Call
-                </h3>
-              </div>
-              <input
-                type="text"
-                value={smsText}
-                onChange={(e) => setSmsText(e.target.value)}
-                placeholder="POTHOLE INDIRANAGAR 100FT RD"
-                className="vg-input min-h-9 font-mono text-xs"
-              />
-              <div className="flex gap-2">
-                <button
-                  type="button"
-                  disabled={sensingBusy === 'sms'}
-                  onClick={() => triggerSmsIntake(false)}
-                  className="vg-btn-glass min-h-8 text-xs"
-                >
-                  Preview SMS Reply
-                </button>
-                <button
-                  type="button"
-                  disabled={sensingBusy === 'sms'}
-                  onClick={() => triggerSmsIntake(true)}
-                  className="vg-btn-primary min-h-8 text-xs"
-                >
-                  Register SMS Ticket
-                </button>
-              </div>
-            </div>
           </div>
         </div>
       )}
