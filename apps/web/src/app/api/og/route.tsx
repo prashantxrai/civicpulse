@@ -27,13 +27,13 @@ export async function GET(req: NextRequest) {
             flexDirection: 'column',
             justifyContent: 'space-between',
             padding: '60px',
-            background: 'linear-gradient(135deg, #150b04 0%, #241106 100%)',
+            background: 'linear-gradient(135deg, #0b2b26 0%, #071e1a 100%)',
             color: '#ffffff',
             fontFamily: 'sans-serif',
           }}
         >
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-            <div style={{ fontSize: '24px', fontWeight: 800, color: '#e8b48a' }}>
+            <div style={{ fontSize: '24px', fontWeight: 800, color: '#22d3ee' }}>
               CIVICPULSE · {ticketCode}
             </div>
             <div
@@ -59,10 +59,10 @@ export async function GET(req: NextRequest) {
             style={{
               display: 'flex',
               justifyContent: 'space-between',
-              borderTop: '1px solid rgba(232,180,138,0.25)',
+              borderTop: '1px solid rgba(34,211,238,0.28)',
               paddingTop: '22px',
               fontSize: '20px',
-              color: '#e8b48a',
+              color: '#ff6b2b',
             }}
           >
             <span>Department: {report?.department || 'Municipal Operations'}</span>
@@ -84,7 +84,7 @@ export async function GET(req: NextRequest) {
           flexDirection: 'column',
           justifyContent: 'space-between',
           padding: '64px',
-          background: 'linear-gradient(135deg, #150b04 0%, #2a1406 60%, #100702 100%)',
+          background: 'linear-gradient(135deg, #0b2b26 0%, #092520 60%, #051814 100%)',
           color: '#ffffff',
           fontFamily: 'sans-serif',
         }}
@@ -94,8 +94,8 @@ export async function GET(req: NextRequest) {
             style={{
               padding: '8px 18px',
               borderRadius: '999px',
-              border: '1px solid rgba(232,180,138,0.45)',
-              color: '#e8b48a',
+              border: '1px solid rgba(34,211,238,0.45)',
+              color: '#22d3ee',
               fontSize: '18px',
               fontWeight: 700,
               letterSpacing: '2px',
@@ -120,10 +120,10 @@ export async function GET(req: NextRequest) {
             display: 'flex',
             justifyContent: 'space-between',
             alignItems: 'center',
-            borderTop: '1px solid rgba(232,180,138,0.22)',
+            borderTop: '1px solid rgba(34,211,238,0.25)',
             paddingTop: '24px',
             fontSize: '20px',
-            color: '#e8b48a',
+            color: '#ff6b2b',
           }}
         >
           <span>Engineered by Prashant Rai, CSE Engineer</span>

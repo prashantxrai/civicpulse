@@ -36,34 +36,35 @@ export default function PublicScorecardPage() {
       const total = Math.max(1, w.total_reports);
       const resolutionPct = Math.round((w.resolved_reports / total) * 100);
       const urgencyPenalty = Math.round((w.avg_open_urgency ?? 40) * 0.35);
-      const civicGradeScore = Math.max(18, Math.min(99, 100 - urgencyPenalty - w.urgent_reports * 8 + Math.round(resolutionPct * 0.3)));
+      const civicGradeScore = Math.max(
+        18,
+        Math.min(99, 100 - urgencyPenalty - w.urgent_reports * 8 + Math.round(resolutionPct * 0.3))
+      );
       return { ...w, resolutionPct, civicGradeScore };
     })
     .sort((a, b) => b.civicGradeScore - a.civicGradeScore);
 
   return (
     <div className="mx-auto max-w-[1440px] space-y-8 px-4 pt-24 pb-24 sm:px-6 md:pb-14">
-      <div className="flex flex-col justify-between gap-4 border-b border-white/10 pb-5 lg:flex-row lg:items-end">
+      <div className="flex flex-col justify-between gap-4 border-b border-slate-900/10 pb-5 lg:flex-row lg:items-end">
         <div>
-          <span className="font-mono text-[10px] uppercase tracking-[0.2em] text-[#e8b48a]">
-            [ Public Transparency Index ] Live SLA &amp; Contractor Scorecard
+          <span className="font-mono text-[10px] font-semibold uppercase tracking-[0.2em] text-[#ff4f00]">
+            [ Public Transparency Index ] Live SLA &amp; Civic Scorecard
           </span>
-          <h1 className="mt-1.5 font-display text-3xl font-semibold text-white sm:text-4xl">
-            City <em className="font-serif-accent">accountability</em> leaderboard
+          <h1 className="mt-1.5 font-display text-3xl font-bold text-slate-950 sm:text-4xl">
+            City <span className="text-[#0b2b26]">accountability</span> leaderboard
           </h1>
-          <p className="mt-1 text-sm text-slate-400">
-            Open citizen view ranking municipal wards by verified resolution velocity and contractor defect compliance.
+          <p className="mt-1 text-sm text-slate-600">
+            Open citizen view ranking municipal wards by verified resolution velocity and SLA compliance.
           </p>
         </div>
 
-        <div className="flex flex-wrap items-center gap-1.5">
+        <div className="ios-seg-track flex flex-wrap items-center gap-1">
           <button
             type="button"
             onClick={() => setSelectedCity('all')}
-            className={`cursor-pointer rounded-full px-3 py-1 text-xs font-medium transition ${
-              selectedCity === 'all'
-                ? 'bg-[#e8b48a] font-semibold text-[#2a1406]'
-                : 'border border-white/12 bg-white/[0.04] text-slate-300 hover:bg-white/10'
+            className={`cursor-pointer rounded-full px-3 py-1 text-xs font-semibold transition ${
+              selectedCity === 'all' ? 'ios-seg-active' : 'text-slate-600 hover:text-slate-950'
             }`}
           >
             All 3 Cities
@@ -73,10 +74,8 @@ export default function PublicScorecardPage() {
               key={c.id}
               type="button"
               onClick={() => setSelectedCity(c.id)}
-              className={`cursor-pointer rounded-full px-3 py-1 text-xs font-medium transition ${
-                selectedCity === c.id
-                  ? 'bg-[#e8b48a] font-semibold text-[#2a1406]'
-                  : 'border border-white/12 bg-white/[0.04] text-slate-300 hover:bg-white/10'
+              className={`cursor-pointer rounded-full px-3 py-1 text-xs font-semibold transition ${
+                selectedCity === c.id ? 'ios-seg-active' : 'text-slate-600 hover:text-slate-950'
               }`}
             >
               {c.name} · {c.authority}
@@ -85,47 +84,47 @@ export default function PublicScorecardPage() {
         </div>
       </div>
 
-      {/* Top Public KPI Bar */}
-      <section className="grid grid-cols-2 gap-4 lg:grid-cols-4">
-        <div className="copper-surface p-5">
-          <p className="text-xs text-white/60">Active Municipal Wards</p>
+      {/* Top Botanical Spruce & OLED KPI Bar */}
+      <section className="spruce-deck grid grid-cols-2 gap-4 p-5 lg:grid-cols-4">
+        <div className="oled-screen p-4">
+          <p className="font-mono text-[11px] uppercase text-slate-400">Active Municipal Wards</p>
           <p className="mt-2 font-mono text-3xl font-bold text-white">{wards.length}</p>
         </div>
-        <div className="copper-surface p-5">
-          <p className="text-xs text-white/60">SLA Compliance</p>
-          <p className="mt-2 font-mono text-3xl font-bold text-[#30d158]">
+        <div className="oled-screen p-4">
+          <p className="font-mono text-[11px] uppercase text-slate-400">SLA Compliance</p>
+          <p className="mt-2 font-mono text-3xl font-bold text-emerald-400">
             {analytics?.roi?.sla_compliance_pct ?? 0}%
           </p>
         </div>
-        <div className="copper-surface p-5">
-          <p className="text-xs text-white/60">Duplicate Dispatches Avoided</p>
-          <p className="mt-2 font-mono text-3xl font-bold text-[#e8b48a]">
+        <div className="oled-screen p-4">
+          <p className="font-mono text-[11px] uppercase text-slate-400">Duplicate Dispatches Avoided</p>
+          <p className="mt-2 font-mono text-3xl font-bold text-[#22d3ee]">
             ₹{(analytics?.roi?.truck_rolls_saved_inr ?? 0).toLocaleString('en-IN')}
           </p>
         </div>
-        <div className="copper-surface p-5">
-          <p className="text-xs text-white/60">Warranty Payouts Frozen</p>
-          <p className="mt-2 font-mono text-3xl font-bold text-rose-400">
+        <div className="oled-screen p-4">
+          <p className="font-mono text-[11px] uppercase text-slate-400">Warranty Payouts Frozen</p>
+          <p className="mt-2 font-mono text-3xl font-bold text-[#ff6b2b]">
             ₹{(analytics?.roi?.frozen_payouts_inr ?? 0).toLocaleString('en-IN')}
           </p>
         </div>
       </section>
 
-      {/* Ranked Wards + Contractor Public Ledger */}
+      {/* Ranked Wards Leaderboard */}
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
         <section className="vg-panel p-6 lg:col-span-12">
-          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-white/10 pb-3">
-            <h2 className="inline-flex items-center gap-2 text-base font-semibold text-white">
-              <Award className="h-4 w-4 text-[#e8b48a]" />
+          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-900/10 pb-3">
+            <h2 className="inline-flex items-center gap-2 text-base font-bold text-slate-900">
+              <Award className="h-4 w-4 text-[#ff4f00]" />
               Ward Transparency Rankings
             </h2>
             <div className="flex items-center gap-3">
-              <span className="font-mono text-xs text-slate-400">
+              <span className="font-mono text-xs text-slate-500">
                 {loading ? 'Updating…' : `${rankedWards.length} wards scored`}
               </span>
               <Link
                 href="/contractors"
-                className="vg-btn-glass min-h-8 px-3 font-mono text-xs text-[#e8b48a]"
+                className="vg-btn-glass min-h-8 px-3 font-mono text-xs font-semibold text-[#0b2b26]"
               >
                 Contractor Escrow Ledger →
               </Link>
@@ -136,20 +135,20 @@ export default function PublicScorecardPage() {
             {rankedWards.map((w, idx) => (
               <div
                 key={w.id}
-                className="flex items-center justify-between gap-3 rounded-2xl border border-white/10 bg-white/[0.03] px-4 py-3"
+                className="vg-cell flex items-center justify-between gap-3 px-4 py-3"
               >
                 <div className="flex min-w-0 items-center gap-3">
-                  <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full border border-[#e8b48a]/35 bg-[#e8b48a]/12 font-mono text-xs font-bold text-[#e8b48a]">
+                  <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[#0b2b26] font-mono text-xs font-bold text-white">
                     #{idx + 1}
                   </span>
                   <div className="min-w-0">
-                    <p className="truncate text-sm font-semibold text-white">
+                    <p className="truncate text-sm font-bold text-slate-900">
                       {w.name}{' '}
-                      <span className="font-mono text-[11px] font-normal text-slate-400">
+                      <span className="font-mono text-[11px] font-medium text-slate-500">
                         {w.code} · {w.city}
                       </span>
                     </p>
-                    <p className="text-[11px] text-slate-400">
+                    <p className="text-[11px] text-slate-600">
                       Head: {w.department_head} · {w.open_reports} open · {w.resolved_reports} verified
                     </p>
                   </div>
@@ -158,10 +157,10 @@ export default function PublicScorecardPage() {
                   <span
                     className={`font-mono text-sm font-bold ${
                       w.civicGradeScore >= 75
-                        ? 'text-emerald-400'
+                        ? 'text-emerald-700'
                         : w.civicGradeScore >= 55
-                          ? 'text-[#e8b48a]'
-                          : 'text-rose-400'
+                          ? 'text-amber-700'
+                          : 'text-rose-700'
                     }`}
                   >
                     {w.civicGradeScore}/100
@@ -174,42 +173,31 @@ export default function PublicScorecardPage() {
         </section>
       </div>
 
-      {/* Investor Municipal ROI Simulator */}
-
-
       {/* Open Municipal Data API & Embeddable Ward Widget Bar */}
-      <section className="copper-surface flex flex-col justify-between gap-4 p-5 sm:flex-row sm:items-center">
+      <section className="spruce-deck flex flex-col justify-between gap-4 p-5 sm:flex-row sm:items-center">
         <div>
-          <p className="font-mono text-[10px] uppercase tracking-[0.18em] text-[#e8b48a]">
-            Open Municipal Data API &amp; Adopt-a-Ward Embed
+          <p className="font-mono text-[10px] uppercase tracking-[0.18em] text-[#22d3ee]">
+            Open Municipal Transparency Feeds
           </p>
-          <p className="mt-1 text-xs text-white/75">
-            Journalists, RWAs, and researchers can embed live ward health widgets or query zero-PII JSON telemetry directly.
+          <p className="mt-1 text-sm font-bold text-white">
+            Embed any live ward scorecard or pull open telemetry JSON feeds
           </p>
         </div>
-        <div className="flex flex-wrap items-center gap-2 font-mono text-[11px]">
-          <a
-            href="/api/public/summary?city=bengaluru"
-            target="_blank"
-            rel="noreferrer"
-            className="vg-btn-glass min-h-8 px-3 text-[11px]"
-          >
-            /api/public/summary ↗
-          </a>
-          <a
-            href="/api/gis/risk?city=all"
-            target="_blank"
-            rel="noreferrer"
-            className="vg-btn-glass min-h-8 px-3 text-[11px]"
-          >
-            /api/gis/risk ↗
-          </a>
+        <div className="flex flex-wrap gap-2">
           <Link
             href="/embed/ward/BLR-W080"
-            className="vg-btn-primary min-h-8 px-3.5 text-[11px]"
+            className="vg-btn-glass min-h-9 px-3.5 text-xs"
           >
-            Live Ward Widget →
+            Embed Widget (BLR-W080) →
           </Link>
+          <a
+            href="/api/public/summary"
+            target="_blank"
+            rel="noreferrer"
+            className="vg-btn-primary min-h-9 px-4 text-xs"
+          >
+            Open Summary JSON ↗
+          </a>
         </div>
       </section>
     </div>

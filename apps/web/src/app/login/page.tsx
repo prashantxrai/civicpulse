@@ -89,23 +89,23 @@ export default function LoginPage() {
 
   return (
     <div className="mx-auto max-w-4xl space-y-6 px-4 pt-24 pb-24 sm:px-6 md:pb-12">
-      <div className="border-b border-white/10 pb-5">
-        <span className="font-mono text-[10px] uppercase tracking-[0.2em] text-[#e8b48a]">
+      <div className="border-b border-slate-900/10 pb-5">
+        <span className="font-mono text-[10px] font-semibold uppercase tracking-[0.2em] text-[#ff4f00]">
           [ Municipal Identity &amp; RBAC ] Neon PostgreSQL Auth · TOTP 2FA Ready
         </span>
-        <h1 className="mt-1.5 font-display text-3xl font-semibold text-white sm:text-4xl">
-          Sign in to <em className="font-serif-accent">CivicPulse</em>
+        <h1 className="mt-1.5 font-display text-3xl font-bold text-slate-950 sm:text-4xl">
+          Sign in to <span className="text-[#0b2b26]">CivicPulse</span>
         </h1>
-        <p className="mt-1 text-sm text-slate-400">
+        <p className="mt-1 text-sm text-slate-600">
           Authenticate with your permanent PostgreSQL account, recover passwords, or register as a verified citizen reporter.
         </p>
       </div>
 
       {user && (
-        <div className="vg-panel-strong flex flex-wrap items-center justify-between gap-3 border-emerald-400/30 p-4">
-          <div className="text-sm text-slate-200">
+        <div className="spruce-deck flex flex-wrap items-center justify-between gap-3 border-emerald-400/30 p-4">
+          <div className="text-sm text-emerald-100">
             Active session: <strong className="text-white">{user.name}</strong> ({user.email}) ·{' '}
-            <span className="text-sky-300">{user.role.replace('_', ' ')}</span>
+            <span className="text-[#22d3ee]">{user.role.replace('_', ' ')}</span>
           </div>
           <div className="flex items-center gap-2">
             <Link href="/profile" className="vg-btn-glass min-h-8 px-3 text-xs">
@@ -121,7 +121,7 @@ export default function LoginPage() {
 
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
         <section className="vg-panel-strong p-6 lg:col-span-7">
-          <div className="mb-5 grid grid-cols-3 rounded-full border border-white/10 bg-white/4 p-1">
+          <div className="ios-seg-track mb-5 grid grid-cols-3 p-1">
             <button
               type="button"
               onClick={() => {
@@ -129,7 +129,7 @@ export default function LoginPage() {
                 setError(null);
               }}
               className={`cursor-pointer rounded-full py-2 text-xs font-semibold transition ${
-                mode === 'login' ? 'bg-[#e8b48a] text-[#2a1406]' : 'text-slate-300 hover:text-white'
+                mode === 'login' ? 'ios-seg-active' : 'text-slate-600 hover:text-slate-950'
               }`}
             >
               Sign in
@@ -141,7 +141,7 @@ export default function LoginPage() {
                 setError(null);
               }}
               className={`cursor-pointer rounded-full py-2 text-xs font-semibold transition ${
-                mode === 'register' ? 'bg-[#e8b48a] text-[#2a1406]' : 'text-slate-300 hover:text-white'
+                mode === 'register' ? 'ios-seg-active' : 'text-slate-600 hover:text-slate-950'
               }`}
             >
               Create Account
@@ -153,7 +153,7 @@ export default function LoginPage() {
                 setError(null);
               }}
               className={`cursor-pointer rounded-full py-2 text-xs font-semibold transition ${
-                mode === 'reset' ? 'bg-[#e8b48a] text-[#2a1406]' : 'text-slate-300 hover:text-white'
+                mode === 'reset' ? 'ios-seg-active' : 'text-slate-600 hover:text-slate-950'
               }`}
             >
               Reset Password
@@ -161,12 +161,12 @@ export default function LoginPage() {
           </div>
 
           {notice && (
-            <p className="mb-4 rounded-xl border border-emerald-400/35 bg-emerald-500/10 p-3 text-xs text-emerald-200">
+            <p className="mb-4 rounded-xl border border-emerald-500/30 bg-emerald-50 p-3 text-xs font-medium text-emerald-800">
               {notice}
             </p>
           )}
           {error && (
-            <p className="mb-4 rounded-xl border border-rose-400/35 bg-rose-500/10 p-3 text-xs text-rose-200">
+            <p className="mb-4 rounded-xl border border-rose-500/30 bg-rose-50 p-3 text-xs font-medium text-rose-800">
               {error}
             </p>
           )}
@@ -174,7 +174,7 @@ export default function LoginPage() {
           <form onSubmit={handleSubmit} className="space-y-4">
             {mode === 'register' && (
               <div>
-                <label className="block text-xs font-medium text-slate-300">Full name</label>
+                <label className="block text-xs font-semibold text-slate-700">Full name</label>
                 <input
                   type="text"
                   required
@@ -187,7 +187,7 @@ export default function LoginPage() {
             )}
 
             <div>
-              <label className="block text-xs font-medium text-slate-300">Email address</label>
+              <label className="block text-xs font-semibold text-slate-700">Email address</label>
               <input
                 type="email"
                 required
@@ -200,7 +200,7 @@ export default function LoginPage() {
 
             {mode !== 'reset' && (
               <div>
-                <label className="block text-xs font-medium text-slate-300">Password</label>
+                <label className="block text-xs font-semibold text-slate-700">Password</label>
                 <input
                   type="password"
                   required
@@ -215,7 +215,7 @@ export default function LoginPage() {
 
             {mode === 'login' && mfaPrompt && (
               <div>
-                <label className="block text-xs font-medium text-[#e8b48a]">
+                <label className="block text-xs font-semibold text-[#ff4f00]">
                   Authenticator 6-Digit 2FA Code
                 </label>
                 <input
@@ -234,7 +234,7 @@ export default function LoginPage() {
             {mode === 'reset' && resetRequested && (
               <>
                 <div>
-                  <label className="block text-xs font-medium text-slate-300">
+                  <label className="block text-xs font-semibold text-slate-700">
                     Single-Use Reset Token (from email/outbox)
                   </label>
                   <input
@@ -247,7 +247,7 @@ export default function LoginPage() {
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-medium text-slate-300">
+                  <label className="block text-xs font-semibold text-slate-700">
                     New Password (min 8 chars)
                   </label>
                   <input
@@ -282,17 +282,17 @@ export default function LoginPage() {
 
         <section className="space-y-3 lg:col-span-5">
           <details className="vg-panel overflow-hidden" open>
-            <summary className="flex cursor-pointer items-center gap-2 border-b border-white/10 px-4 py-3 text-xs font-semibold text-slate-200">
-              <Database className="h-3.5 w-3.5 text-emerald-400" />
+            <summary className="flex cursor-pointer items-center gap-2 border-b border-slate-900/10 bg-slate-50/70 px-4 py-3 text-xs font-bold text-slate-800">
+              <Database className="h-3.5 w-3.5 text-emerald-600" />
               Authorized Municipal Directory (PostgreSQL)
             </summary>
-            <div className="divide-y divide-white/10">
+            <div className="divide-y divide-slate-900/8">
               <div className="flex items-center justify-between gap-3 p-4">
                 <div className="flex items-start gap-2.5">
-                  <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-sky-400" />
+                  <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-[#0b2b26]" />
                   <div>
-                    <p className="text-xs font-semibold text-white">Municipal Commissioner (IAS)</p>
-                    <p className="font-mono text-[11px] text-sky-300/85">authority@civicpulse.in</p>
+                    <p className="text-xs font-bold text-slate-900">Municipal Commissioner (IAS)</p>
+                    <p className="font-mono text-[11px] font-medium text-[#0b2b26]">authority@civicpulse.in</p>
                   </div>
                 </div>
                 <button
@@ -306,10 +306,10 @@ export default function LoginPage() {
 
               <div className="flex items-center justify-between gap-3 p-4">
                 <div className="flex items-start gap-2.5">
-                  <HardHat className="mt-0.5 h-4 w-4 shrink-0 text-amber-400" />
+                  <HardHat className="mt-0.5 h-4 w-4 shrink-0 text-[#ff4f00]" />
                   <div>
-                    <p className="text-xs font-semibold text-white">Field Division Engineer</p>
-                    <p className="font-mono text-[11px] text-sky-300/85">field@civicpulse.in</p>
+                    <p className="text-xs font-bold text-slate-900">Field Division Engineer</p>
+                    <p className="font-mono text-[11px] font-medium text-[#0b2b26]">field@civicpulse.in</p>
                   </div>
                 </div>
                 <button
@@ -323,10 +323,10 @@ export default function LoginPage() {
 
               <div className="flex items-center justify-between gap-3 p-4">
                 <div className="flex items-start gap-2.5">
-                  <UserIcon className="mt-0.5 h-4 w-4 shrink-0 text-emerald-400" />
+                  <UserIcon className="mt-0.5 h-4 w-4 shrink-0 text-emerald-600" />
                   <div>
-                    <p className="text-xs font-semibold text-white">Verified Citizen Account</p>
-                    <p className="font-mono text-[11px] text-sky-300/85">citizen@civicpulse.in</p>
+                    <p className="text-xs font-bold text-slate-900">Verified Citizen Account</p>
+                    <p className="font-mono text-[11px] font-medium text-[#0b2b26]">citizen@civicpulse.in</p>
                   </div>
                 </div>
                 <button
@@ -339,8 +339,8 @@ export default function LoginPage() {
               </div>
             </div>
           </details>
-          <p className="text-[11px] text-slate-400">
-            All sessions are issued with <code className="font-mono">jti</code> token revocation tracking and <code className="font-mono">HttpOnly</code> cookies. Enable TOTP 2FA under <Link href="/profile" className="text-[#e8b48a] hover:underline">/profile</Link>.
+          <p className="text-[11px] text-slate-500">
+            All sessions are issued with <code className="font-mono">jti</code> token revocation tracking and <code className="font-mono">HttpOnly</code> cookies. Enable TOTP 2FA under <Link href="/profile" className="font-semibold text-[#ff4f00] hover:underline">/profile</Link>.
           </p>
         </section>
       </div>

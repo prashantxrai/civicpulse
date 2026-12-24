@@ -26,7 +26,7 @@ export function TurnstileWidget({ onToken }: { onToken: (token: string) => void 
       if (!containerRef.current || !window.turnstile) return;
       widgetId = window.turnstile.render(containerRef.current, {
         sitekey: siteKey,
-        theme: 'dark',
+        theme: 'light',
         callback: (tok) => onToken(tok),
       });
     };
@@ -57,7 +57,7 @@ export function TurnstileWidget({ onToken }: { onToken: (token: string) => void 
 
   return (
     <div className="vg-cell p-3">
-      <p className="mb-2 font-mono text-[10px] uppercase tracking-wider text-slate-400">
+      <p className="mb-2 font-mono text-[10px] font-semibold uppercase tracking-wider text-slate-600">
         Bot Protection Verification
       </p>
       <div ref={containerRef} />

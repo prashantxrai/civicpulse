@@ -137,23 +137,23 @@ export function WebhookSandboxPanel() {
   };
 
   return (
-    <section className="vg-panel space-y-5 p-6">
-      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-white/10 pb-4">
+    <section className="spruce-deck space-y-5 p-6">
+      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-white/14 pb-4">
         <div>
-          <span className="font-mono text-[10px] uppercase tracking-[0.2em] text-[#e8b48a]">
+          <span className="font-mono text-[10px] uppercase tracking-[0.2em] text-[#22d3ee]">
             [ Proactive Sensing &amp; Webhook Sandbox ]
           </span>
-          <h2 className="mt-1 text-xl font-semibold text-white">
+          <h2 className="mt-1 text-xl font-bold text-white">
             Satellite CV, IoT Drain Sensors, 2G SMS &amp; WhatsApp Cloud Simulator
           </h2>
-          <p className="mt-1 text-xs text-slate-400">
+          <p className="mt-1 text-xs text-emerald-100/70">
             Test external ingestion webhooks in dry-run preview mode, or commit real PostgreSQL tickets when signed in as Authority.
           </p>
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
           {user?.role !== 'authority' && (
-            <Link href="/login" className="vg-btn-glass min-h-8 px-3 text-xs text-[#e8b48a]">
+            <Link href="/login" className="vg-btn-glass min-h-8 px-3 text-xs text-[#22d3ee]">
               <ShieldAlert className="h-3.5 w-3.5" />
               Authority Login for Commits
             </Link>
@@ -170,7 +170,7 @@ export function WebhookSandboxPanel() {
       </div>
 
       {resultMsg && (
-        <div className="rounded-2xl border border-[#e8b48a]/35 bg-[#e8b48a]/12 px-4 py-3 text-xs text-white">
+        <div className="rounded-2xl border border-[#22d3ee]/40 bg-[#22d3ee]/12 px-4 py-3 text-xs text-white">
           {resultMsg}
         </div>
       )}
@@ -292,7 +292,7 @@ export function WebhookSandboxPanel() {
 
         <div className="vg-cell space-y-3 p-4">
           <div className="flex items-center gap-2">
-            <MessageSquareText className="h-4 w-4 text-[#e8b48a]" />
+            <MessageSquareText className="h-4 w-4 text-[#ff6b2b]" />
             <h3 className="text-sm font-semibold text-white">
               4. 2G Basic-Phone SMS Shortcode (56161) &amp; Missed-Call
             </h3>

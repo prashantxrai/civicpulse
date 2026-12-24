@@ -108,34 +108,34 @@ export function VoiceBatchTools({ onTranscript, lat, lng }: VoiceBatchToolsProps
           onClick={toggleVoice}
           className={`inline-flex cursor-pointer items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-semibold transition ${
             listening
-              ? 'bg-rose-500 text-white animate-pulse'
-              : 'border border-[#e8b48a]/40 bg-[#e8b48a]/12 text-[#e8b48a] hover:bg-[#e8b48a]/25'
+              ? 'bg-rose-600 text-white animate-pulse'
+              : 'border border-[#ff4f00]/30 bg-orange-50 text-[#c23b00] hover:bg-orange-100'
           }`}
         >
           {listening ? <MicOff className="h-3.5 w-3.5" /> : <Mic className="h-3.5 w-3.5" />}
           {listening ? 'Listening…' : 'Voice Intake'}
         </button>
-        <div className="flex rounded-full border border-white/12 bg-white/[0.04] p-0.5">
+        <div className="ios-seg-track flex p-0.5">
           {LANGS.map((l) => (
             <button
               key={l.code}
               type="button"
               onClick={() => setLang(l.code)}
-              className={`cursor-pointer rounded-full px-2 py-0.5 font-mono text-[10px] transition ${
-                lang === l.code ? 'bg-[#e8b48a] font-bold text-[#2a1406]' : 'text-white/65 hover:text-white'
+              className={`cursor-pointer rounded-full px-2.5 py-0.5 font-mono text-[10px] font-semibold transition ${
+                lang === l.code ? 'bg-[#0b2b26] text-white' : 'text-slate-600 hover:text-slate-900'
               }`}
             >
               {l.label}
             </button>
           ))}
         </div>
-        {status && <span className="text-[11px] text-white/65">{status}</span>}
+        {status && <span className="text-[11px] font-medium text-slate-600">{status}</span>}
       </div>
 
       {/* Dashcam / Batch Street Scanner */}
       <div className="flex flex-wrap items-center gap-2">
-        <label className="inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-sky-400/40 bg-sky-500/12 px-3.5 py-1.5 text-xs font-medium text-sky-200 transition hover:bg-sky-500/25">
-          <ScanLine className="h-3.5 w-3.5" />
+        <label className="vg-btn-glass min-h-8 cursor-pointer px-3.5 text-xs font-semibold text-[#0b2b26]">
+          <ScanLine className="h-3.5 w-3.5 text-[#06b6d4]" />
           {scanningBatch ? 'Scanning Corridor…' : 'Batch Street Scan (up to 5 photos)'}
           <input
             type="file"
@@ -150,7 +150,7 @@ export function VoiceBatchTools({ onTranscript, lat, lng }: VoiceBatchToolsProps
             {batchResults.map((b, i) => (
               <span
                 key={`${b.name}-${i}`}
-                className="rounded-full border border-white/12 bg-white/[0.06] px-2.5 py-0.5 font-mono text-[10px] text-white/85"
+                className="rounded-full border border-slate-900/12 bg-slate-100 px-2.5 py-0.5 font-mono text-[10px] font-medium text-slate-800"
               >
                 {b.label} {b.urgency > 0 ? `(${b.urgency})` : ''}
               </span>

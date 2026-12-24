@@ -119,7 +119,7 @@ export async function PATCH(req: NextRequest) {
     const qrDataUrl = await QRCode.toDataURL(otpauthUri, {
       margin: 1,
       width: 200,
-      color: { dark: '#150b04', light: '#ffffff' },
+      color: { dark: '#0b2b26', light: '#ffffff' },
     });
     return NextResponse.json({
       ok: true,

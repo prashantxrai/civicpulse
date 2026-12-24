@@ -118,41 +118,42 @@ export default function HomePage() {
   });
 
   return (
-    <div className="min-h-screen bg-[#150b04]">
+    <div className="min-h-screen bg-[#f4f7f6] text-slate-900">
       <CivicFlythrough
         activeCity={activeCity}
         onSelectCity={handleCityChange}
         analytics={analytics}
         wardsCount={wards.length}
+        reports={reports}
       />
 
-      {/* COMPACT LIVE CITY STRIP ABOVE GIS STAGE */}
-      <section className="mx-auto max-w-[1440px] px-5 pt-8 pb-5 sm:px-8">
-        <div className="copper-surface flex flex-wrap items-center justify-between gap-4 px-5 py-4">
+      {/* COMPACT BOTANICAL SPRUCE TELEMETRY STRIP ABOVE GIS STAGE */}
+      <section className="mx-auto max-w-[1440px] px-4 pt-2 pb-5 sm:px-6 lg:px-8">
+        <div className="spruce-deck flex flex-wrap items-center justify-between gap-4 px-5 py-3.5">
           <div className="flex flex-wrap items-center gap-3">
-            <span className="inline-flex items-center gap-2 font-mono text-[11px] uppercase tracking-[0.16em] text-[#e8b48a]">
-              <span className="radar-dot h-2 w-2 rounded-full bg-[#30d158]" />
+            <span className="inline-flex items-center gap-2 font-mono text-[11px] font-semibold uppercase tracking-[0.16em] text-[#22d3ee]">
+              <span className="radar-dot h-2 w-2 rounded-full bg-emerald-400" />
               {cityConfig.name} ({cityConfig.authority}) · {hotspots.length} Hotspots
             </span>
             <span className="hidden h-4 w-px bg-white/15 sm:inline-block" />
-            <div className="flex flex-wrap items-center gap-1.5 font-mono text-xs text-white/80">
+            <div className="flex flex-wrap items-center gap-2 font-mono text-xs text-emerald-50/85">
               <span>
                 <strong className="text-white">{summary?.open_reports ?? 0}</strong> open
               </span>
-              <span>·</span>
+              <span className="text-white/30">·</span>
               <span>
-                <strong className="text-[#ff453a]">{summary?.urgent_open ?? 0}</strong> urgent
+                <strong className="text-[#ff6b2b]">{summary?.urgent_open ?? 0}</strong> urgent
               </span>
-              <span>·</span>
+              <span className="text-white/30">·</span>
               <span>
-                <strong className="text-[#e8b48a]">
+                <strong className="text-[#22d3ee]">
                   ₹{(analytics?.roi?.truck_rolls_saved_inr ?? 0).toLocaleString('en-IN')}
                 </strong>{' '}
                 saved
               </span>
-              <span>·</span>
+              <span className="text-white/30">·</span>
               <span>
-                <strong className="text-[#30d158]">
+                <strong className="text-emerald-300">
                   ₹{(analytics?.roi?.frozen_payouts_inr ?? 0).toLocaleString('en-IN')}
                 </strong>{' '}
                 escrow frozen
@@ -168,8 +169,8 @@ export default function HomePage() {
                 onClick={() => handleCityChange(c.id)}
                 className={`cursor-pointer rounded-full px-3 py-1 text-xs font-semibold transition ${
                   activeCity === c.id
-                    ? 'bg-[#e8b48a] text-[#2a1406]'
-                    : 'border border-[#e8b48a]/25 bg-white/[0.04] text-white/75 hover:border-[#e8b48a]/60 hover:text-white'
+                    ? 'bg-[#ff4f00] text-white shadow-sm'
+                    : 'border border-white/15 bg-white/[0.06] text-emerald-100/80 hover:bg-white/15 hover:text-white'
                 }`}
               >
                 {c.name} · {c.authority}
@@ -182,7 +183,7 @@ export default function HomePage() {
       {/* INTERACTIVE LIVE GIS MAP STAGE */}
       <section
         id="live-map"
-        className="relative h-[min(86dvh,840px)] min-h-[640px] w-full scroll-mt-20 overflow-hidden border-y border-[#e8b48a]/18"
+        className="relative h-[min(86dvh,840px)] min-h-[640px] w-full scroll-mt-20 overflow-hidden border-y border-slate-900/12"
       >
         <div className="fullbleed-map absolute inset-0">
           <CivicMap
@@ -200,16 +201,16 @@ export default function HomePage() {
           />
         </div>
 
-        {/* Floating Copper Glass Issue & Hotspot Sheet */}
-        <aside className="vg-panel pointer-events-auto absolute top-20 bottom-6 left-4 z-20 hidden w-[392px] flex-col overflow-hidden md:flex lg:left-6">
+        {/* Floating Porcelain Hardware Issue & Hotspot Sheet */}
+        <aside className="vg-panel pointer-events-auto absolute top-6 bottom-6 left-4 z-20 hidden w-[392px] flex-col overflow-hidden md:flex lg:left-6">
           <div className="flex justify-center pt-2.5 pb-1" aria-hidden="true">
-            <span className="h-1 w-9 rounded-full bg-[#e8b48a]/35" />
+            <span className="h-1 w-9 rounded-full bg-slate-900/15" />
           </div>
 
-          <div className="flex items-center justify-between gap-3 border-b border-[#e8b48a]/15 px-5 pt-2 pb-3.5">
+          <div className="flex items-center justify-between gap-3 border-b border-slate-900/10 px-5 pt-2 pb-3.5">
             <div>
-              <h2 className="font-display text-[20px] font-bold uppercase text-white">Live Map</h2>
-              <p className="text-xs text-white/65">
+              <h2 className="font-display text-[20px] font-bold uppercase text-slate-950">Live Map</h2>
+              <p className="text-xs text-slate-500">
                 {cityConfig.name} ({cityConfig.authority}) · {reports.length} plotted pins
               </p>
             </div>
@@ -219,11 +220,11 @@ export default function HomePage() {
             </Link>
           </div>
 
-          <div className="space-y-2.5 border-b border-[#e8b48a]/15 px-4 py-3">
+          <div className="space-y-2.5 border-b border-slate-900/10 px-4 py-3">
             <div className="flex items-center gap-2">
               <div className="relative flex-1">
                 <Search
-                  className="pointer-events-none absolute top-1/2 left-3.5 h-3.5 w-3.5 -translate-y-1/2 text-white/50"
+                  className="pointer-events-none absolute top-1/2 left-3.5 h-3.5 w-3.5 -translate-y-1/2 text-slate-500"
                   aria-hidden="true"
                 />
                 <input
@@ -309,8 +310,8 @@ export default function HomePage() {
               <button
                 type="button"
                 onClick={() => setPanelTab('incidents')}
-                className={`cursor-pointer rounded-full py-1.5 text-xs font-medium transition ${
-                  panelTab === 'incidents' ? 'ios-seg-active' : 'text-white/65 hover:text-white'
+                className={`cursor-pointer rounded-full py-1.5 text-xs font-semibold transition ${
+                  panelTab === 'incidents' ? 'ios-seg-active' : 'text-slate-600 hover:text-slate-950'
                 }`}
               >
                 Incidents ({reports.length})
@@ -318,8 +319,8 @@ export default function HomePage() {
               <button
                 type="button"
                 onClick={() => setPanelTab('hotspots')}
-                className={`cursor-pointer rounded-full py-1.5 text-xs font-medium transition ${
-                  panelTab === 'hotspots' ? 'ios-seg-active' : 'text-white/65 hover:text-white'
+                className={`cursor-pointer rounded-full py-1.5 text-xs font-semibold transition ${
+                  panelTab === 'hotspots' ? 'ios-seg-active' : 'text-slate-600 hover:text-slate-950'
                 }`}
               >
                 Hotspots ({hotspots.length})
@@ -327,10 +328,10 @@ export default function HomePage() {
             </div>
           </div>
 
-          <div className="vg-scroll flex-1 overflow-y-auto divide-y divide-[#e8b48a]/12">
+          <div className="vg-scroll flex-1 divide-y divide-slate-900/8 overflow-y-auto">
             {panelTab === 'incidents' ? (
               reports.length === 0 ? (
-                <div className="p-8 text-center text-xs text-white/60">
+                <div className="p-8 text-center text-xs text-slate-500">
                   No reports match current filters.
                 </div>
               ) : (
@@ -343,26 +344,26 @@ export default function HomePage() {
                       href={`/reports/${r.id}`}
                       onMouseEnter={() => setSelectedReportId(r.id)}
                       className={`flex items-center gap-3 px-4 py-3 transition ${
-                        active ? 'bg-[#e8b48a]/14' : 'hover:bg-white/[0.06]'
+                        active ? 'bg-orange-50' : 'hover:bg-slate-50'
                       }`}
                     >
                       {thumb && (
                         <img
                           src={thumb}
                           alt={r.title}
-                          className="h-14 w-16 shrink-0 rounded-2xl border border-[#e8b48a]/25 object-cover shadow-sm"
+                          className="h-14 w-16 shrink-0 rounded-xl border border-slate-900/10 object-cover shadow-xs"
                         />
                       )}
                       <div className="min-w-0 flex-1">
                         <div className="flex items-center justify-between gap-2">
-                          <span className="font-mono text-[11px] text-[#e8b48a]">
+                          <span className="font-mono text-[11px] font-bold text-[#ff4f00]">
                             {r.ticket_code}
                           </span>
-                          <span className="font-mono text-[10px] text-white/50">
+                          <span className="font-mono text-[10px] text-slate-500">
                             {formatRelativeTime(r.created_at)}
                           </span>
                         </div>
-                        <p className="mt-0.5 truncate text-[13px] font-medium text-white">
+                        <p className="mt-0.5 truncate text-[13px] font-semibold text-slate-900">
                           {r.title}
                         </p>
                         <div className="mt-1.5 flex items-center justify-between gap-2">
@@ -372,14 +373,14 @@ export default function HomePage() {
                             disabled={upvotingId === r.id}
                             onClick={(e) => handleUpvote(e, r.id)}
                             aria-label={`Upvote ${r.ticket_code}`}
-                            className="inline-flex cursor-pointer items-center gap-1 rounded-full border border-[#e8b48a]/25 bg-white/8 px-2 py-0.5 font-mono text-[10px] text-white/90 transition hover:bg-white/15"
+                            className="inline-flex cursor-pointer items-center gap-1 rounded-full border border-slate-900/12 bg-slate-100 px-2 py-0.5 font-mono text-[10px] font-semibold text-slate-700 transition hover:bg-slate-200"
                           >
                             <ThumbsUp className="h-2.5 w-2.5" />
                             {r.upvotes}
                           </button>
                         </div>
                       </div>
-                      <ChevronRight className="h-4 w-4 shrink-0 text-white/35" aria-hidden="true" />
+                      <ChevronRight className="h-4 w-4 shrink-0 text-slate-500" aria-hidden="true" />
                     </Link>
                   );
                 })
@@ -393,48 +394,48 @@ export default function HomePage() {
                     setWardId(hs.ward_id);
                     setPanelTab('incidents');
                   }}
-                  className="flex w-full cursor-pointer items-center justify-between gap-3 px-4 py-3.5 text-left transition hover:bg-white/[0.08]"
+                  className="flex w-full cursor-pointer items-center justify-between gap-3 px-4 py-3.5 text-left transition hover:bg-slate-50"
                 >
                   <div className="min-w-0 flex-1">
                     <div className="flex items-center justify-between gap-2">
-                      <span className="text-sm font-semibold text-white">{hs.ward_name}</span>
+                      <span className="text-sm font-bold text-slate-900">{hs.ward_name}</span>
                       <span
-                        className={`font-mono text-xs ${
-                          hs.risk_level === 'critical' ? 'text-[#ff453a]' : 'text-[#e8b48a]'
+                        className={`font-mono text-xs font-bold ${
+                          hs.risk_level === 'critical' ? 'text-rose-600' : 'text-[#ff4f00]'
                         }`}
                       >
                         {hs.cluster_id} · {hs.avg_urgency}
                       </span>
                     </div>
-                    <p className="mt-0.5 text-xs text-white/75">
+                    <p className="mt-0.5 text-xs text-slate-600">
                       {hs.issue_count} open issues ·{' '}
                       {CATEGORY_LABELS[hs.dominant_category] || hs.dominant_category}
                     </p>
-                    <p className="mt-0.5 font-mono text-[11px] text-white/50">
+                    <p className="mt-0.5 font-mono text-[11px] text-slate-500">
                       Radius {hs.radius_meters} m
                     </p>
                   </div>
-                  <ChevronRight className="h-4 w-4 shrink-0 text-white/35" aria-hidden="true" />
+                  <ChevronRight className="h-4 w-4 shrink-0 text-slate-500" aria-hidden="true" />
                 </button>
               ))
             )}
           </div>
         </aside>
 
-        {/* Bottom-Right Map Layer & Legend Dock */}
+        {/* Bottom-Right Porcelain Dock & Layer Toggle */}
         <div className="pointer-events-auto absolute right-4 bottom-6 z-20 flex flex-wrap items-center justify-end gap-2 lg:right-6">
-          <div className="vg-pill hidden items-center gap-3.5 px-4 py-2 text-[11px] font-medium text-white/85 sm:flex">
+          <div className="vg-pill hidden items-center gap-3.5 px-4 py-2 text-[11px] font-semibold text-slate-700 sm:flex">
             <span className="inline-flex items-center gap-1.5">
-              <span className="h-2 w-2 rounded-full bg-[#ff453a]" /> Critical
+              <span className="h-2.5 w-2.5 rounded-full bg-rose-600" /> Critical
             </span>
             <span className="inline-flex items-center gap-1.5">
-              <span className="h-2 w-2 rounded-full bg-[#ff9f0a]" /> High
+              <span className="h-2.5 w-2.5 rounded-full bg-[#ff4f00]" /> High
             </span>
             <span className="inline-flex items-center gap-1.5">
-              <span className="h-2 w-2 rounded-full bg-[#e8b48a]" /> Medium
+              <span className="h-2.5 w-2.5 rounded-full bg-sky-600" /> Medium
             </span>
             <span className="inline-flex items-center gap-1.5">
-              <span className="h-2 w-2 rounded-full bg-[#30d158]" /> Resolved
+              <span className="h-2.5 w-2.5 rounded-full bg-emerald-600" /> Resolved
             </span>
           </div>
 
@@ -442,8 +443,8 @@ export default function HomePage() {
             <button
               type="button"
               onClick={() => setShowHotspots((v) => !v)}
-              className={`cursor-pointer rounded-full px-3 py-1.5 text-xs font-medium transition ${
-                showHotspots ? 'ios-seg-active' : 'text-white/65 hover:text-white'
+              className={`cursor-pointer rounded-full px-3 py-1.5 text-xs font-semibold transition ${
+                showHotspots ? 'bg-[#0b2b26] text-white' : 'text-slate-600 hover:text-slate-950'
               }`}
             >
               Hotspots
@@ -451,8 +452,8 @@ export default function HomePage() {
             <button
               type="button"
               onClick={() => setShowWards((v) => !v)}
-              className={`cursor-pointer rounded-full px-3 py-1.5 text-xs font-medium transition ${
-                showWards ? 'ios-seg-active' : 'text-white/65 hover:text-white'
+              className={`cursor-pointer rounded-full px-3 py-1.5 text-xs font-semibold transition ${
+                showWards ? 'bg-[#0b2b26] text-white' : 'text-slate-600 hover:text-slate-950'
               }`}
             >
               Wards
@@ -461,7 +462,7 @@ export default function HomePage() {
               type="button"
               onClick={loadData}
               aria-label="Sync map data"
-              className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-full text-white/80 transition hover:bg-white/15 hover:text-white"
+              className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-full text-slate-700 transition hover:bg-slate-200/70"
             >
               <RefreshCw className={`h-3.5 w-3.5 ${loading ? 'animate-spin' : ''}`} />
             </button>
@@ -472,17 +473,17 @@ export default function HomePage() {
       {/* TRACKED COMMUNITY REPORTS LEDGER GRID */}
       <section
         id="reports-feed"
-        className="mx-auto max-w-[1440px] scroll-mt-20 space-y-6 px-5 pt-16 pb-24 sm:px-8 md:pb-16"
+        className="mx-auto max-w-[1440px] scroll-mt-20 space-y-6 px-4 pt-14 pb-24 sm:px-6 md:pb-16 lg:px-8"
       >
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div>
-            <span className="font-mono text-[11px] uppercase tracking-[0.18em] text-[#e8b48a]">
+            <span className="font-mono text-[11px] font-semibold uppercase tracking-[0.18em] text-[#ff4f00]">
               [ 02 ] Verified Field Ledger
             </span>
-            <h2 className="mt-2 font-display text-3xl font-extrabold uppercase text-white">
-              TRACKED <span className="text-[#e8b48a]">INCIDENTS</span> &amp; PROOF
+            <h2 className="mt-1.5 font-display text-3xl font-bold uppercase text-slate-950">
+              Tracked <span className="text-[#0b2b26]">Incidents</span> &amp; Proof
             </h2>
-            <p className="mt-1 text-sm text-white/65">
+            <p className="mt-1 text-sm text-slate-600">
               {feedReports.length} of {reports.length} {cityConfig.name} civic reports, ranked by AI urgency.
             </p>
           </div>
@@ -499,8 +500,8 @@ export default function HomePage() {
                   key={tab.id}
                   type="button"
                   onClick={() => setFeedMode(tab.id)}
-                  className={`cursor-pointer rounded-full px-3.5 py-1 text-xs font-medium transition ${
-                    feedMode === tab.id ? 'ios-seg-active' : 'text-white/65 hover:text-white'
+                  className={`cursor-pointer rounded-full px-3.5 py-1 text-xs font-semibold transition ${
+                    feedMode === tab.id ? 'ios-seg-active' : 'text-slate-600 hover:text-slate-950'
                   }`}
                 >
                   {tab.label}
@@ -532,49 +533,50 @@ export default function HomePage() {
             return (
               <div
                 key={r.id}
-                className="copper-surface group overflow-hidden transition-colors duration-200 hover:border-[#e8b48a]/65"
+                className="vg-panel group overflow-hidden transition duration-200 hover:-translate-y-0.5 hover:border-slate-900/20"
               >
                 <Link href={`/reports/${r.id}`} className="flex h-full flex-col">
-                  <div className="relative h-48 w-full overflow-hidden">
+                  <div className="relative h-48 w-full overflow-hidden bg-slate-200">
                     {imgSrc && (
                       <img
                         src={imgSrc}
                         alt={r.title}
-                        className="h-full w-full object-cover transition duration-700 ease-out group-hover:scale-[1.06]"
+                        className="h-full w-full object-cover transition duration-500 ease-out group-hover:scale-[1.05]"
                       />
                     )}
-                    <div className="absolute inset-x-0 bottom-0 h-20 bg-gradient-to-t from-[#150b04]/90 to-transparent" />
+                    <div className="absolute inset-x-0 bottom-0 h-16 bg-gradient-to-t from-slate-950/60 to-transparent" />
                     <div className="absolute top-3 left-3 flex items-center gap-1.5">
                       <SeverityBadge severity={r.severity} />
                       {r.warranty_breach && (
-                        <span className="rounded-full border border-rose-400/45 bg-rose-500/85 px-2 py-0.5 text-[10px] font-semibold text-white backdrop-blur-md">
+                        <span className="rounded-full border border-rose-400/50 bg-rose-600/90 px-2 py-0.5 text-[10px] font-semibold text-white backdrop-blur-md">
                           Warranty Hold
                         </span>
                       )}
                     </div>
-                    <span className="vg-pill absolute top-3 right-3 px-2.5 py-0.5 font-mono text-[11px] text-white">
+                    <span className="spatial-glass absolute top-3 right-3 rounded-full px-2.5 py-0.5 font-mono text-[11px] font-bold text-white">
                       {r.urgency_score}
                     </span>
-                    <span className="ms-mcard-pill absolute right-3 bottom-3" aria-hidden="true">
-                      <span className="ms-mcard-pill__label">Inspect proof</span>
-                      <ArrowRight className="h-3.5 w-3.5" />
+                    <span className="vg-pill absolute right-3 bottom-3 inline-flex items-center gap-1.5 px-3 py-1 text-[11px] font-semibold text-slate-900 opacity-0 transition group-hover:opacity-100">
+                      Inspect proof <ArrowRight className="h-3 w-3 text-[#ff4f00]" />
                     </span>
                   </div>
 
                   <div className="flex flex-1 flex-col p-5">
                     <div className="flex items-center justify-between gap-2 text-xs">
-                      <span className="font-mono text-[#e8b48a]">{r.ticket_code}</span>
-                      <span className="text-white/55">{r.ward_name}</span>
+                      <span className="font-mono font-bold text-[#ff4f00]">{r.ticket_code}</span>
+                      <span className="font-medium text-slate-500">{r.ward_name}</span>
                     </div>
-                    <h3 className="mt-2 line-clamp-2 text-base font-semibold text-white group-hover:text-[#e8b48a]">
+                    <h3 className="mt-2 line-clamp-2 text-base font-bold text-slate-900 group-hover:text-[#0b2b26]">
                       {r.title}
                     </h3>
-                    <p className="mt-1.5 line-clamp-2 text-xs leading-relaxed text-white/65">
+                    <p className="mt-1.5 line-clamp-2 text-xs leading-relaxed text-slate-600">
                       {r.description}
                     </p>
-                    <div className="mt-auto flex items-center justify-between gap-2 border-t border-[#e8b48a]/15 pt-3.5 mt-4">
+                    <div className="mt-4 flex items-center justify-between gap-2 border-t border-slate-900/8 pt-3.5">
                       <StatusBadge status={r.status} />
-                      <span className="font-mono text-xs text-white/60">{r.upvotes} votes</span>
+                      <span className="font-mono text-xs font-semibold text-slate-600">
+                        {r.upvotes} votes
+                      </span>
                     </div>
                   </div>
                 </Link>

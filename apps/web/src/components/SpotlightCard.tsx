@@ -11,7 +11,7 @@ interface SpotlightCardProps {
 export function SpotlightCard({
   children,
   className = '',
-  spotlightColor = 'rgba(100, 210, 255, 0.18)',
+  spotlightColor = 'rgba(6, 182, 212, 0.12)',
 }: SpotlightCardProps) {
   const ref = useRef<HTMLDivElement | null>(null);
 
@@ -40,7 +40,7 @@ export function SpotlightCard({
           '--spot-color': spotlightColor,
         } as React.CSSProperties
       }
-      className={`vg-panel relative overflow-hidden transition-colors duration-200 hover:border-white/35 ${className}`}
+      className={`vg-panel relative overflow-hidden transition-colors duration-200 hover:border-slate-900/20 ${className}`}
     >
       <div
         aria-hidden="true"

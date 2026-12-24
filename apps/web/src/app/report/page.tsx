@@ -279,14 +279,14 @@ export default function ReportIssuePage() {
 
   return (
     <div className="mx-auto max-w-[1320px] space-y-6 px-4 pt-24 pb-24 sm:px-6 md:pb-12">
-      <div className="border-b border-white/10 pb-5">
-        <span className="font-mono text-[10px] uppercase tracking-[0.2em] text-[#64d2ff]">
+      <div className="border-b border-slate-900/10 pb-5">
+        <span className="font-mono text-[10px] font-semibold uppercase tracking-[0.2em] text-[#ff4f00]">
           [ 01 ] Vision Triage Intake
         </span>
-        <h1 className="mt-1.5 font-display text-3xl font-semibold text-white sm:text-4xl">
+        <h1 className="mt-1.5 font-display text-3xl font-bold text-slate-950 sm:text-4xl">
           {t('report.heading', 'Report an issue')}
         </h1>
-        <p className="mt-1 text-sm text-slate-400">
+        <p className="mt-1 text-sm text-slate-600">
           {t(
             'report.subheading',
             'Attach a photo and drop a pin. Vision triage scores urgency and checks nearby duplicates before filing.'
@@ -306,7 +306,7 @@ export default function ReportIssuePage() {
       {mergedSuccess && (
         <div
           role="status"
-          className="vg-panel-strong flex items-center gap-2.5 border-emerald-400/35 px-5 py-3.5 text-sm text-emerald-200"
+          className="spruce-deck flex items-center gap-2.5 border-emerald-400/35 px-5 py-3.5 text-sm text-emerald-200"
         >
           <CheckCircle2 className="h-4 w-4 text-emerald-400" />
           {mergedSuccess}
@@ -316,9 +316,9 @@ export default function ReportIssuePage() {
       {error && (
         <div
           role="alert"
-          className="vg-panel-strong flex items-center gap-2.5 border-rose-400/35 px-5 py-3.5 text-sm text-rose-200"
+          className="vg-panel-strong flex items-center gap-2.5 border-rose-500/35 bg-rose-50 px-5 py-3.5 text-sm font-medium text-rose-800"
         >
-          <AlertTriangle className="h-4 w-4 text-rose-400" />
+          <AlertTriangle className="h-4 w-4 text-rose-600" />
           {error}
         </div>
       )}
@@ -327,27 +327,27 @@ export default function ReportIssuePage() {
         {/* Left: Intake Steps */}
         <div className="space-y-5 lg:col-span-7">
           <section className="vg-panel p-5 sm:p-6">
-            <h2 className="text-sm font-semibold text-white">1. Evidence photo</h2>
-            <label className="mt-3.5 flex cursor-pointer flex-col items-center justify-center rounded-2xl border border-dashed border-white/20 bg-white/[0.03] p-6 text-center transition hover:border-sky-400/50 hover:bg-white/[0.06]">
+            <h2 className="text-sm font-bold text-slate-900">1. Evidence photo</h2>
+            <label className="mt-3.5 flex cursor-pointer flex-col items-center justify-center rounded-2xl border-2 border-dashed border-slate-900/15 bg-slate-50/80 p-6 text-center transition hover:border-[#ff4f00]/50 hover:bg-orange-50/40">
               {previewUrl ? (
                 <div className="w-full space-y-3">
                   <img
                     src={previewUrl}
                     alt="Uploaded civic issue preview"
-                    className="mx-auto max-h-60 rounded-xl border border-white/14 object-cover"
+                    className="mx-auto max-h-60 rounded-xl border border-slate-900/12 object-cover shadow-sm"
                   />
-                  <span className="inline-flex items-center gap-1.5 text-xs font-medium text-sky-300">
+                  <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#ff4f00]">
                     <Upload className="h-3.5 w-3.5" />
                     Replace photograph
                   </span>
                 </div>
               ) : (
                 <>
-                  <Camera className="h-6 w-6 text-sky-400" />
-                  <p className="mt-2.5 text-sm font-medium text-white">
+                  <Camera className="h-6 w-6 text-[#ff4f00]" />
+                  <p className="mt-2.5 text-sm font-semibold text-slate-900">
                     Upload or capture a site photo
                   </p>
-                  <p className="mt-1 text-xs text-slate-400">
+                  <p className="mt-1 text-xs text-slate-500">
                     JPG, PNG, or WebP (auto-optimized for mobile uploads)
                   </p>
                 </>
@@ -364,20 +364,20 @@ export default function ReportIssuePage() {
 
           <section className="vg-panel space-y-4 p-5 sm:p-6">
             <div className="flex items-center justify-between">
-              <h2 className="text-sm font-semibold text-white">2. Details</h2>
+              <h2 className="text-sm font-bold text-slate-900">2. Details</h2>
               <button
                 type="button"
                 onClick={() => runAiAnalysis(imageFile, title, description, coords)}
                 disabled={analyzing}
                 className="vg-btn-glass min-h-8 px-3 text-xs"
               >
-                <Sparkles className="h-3.5 w-3.5 text-sky-400" />
+                <Sparkles className="h-3.5 w-3.5 text-[#ff4f00]" />
                 {analyzing ? 'Scanning…' : 'Run triage'}
               </button>
             </div>
 
             <div>
-              <label htmlFor="report-title" className="block text-xs font-medium text-slate-300">
+              <label htmlFor="report-title" className="block text-xs font-semibold text-slate-700">
                 Summary
               </label>
               <input
@@ -391,7 +391,7 @@ export default function ReportIssuePage() {
             </div>
 
             <div>
-              <label htmlFor="report-desc" className="block text-xs font-medium text-slate-300">
+              <label htmlFor="report-desc" className="block text-xs font-semibold text-slate-700">
                 Description
               </label>
               <textarea
@@ -405,7 +405,7 @@ export default function ReportIssuePage() {
             </div>
 
             <div>
-              <label htmlFor="report-cat" className="block text-xs font-medium text-slate-300">
+              <label htmlFor="report-cat" className="block text-xs font-semibold text-slate-700">
                 Category (optional override)
               </label>
               <select
@@ -426,13 +426,13 @@ export default function ReportIssuePage() {
 
           <section className="vg-panel space-y-4 p-5 sm:p-6">
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <h2 className="text-sm font-semibold text-white">3. Location</h2>
+              <h2 className="text-sm font-bold text-slate-900">3. Location</h2>
               <button
                 type="button"
                 onClick={useBrowserGps}
                 className="vg-btn-glass min-h-8 px-3 text-xs"
               >
-                <Compass className="h-3.5 w-3.5 text-sky-400" />
+                <Compass className="h-3.5 w-3.5 text-[#0b2b26]" />
                 Device GPS
               </button>
             </div>
@@ -469,7 +469,7 @@ export default function ReportIssuePage() {
 
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
               <div className="sm:col-span-2">
-                <label htmlFor="report-addr" className="block text-xs font-medium text-slate-300">
+                <label htmlFor="report-addr" className="block text-xs font-semibold text-slate-700">
                   Address
                 </label>
                 <input
@@ -481,8 +481,8 @@ export default function ReportIssuePage() {
                 />
               </div>
               <div>
-                <span className="block text-xs font-medium text-slate-300">Coordinates</span>
-                <div className="mt-1 flex h-[42px] items-center rounded-[14px] border border-white/12 bg-white/4 px-3 font-mono text-xs text-sky-300">
+                <span className="block text-xs font-semibold text-slate-700">Coordinates</span>
+                <div className="vg-cell mt-1 flex h-[42px] items-center px-3 font-mono text-xs font-semibold text-[#0b2b26]">
                   {coords.lat.toFixed(4)}, {coords.lng.toFixed(4)}
                 </div>
               </div>
@@ -490,19 +490,19 @@ export default function ReportIssuePage() {
           </section>
         </div>
 
-        {/* Right: Smoked-Glass Live Triage Readout */}
+        {/* Right: Botanical Spruce + OLED Live Triage Readout */}
         <aside className="space-y-5 lg:col-span-5">
           <div className="sticky top-22 space-y-5">
-            <section className="vg-panel-strong p-6">
-              <div className="flex items-baseline justify-between border-b border-white/10 pb-3.5">
-                <h2 className="text-sm font-semibold text-white">AI triage</h2>
-                <span className="font-mono text-[11px] text-slate-400">
+            <section className="spruce-deck p-6">
+              <div className="flex items-baseline justify-between border-b border-white/14 pb-3.5">
+                <h2 className="text-sm font-bold text-white">AI triage</h2>
+                <span className="font-mono text-[11px] text-[#22d3ee]">
                   {analyzing ? 'Scanning…' : analysis?.engine || 'Standby'}
                 </span>
               </div>
 
               {!analysis ? (
-                <p className="mt-4 text-xs leading-relaxed text-slate-400">
+                <p className="mt-4 text-xs leading-relaxed text-emerald-100/75">
                   Attach a street photograph or describe the civic hazard to compute category, urgency index,
                   ward routing, and nearby embedding duplicates.
                 </p>
@@ -510,21 +510,21 @@ export default function ReportIssuePage() {
                 <div className="mt-4 space-y-4">
                   <div className="flex flex-wrap items-start justify-between gap-2">
                     <div>
-                      <p className="text-xs text-slate-400">Classification</p>
-                      <p className="mt-0.5 text-base font-semibold text-white">
+                      <p className="text-xs text-emerald-100/65">Classification</p>
+                      <p className="mt-0.5 text-base font-bold text-white">
                         {analysis.category_label || CATEGORY_LABELS[analysis.category || '']}
                       </p>
-                      <p className="mt-0.5 font-mono text-xs text-sky-400">
+                      <p className="mt-0.5 font-mono text-xs text-[#22d3ee]">
                         {Math.round((analysis.confidence || 0.85) * 100)}% confidence
                       </p>
                     </div>
                     <SeverityBadge severity={analysis.severity || 'medium'} />
                   </div>
 
-                  <div className="vg-cell p-4">
+                  <div className="oled-screen p-4">
                     <div className="flex items-baseline justify-between">
                       <span className="text-xs text-slate-400">Urgency</span>
-                      <span className="font-mono text-2xl font-semibold text-white">
+                      <span className="font-mono text-2xl font-bold text-white">
                         {analysis.urgency_score}
                         <span className="text-xs text-slate-400">/100</span>
                       </span>
@@ -533,10 +533,10 @@ export default function ReportIssuePage() {
                       <div
                         className={`h-full rounded-full ${
                           (analysis.urgency_score || 0) >= 80
-                            ? 'bg-rose-400'
+                            ? 'bg-rose-500'
                             : (analysis.urgency_score || 0) >= 65
-                              ? 'bg-amber-400'
-                              : 'bg-sky-400'
+                              ? 'bg-[#ff4f00]'
+                              : 'bg-[#22d3ee]'
                         }`}
                         style={{ width: `${Math.min(100, analysis.urgency_score || 50)}%` }}
                       />
@@ -544,30 +544,30 @@ export default function ReportIssuePage() {
                   </div>
 
                   <div className="grid grid-cols-2 gap-3 text-xs">
-                    <div className="vg-cell p-3.5">
+                    <div className="oled-screen p-3.5">
                       <p className="text-slate-400">Department</p>
-                      <p className="mt-1 font-medium text-white">{analysis.department}</p>
+                      <p className="mt-1 font-semibold text-white">{analysis.department}</p>
                     </div>
-                    <div className="vg-cell p-3.5">
+                    <div className="oled-screen p-3.5">
                       <p className="text-slate-400">Target SLA</p>
-                      <p className="mt-1 font-mono text-base font-semibold text-sky-300">
+                      <p className="mt-1 font-mono text-base font-bold text-[#22d3ee]">
                         {analysis.recommended_sla_hours || 24} h
                       </p>
                     </div>
                   </div>
 
                   {matchedWard && (
-                    <div className="flex items-center gap-2 rounded-xl border border-sky-400/25 bg-sky-500/10 px-3.5 py-2.5 text-xs text-sky-100">
-                      <MapPin className="h-3.5 w-3.5 text-sky-400" />
+                    <div className="flex items-center gap-2 rounded-xl border border-[#22d3ee]/30 bg-[#22d3ee]/10 px-3.5 py-2.5 text-xs text-cyan-100">
+                      <MapPin className="h-3.5 w-3.5 text-[#22d3ee]" />
                       {matchedWard.name} ({matchedWard.code}, {matchedWard.zone})
                     </div>
                   )}
 
                   {analysis.reasoning && analysis.reasoning.length > 0 && (
-                    <ul className="space-y-1.5 border-t border-white/10 pt-3.5 text-xs text-slate-300">
+                    <ul className="space-y-1.5 border-t border-white/12 pt-3.5 text-xs text-emerald-100/80">
                       {analysis.reasoning.map((line, i) => (
                         <li key={i} className="flex items-start gap-2">
-                          <span className="mt-1.5 h-1 w-1 shrink-0 rounded-full bg-sky-400" />
+                          <span className="mt-1.5 h-1 w-1 shrink-0 rounded-full bg-[#22d3ee]" />
                           <span>{line}</span>
                         </li>
                       ))}
@@ -579,39 +579,39 @@ export default function ReportIssuePage() {
 
             {/* Duplicate Detection Alert */}
             {analysis?.duplicates && analysis.duplicates.length > 0 && (
-              <section className="vg-panel-strong border-amber-400/40 bg-amber-950/35 p-5">
+              <section className="vg-panel-strong border-amber-500/40 bg-amber-50 p-5">
                 <div className="flex items-start gap-2.5">
-                  <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-amber-400" />
+                  <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-amber-600" />
                   <div className="flex-1">
-                    <h3 className="text-sm font-semibold text-amber-100">
+                    <h3 className="text-sm font-bold text-amber-950">
                       Nearby duplicate detected
                     </h3>
-                    <p className="mt-1 text-xs text-amber-200/80">
+                    <p className="mt-1 text-xs text-amber-900/80">
                       64-dim image embeddings matched an open report within 200 m. Confirming it
                       raises priority without splitting crews.
                     </p>
                     <div className="mt-3 space-y-2.5">
                       {analysis.duplicates.slice(0, 2).map((dup) => (
-                        <div key={dup.report_id} className="vg-cell p-3.5">
+                        <div key={dup.report_id} className="rounded-xl border border-amber-500/25 bg-white p-3.5">
                           <div className="flex items-center justify-between gap-2">
                             <Link
                               href={`/reports/${dup.report_id}`}
-                              className="font-mono text-xs text-sky-300 hover:underline"
+                              className="font-mono text-xs font-bold text-[#ff4f00] hover:underline"
                             >
                               {dup.ticket_code}
                             </Link>
-                            <span className="font-mono text-[11px] text-amber-300">
+                            <span className="font-mono text-[11px] font-semibold text-amber-700">
                               {Math.round(dup.duplicate_score * 100)}% match · {dup.distance_meters}m
                             </span>
                           </div>
-                          <p className="mt-1 text-xs font-medium text-white">{dup.title}</p>
+                          <p className="mt-1 text-xs font-semibold text-slate-900">{dup.title}</p>
                           <button
                             type="button"
                             onClick={() => handleUpvoteDuplicate(dup.report_id, dup.ticket_code)}
-                            className="vg-btn-glass mt-2.5 min-h-8 border-amber-400/40 bg-amber-400/15 px-3 text-xs text-amber-100 hover:bg-amber-400/25"
+                            className="vg-btn-glass mt-2.5 min-h-8 border-amber-500/35 px-3 text-xs font-semibold text-amber-900"
                           >
                             <ThumbsUp className="h-3 w-3" />
-                            Confirm & upvote
+                            Confirm &amp; upvote
                           </button>
                         </div>
                       ))}

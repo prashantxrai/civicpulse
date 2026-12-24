@@ -46,11 +46,11 @@ export function ScrollProgressPill() {
   return (
     <div
       aria-hidden="true"
-      className="pointer-events-none fixed inset-x-0 top-0 z-50 h-[2px] bg-white/[0.06]"
+      className="pointer-events-none fixed inset-x-0 top-0 z-[60] h-[2px] bg-slate-900/5"
     >
       <div
         ref={barRef}
-        className="h-full origin-left bg-gradient-to-r from-[#c06b35] via-[#e8b48a] to-[#f4d4b8] will-change-transform"
+        className="h-full origin-left bg-gradient-to-r from-[#ff4f00] via-[#06b6d4] to-[#059669] will-change-transform"
         style={{ transform: 'scale3d(0, 1, 1)' }}
       />
     </div>

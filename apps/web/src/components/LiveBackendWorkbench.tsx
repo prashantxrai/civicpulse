@@ -292,19 +292,19 @@ export function LiveBackendWorkbench() {
     <section
       id="live-workbench"
       aria-label="Live Full-Stack Backend Workbench"
-      className="mx-auto max-w-[1440px] scroll-mt-20 space-y-6 px-5 pt-20 pb-6 sm:px-8"
+      className="mx-auto max-w-[1440px] scroll-mt-20 space-y-6 pt-4 pb-6"
     >
       {/* Header Bar */}
-      <div className="flex flex-col justify-between gap-4 border-b border-[#e8b48a]/18 pb-5 lg:flex-row lg:items-end">
+      <div className="vg-panel flex flex-col justify-between gap-4 p-6 lg:flex-row lg:items-end">
         <div>
-          <div className="inline-flex flex-wrap items-center gap-2 rounded-full border border-[#30d158]/35 bg-[#30d158]/10 px-3 py-1 font-mono text-[10px] uppercase tracking-[0.18em] text-[#30d158]">
-            <span className="h-2 w-2 animate-pulse rounded-full bg-[#30d158] shadow-[0_0_8px_#30d158]" />
+          <div className="inline-flex flex-wrap items-center gap-2 rounded-full border border-emerald-600/25 bg-emerald-50 px-3 py-1 font-mono text-[10px] font-semibold uppercase tracking-[0.18em] text-emerald-800">
+            <span className="h-2 w-2 animate-pulse rounded-full bg-emerald-600 shadow-[0_0_8px_#059669]" />
             Production PostgreSQL Cloud · Engineered by Prashant Rai, CSE Engineer
           </div>
-          <h2 className="mt-3 font-display text-3xl font-extrabold uppercase text-white sm:text-4xl">
-            CLOUD <span className="text-[#e8b48a]">INFRASTRUCTURE</span> &amp; TELEMETRY
+          <h2 className="mt-3 font-display text-2xl font-bold uppercase text-slate-950 sm:text-3xl">
+            Cloud <span className="text-[#0b2b26]">Infrastructure</span> &amp; Telemetry
           </h2>
-          <p className="mt-1.5 max-w-2xl text-sm text-white/70">
+          <p className="mt-1.5 max-w-2xl text-sm text-slate-600">
             Backed by permanent Neon PostgreSQL relational tables and binary media storage—run live
             service diagnostics across Vision AI, GeoJSON Polygon GIS, SHA-256 audit chains, and
             RBAC security.
@@ -316,7 +316,7 @@ export function LiveBackendWorkbench() {
             type="button"
             disabled={runningSuite}
             onClick={runFullStackCheck}
-            className="inline-flex cursor-pointer items-center gap-2 rounded-full bg-[#e8b48a] px-5 py-2.5 text-xs font-semibold text-[#2a1406] shadow-[0_8px_24px_rgba(192,107,53,0.4)] transition hover:brightness-105 disabled:opacity-60"
+            className="vg-btn-primary text-xs"
           >
             <Play className="h-3.5 w-3.5 fill-current" />
             {runningSuite ? 'Running Live Probes…' : 'Run Live Full-Stack Check'}
@@ -360,34 +360,34 @@ export function LiveBackendWorkbench() {
         </div>
       </div>
 
-      {/* 6 Live Backend Subsystem Cards */}
+      {/* 6 Live Backend Subsystem Cards (#08 Botanical Spruce Decks) */}
       <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
         {/* 1. Vision AI */}
-        <div className="copper-surface flex flex-col justify-between gap-4 p-5">
+        <div className="spruce-deck flex flex-col justify-between gap-4 p-5">
           <div>
             <div className="flex items-center justify-between gap-2">
               <span className="inline-flex items-center gap-2 text-xs font-semibold text-white">
-                <Cpu className="h-4 w-4 text-[#e8b48a]" />
+                <Cpu className="h-4 w-4 text-[#22d3ee]" />
                 Vision AI &amp; Embeddings
               </span>
-              <span className="rounded-full bg-[#30d158]/15 px-2 py-0.5 font-mono text-[10px] font-semibold text-[#30d158]">
+              <span className="rounded-full bg-emerald-400/20 px-2 py-0.5 font-mono text-[10px] font-semibold text-emerald-300">
                 ONLINE
               </span>
             </div>
-            <p className="mt-2 font-mono text-xs text-[#e8b48a]">
+            <p className="mt-2 font-mono text-xs text-[#22d3ee]">
               {subs?.vision_ai.engine || 'Loading engine…'}
             </p>
-            <p className="mt-1 text-xs text-white/60">
+            <p className="mt-1 text-xs text-emerald-100/70">
               Multimodal hazard classification, severity scoring &amp; 64-dim cosine duplicate radar.
             </p>
           </div>
-          <div className="flex items-center justify-between border-t border-[#e8b48a]/14 pt-3">
-            <span className="font-mono text-[11px] text-white/50">POST /api/reports/analyze</span>
+          <div className="flex items-center justify-between border-t border-white/12 pt-3">
+            <span className="font-mono text-[11px] text-emerald-100/55">POST /api/reports/analyze</span>
             <button
               type="button"
               disabled={activeProbe !== null}
               onClick={runVisionProbe}
-              className="cursor-pointer rounded-full border border-[#e8b48a]/40 bg-[#e8b48a]/12 px-3 py-1 text-[11px] font-medium text-[#e8b48a] transition hover:bg-[#e8b48a]/25"
+              className="cursor-pointer rounded-full border border-[#22d3ee]/40 bg-[#22d3ee]/15 px-3 py-1 text-[11px] font-semibold text-[#22d3ee] transition hover:bg-[#22d3ee]/25"
             >
               {activeProbe === 'vision' ? 'Testing…' : 'Ping AI'}
             </button>
@@ -395,33 +395,33 @@ export function LiveBackendWorkbench() {
         </div>
 
         {/* 2. Spatial GIS */}
-        <div className="copper-surface flex flex-col justify-between gap-4 p-5">
+        <div className="spruce-deck flex flex-col justify-between gap-4 p-5">
           <div>
             <div className="flex items-center justify-between gap-2">
               <span className="inline-flex items-center gap-2 text-xs font-semibold text-white">
-                <Globe2 className="h-4 w-4 text-[#e8b48a]" />
+                <Globe2 className="h-4 w-4 text-[#22d3ee]" />
                 Spatial GIS &amp; DBSCAN
               </span>
-              <span className="rounded-full bg-[#30d158]/15 px-2 py-0.5 font-mono text-[10px] font-semibold text-[#30d158]">
+              <span className="rounded-full bg-emerald-400/20 px-2 py-0.5 font-mono text-[10px] font-semibold text-emerald-300">
                 {subs ? `${subs.spatial_gis.cities} CITIES` : 'LIVE'}
               </span>
             </div>
-            <p className="mt-2 font-mono text-xs text-[#e8b48a]">
+            <p className="mt-2 font-mono text-xs text-[#22d3ee]">
               {subs
                 ? `${subs.spatial_gis.wards} Wards · ${subs.spatial_gis.hotspots} Active Hotspot Clusters`
                 : 'Computing clusters…'}
             </p>
-            <p className="mt-1 text-xs text-white/60">
+            <p className="mt-1 text-xs text-emerald-100/70">
               Haversine ward geo-fencing, density hotspot clustering &amp; 45m warranty breach detection.
             </p>
           </div>
-          <div className="flex items-center justify-between border-t border-[#e8b48a]/14 pt-3">
-            <span className="font-mono text-[11px] text-white/50">GET /api/gis/analytics</span>
+          <div className="flex items-center justify-between border-t border-white/12 pt-3">
+            <span className="font-mono text-[11px] text-emerald-100/55">GET /api/gis/analytics</span>
             <button
               type="button"
               disabled={activeProbe !== null}
               onClick={runGisProbe}
-              className="cursor-pointer rounded-full border border-[#e8b48a]/40 bg-[#e8b48a]/12 px-3 py-1 text-[11px] font-medium text-[#e8b48a] transition hover:bg-[#e8b48a]/25"
+              className="cursor-pointer rounded-full border border-[#22d3ee]/40 bg-[#22d3ee]/15 px-3 py-1 text-[11px] font-semibold text-[#22d3ee] transition hover:bg-[#22d3ee]/25"
             >
               {activeProbe === 'gis' ? 'Scanning…' : 'Run DBSCAN'}
             </button>
@@ -429,33 +429,33 @@ export function LiveBackendWorkbench() {
         </div>
 
         {/* 3. PostgreSQL Cloud Database */}
-        <div className="copper-surface flex flex-col justify-between gap-4 p-5">
+        <div className="spruce-deck flex flex-col justify-between gap-4 p-5">
           <div>
             <div className="flex items-center justify-between gap-2">
               <span className="inline-flex items-center gap-2 text-xs font-semibold text-white">
-                <Database className="h-4 w-4 text-[#e8b48a]" />
+                <Database className="h-4 w-4 text-[#22d3ee]" />
                 PostgreSQL Cloud Database
               </span>
-              <span className="rounded-full bg-[#30d158]/15 px-2 py-0.5 font-mono text-[10px] font-semibold text-[#30d158]">
+              <span className="rounded-full bg-emerald-400/20 px-2 py-0.5 font-mono text-[10px] font-semibold text-emerald-300">
                 PERSISTENT SQL
               </span>
             </div>
-            <p className="mt-2 font-mono text-xs text-[#e8b48a]">
+            <p className="mt-2 font-mono text-xs text-[#22d3ee]">
               {subs?.encrypted_store.driver || 'Encrypted Snapshot Store'}
             </p>
-            <p className="mt-1 text-xs text-white/60">
+            <p className="mt-1 text-xs text-emerald-100/70">
               {subs
                 ? `${subs.encrypted_store.reports} persisted tickets · ${subs.encrypted_store.events} immutable audit events (v${subs.encrypted_store.schema_version}).`
                 : 'Persisted across serverless functions.'}
             </p>
           </div>
-          <div className="flex items-center justify-between border-t border-[#e8b48a]/14 pt-3">
-            <span className="font-mono text-[11px] text-white/50">GET /api/health</span>
+          <div className="flex items-center justify-between border-t border-white/12 pt-3">
+            <span className="font-mono text-[11px] text-emerald-100/55">GET /api/health</span>
             <a
               href="/api/health"
               target="_blank"
               rel="noreferrer"
-              className="rounded-full border border-[#e8b48a]/40 bg-[#e8b48a]/12 px-3 py-1 text-[11px] font-medium text-[#e8b48a] transition hover:bg-[#e8b48a]/25"
+              className="rounded-full border border-[#22d3ee]/40 bg-[#22d3ee]/15 px-3 py-1 text-[11px] font-semibold text-[#22d3ee] transition hover:bg-[#22d3ee]/25"
             >
               Open JSON ↗
             </a>
@@ -463,31 +463,31 @@ export function LiveBackendWorkbench() {
         </div>
 
         {/* 4. WhatsApp Cloud Webhook */}
-        <div className="copper-surface flex flex-col justify-between gap-4 p-5">
+        <div className="spruce-deck flex flex-col justify-between gap-4 p-5">
           <div>
             <div className="flex items-center justify-between gap-2">
               <span className="inline-flex items-center gap-2 text-xs font-semibold text-white">
-                <MessageSquare className="h-4 w-4 text-[#30d158]" />
+                <MessageSquare className="h-4 w-4 text-emerald-400" />
                 WhatsApp Cloud Webhook
               </span>
-              <span className="rounded-full bg-[#30d158]/15 px-2 py-0.5 font-mono text-[10px] font-semibold text-[#30d158]">
+              <span className="rounded-full bg-emerald-400/20 px-2 py-0.5 font-mono text-[10px] font-semibold text-emerald-300">
                 {subs?.whatsapp_webhook.mode === 'cloud_api_hmac' ? 'HMAC LIVE' : 'SANDBOX'}
               </span>
             </div>
-            <p className="mt-2 font-mono text-xs text-[#e8b48a]">
+            <p className="mt-2 font-mono text-xs text-[#22d3ee]">
               Meta Cloud API v21 · X-Hub-Signature-256
             </p>
-            <p className="mt-1 text-xs text-white/60">
+            <p className="mt-1 text-xs text-emerald-100/70">
               Zero-install citizen intake with instant city/ward matching and duplicate suppression.
             </p>
           </div>
-          <div className="flex items-center justify-between border-t border-[#e8b48a]/14 pt-3">
-            <span className="font-mono text-[11px] text-white/50">POST /api/webhooks/whatsapp</span>
+          <div className="flex items-center justify-between border-t border-white/12 pt-3">
+            <span className="font-mono text-[11px] text-emerald-100/55">POST /api/webhooks/whatsapp</span>
             <button
               type="button"
               disabled={activeProbe !== null}
               onClick={runWhatsappProbe}
-              className="cursor-pointer rounded-full border border-[#e8b48a]/40 bg-[#e8b48a]/12 px-3 py-1 text-[11px] font-medium text-[#e8b48a] transition hover:bg-[#e8b48a]/25"
+              className="cursor-pointer rounded-full border border-[#22d3ee]/40 bg-[#22d3ee]/15 px-3 py-1 text-[11px] font-semibold text-[#22d3ee] transition hover:bg-[#22d3ee]/25"
             >
               {activeProbe === 'whatsapp' ? 'Sending…' : 'Fire Test'}
             </button>
@@ -495,32 +495,32 @@ export function LiveBackendWorkbench() {
         </div>
 
         {/* 5. Security, JWT & RBAC */}
-        <div className="copper-surface flex flex-col justify-between gap-4 p-5">
+        <div className="spruce-deck flex flex-col justify-between gap-4 p-5">
           <div>
             <div className="flex items-center justify-between gap-2">
               <span className="inline-flex items-center gap-2 text-xs font-semibold text-white">
-                <ShieldCheck className="h-4 w-4 text-[#e8b48a]" />
+                <ShieldCheck className="h-4 w-4 text-[#ff6b2b]" />
                 Auth, RBAC &amp; Hardening
               </span>
-              <span className="rounded-full bg-[#30d158]/15 px-2 py-0.5 font-mono text-[10px] font-semibold text-[#30d158]">
+              <span className="rounded-full bg-emerald-400/20 px-2 py-0.5 font-mono text-[10px] font-semibold text-emerald-300">
                 VERIFIED
               </span>
             </div>
-            <p className="mt-2 font-mono text-xs text-[#e8b48a]">
+            <p className="mt-2 font-mono text-xs text-[#22d3ee]">
               {subs?.security_rbac.auth || 'HS256 JWT + scrypt'}
             </p>
-            <p className="mt-1 text-xs text-white/60">
+            <p className="mt-1 text-xs text-emerald-100/70">
               {subs?.security_rbac.headers || 'CSP · HSTS · COOP · Rate-Limited'} · Staff PII
               redacted from public routes.
             </p>
           </div>
-          <div className="flex items-center justify-between border-t border-[#e8b48a]/14 pt-3">
-            <span className="font-mono text-[11px] text-white/50">PII &amp; RBAC Guard</span>
+          <div className="flex items-center justify-between border-t border-white/12 pt-3">
+            <span className="font-mono text-[11px] text-emerald-100/55">PII &amp; RBAC Guard</span>
             <button
               type="button"
               disabled={activeProbe !== null}
               onClick={runSecurityProbe}
-              className="cursor-pointer rounded-full border border-[#e8b48a]/40 bg-[#e8b48a]/12 px-3 py-1 text-[11px] font-medium text-[#e8b48a] transition hover:bg-[#e8b48a]/25"
+              className="cursor-pointer rounded-full border border-[#22d3ee]/40 bg-[#22d3ee]/15 px-3 py-1 text-[11px] font-semibold text-[#22d3ee] transition hover:bg-[#22d3ee]/25"
             >
               {activeProbe === 'security' ? 'Auditing…' : 'Verify Guard'}
             </button>
@@ -528,31 +528,31 @@ export function LiveBackendWorkbench() {
         </div>
 
         {/* 6. Web Push & Real-Time SSE */}
-        <div className="copper-surface flex flex-col justify-between gap-4 p-5">
+        <div className="spruce-deck flex flex-col justify-between gap-4 p-5">
           <div>
             <div className="flex items-center justify-between gap-2">
               <span className="inline-flex items-center gap-2 text-xs font-semibold text-white">
-                <Bell className="h-4 w-4 text-[#e8b48a]" />
+                <Bell className="h-4 w-4 text-[#ff6b2b]" />
                 Web Push &amp; SSE Stream
               </span>
-              <span className="rounded-full bg-[#30d158]/15 px-2 py-0.5 font-mono text-[10px] font-semibold text-[#30d158]">
+              <span className="rounded-full bg-emerald-400/20 px-2 py-0.5 font-mono text-[10px] font-semibold text-emerald-300">
                 {subs?.realtime_alerts.web_push_enabled ? 'VAPID READY' : 'SSE ACTIVE'}
               </span>
             </div>
-            <p className="mt-2 font-mono text-xs text-[#e8b48a]">
+            <p className="mt-2 font-mono text-xs text-[#22d3ee]">
               {subs
                 ? `${subs.realtime_alerts.notifications} Role Alerts · ${subs.realtime_alerts.subscriptions} Push Devices`
                 : 'Real-time dispatch notifications'}
             </p>
-            <p className="mt-1 text-xs text-white/60">
+            <p className="mt-1 text-xs text-emerald-100/70">
               Instant notifications across Citizen, Authority, and Field Crew roles as tickets advance.
             </p>
           </div>
-          <div className="flex items-center justify-between border-t border-[#e8b48a]/14 pt-3">
-            <span className="font-mono text-[11px] text-white/50">/api/notifications/stream</span>
+          <div className="flex items-center justify-between border-t border-white/12 pt-3">
+            <span className="font-mono text-[11px] text-emerald-100/55">/api/notifications/stream</span>
             <Link
               href="/field"
-              className="rounded-full border border-[#e8b48a]/40 bg-[#e8b48a]/12 px-3 py-1 text-[11px] font-medium text-[#e8b48a] transition hover:bg-[#e8b48a]/25"
+              className="rounded-full border border-[#22d3ee]/40 bg-[#22d3ee]/15 px-3 py-1 text-[11px] font-semibold text-[#22d3ee] transition hover:bg-[#22d3ee]/25"
             >
               Field Queue →
             </Link>
@@ -561,17 +561,17 @@ export function LiveBackendWorkbench() {
       </div>
 
       {/* Interactive 4-Step End-to-End Live Pipeline Bar */}
-      <div className="copper-surface p-5 space-y-4">
+      <div className="spruce-deck space-y-4 p-5">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <span className="font-mono text-[11px] uppercase tracking-[0.16em] text-[#e8b48a]">
+          <span className="font-mono text-[11px] uppercase tracking-[0.16em] text-[#22d3ee]">
             Try the Live End-to-End Backend Lifecycle
           </span>
           <div className="flex flex-wrap items-center gap-3">
             <Link
               href="/scorecard"
-              className="font-mono text-[11px] font-semibold text-[#e8b48a] hover:underline"
+              className="font-mono text-[11px] font-semibold text-emerald-300 hover:underline"
             >
-              Public Scorecard &amp; ROI Model →
+              Public Ward Scorecard →
             </Link>
           </div>
         </div>
@@ -613,17 +613,17 @@ export function LiveBackendWorkbench() {
             <Link
               key={stage.step}
               href={stage.href}
-              className="group flex flex-col justify-between rounded-2xl border border-[#e8b48a]/20 bg-[#150b04]/70 p-4 transition hover:border-[#e8b48a]/60 hover:bg-[#2a1406]/70"
+              className="oled-screen group flex flex-col justify-between p-4 transition hover:border-[#22d3ee]/60"
             >
               <div>
                 <div className="flex items-center justify-between">
-                  <span className="font-mono text-[11px] text-[#e8b48a]">STEP {stage.step}</span>
+                  <span className="font-mono text-[11px] text-[#22d3ee]">STEP {stage.step}</span>
                   <span className="font-mono text-lg font-bold text-white">{stage.count}</span>
                 </div>
                 <p className="mt-1 text-sm font-semibold text-white">{stage.title}</p>
-                <p className="text-[11px] text-white/55">{stage.countLabel}</p>
+                <p className="text-[11px] text-slate-400">{stage.countLabel}</p>
               </div>
-              <span className="mt-3 inline-flex items-center gap-1 text-xs font-medium text-[#e8b48a] group-hover:translate-x-0.5 transition-transform">
+              <span className="mt-3 inline-flex items-center gap-1 text-xs font-medium text-[#ff6b2b] transition-transform group-hover:translate-x-0.5">
                 {stage.cta} <ArrowRight className="h-3.5 w-3.5" />
               </span>
             </Link>
@@ -636,26 +636,26 @@ export function LiveBackendWorkbench() {
       {/* Lower Split: Live API Diagnostic Console + Live Backend Audit Event Stream */}
       <div className="grid grid-cols-1 gap-5 lg:grid-cols-12">
         {/* Left: Live API Console */}
-        <div className="copper-surface flex flex-col overflow-hidden lg:col-span-6">
-          <div className="flex items-center justify-between border-b border-[#e8b48a]/16 px-5 py-3.5">
+        <div className="spruce-deck flex flex-col overflow-hidden lg:col-span-6">
+          <div className="flex items-center justify-between border-b border-white/12 px-5 py-3.5">
             <span className="inline-flex items-center gap-2 font-mono text-xs font-semibold text-white">
-              <Terminal className="h-4 w-4 text-[#e8b48a]" />
+              <Terminal className="h-4 w-4 text-[#22d3ee]" />
               Live API Execution Log
             </span>
-            <span className="font-mono text-[10px] text-white/55">
+            <span className="font-mono text-[10px] text-emerald-100/60">
               {logs.length > 0 ? `${logs.length} live probes recorded` : 'Click any probe above'}
             </span>
           </div>
-          <div className="vg-scroll max-h-72 flex-1 space-y-2 overflow-y-auto bg-[#0e0703]/85 p-4 font-mono text-xs">
+          <div className="vg-scroll max-h-72 flex-1 space-y-2 overflow-y-auto bg-[#071513] p-4 font-mono text-xs">
             {logs.length === 0 ? (
-              <div className="flex flex-col items-start gap-2 rounded-xl border border-[#e8b48a]/15 bg-[#150b04]/70 p-4 text-white/65">
+              <div className="oled-screen flex flex-col items-start gap-2 p-4 text-slate-300">
                 <p>
-                  <span className="text-[#30d158]">$</span> Ready — click{' '}
-                  <strong className="text-[#e8b48a]">Run Live Full-Stack Check</strong> to execute
+                  <span className="text-emerald-400">$</span> Ready — click{' '}
+                  <strong className="text-[#22d3ee]">Run Live Full-Stack Check</strong> to execute
                   real HTTP probes across Vision AI, DBSCAN GIS, WhatsApp Webhook, and Security
                   endpoints.
                 </p>
-                <p className="text-[11px] text-white/45">
+                <p className="text-[11px] text-slate-400">
                   Server time: {status?.server_time || 'syncing…'} · Compute:{' '}
                   {status?.compute_ms ?? '—'}ms
                 </p>
@@ -664,21 +664,21 @@ export function LiveBackendWorkbench() {
               logs.map((item) => (
                 <div
                   key={item.id}
-                  className="rounded-xl border border-[#e8b48a]/16 bg-[#150b04]/85 px-3.5 py-2.5"
+                  className="oled-screen px-3.5 py-2.5"
                 >
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <span className="inline-flex items-center gap-1.5 font-semibold text-white">
                       <CheckCircle2
                         className={`h-3.5 w-3.5 ${
-                          item.status === 'ok' ? 'text-[#30d158]' : 'text-rose-400'
+                          item.status === 'ok' ? 'text-emerald-400' : 'text-rose-400'
                         }`}
                       />
                       {item.endpoint}
                     </span>
-                    <span className="text-[11px] text-white/55">
+                    <span className="text-[11px] text-slate-400">
                       <span
                         className={
-                          item.status === 'ok' ? 'text-[#30d158]' : 'text-rose-400'
+                          item.status === 'ok' ? 'text-emerald-400' : 'text-rose-400'
                         }
                       >
                         HTTP {item.httpCode}
@@ -686,7 +686,7 @@ export function LiveBackendWorkbench() {
                       · {item.latencyMs}ms · {item.timestamp}
                     </span>
                   </div>
-                  <p className="mt-1 text-[11px] text-[#e8b48a]/90">{item.summary}</p>
+                  <p className="mt-1 text-[11px] text-[#22d3ee]">{item.summary}</p>
                 </div>
               ))
             )}
@@ -694,37 +694,37 @@ export function LiveBackendWorkbench() {
         </div>
 
         {/* Right: Real Backend Audit Trail */}
-        <div className="copper-surface flex flex-col overflow-hidden lg:col-span-6">
-          <div className="flex items-center justify-between border-b border-[#e8b48a]/16 px-5 py-3.5">
+        <div className="spruce-deck flex flex-col overflow-hidden lg:col-span-6">
+          <div className="flex items-center justify-between border-b border-white/12 px-5 py-3.5">
             <span className="inline-flex items-center gap-2 font-mono text-xs font-semibold text-white">
-              <Activity className="h-4 w-4 text-[#30d158]" />
+              <Activity className="h-4 w-4 text-emerald-400" />
               Live Backend Audit Ledger
             </span>
-            <span className="font-mono text-[10px] text-white/55">
+            <span className="font-mono text-[10px] text-emerald-100/60">
               Latest persisted mutations
             </span>
           </div>
-          <div className="vg-scroll max-h-72 flex-1 divide-y divide-[#e8b48a]/12 overflow-y-auto">
+          <div className="vg-scroll max-h-72 flex-1 divide-y divide-white/10 overflow-y-auto">
             {(status?.recent_events || []).map((evt) => (
               <Link
                 key={evt.id}
                 href={`/reports/${evt.report_id}`}
-                className="flex items-start justify-between gap-3 px-5 py-3 transition hover:bg-[#e8b48a]/10"
+                className="flex items-start justify-between gap-3 px-5 py-3 transition hover:bg-white/[0.06]"
               >
                 <div className="min-w-0 flex-1">
                   <div className="flex flex-wrap items-center gap-2 font-mono text-[11px]">
-                    <span className="text-[#e8b48a]">{evt.ticket_code}</span>
-                    <span className="rounded bg-white/8 px-1.5 py-0.5 text-[10px] uppercase text-white/75">
+                    <span className="text-[#22d3ee]">{evt.ticket_code}</span>
+                    <span className="rounded bg-white/10 px-1.5 py-0.5 text-[10px] uppercase text-emerald-100">
                       {evt.event_type.replace(/_/g, ' ')}
                     </span>
-                    <span className="text-white/45">
+                    <span className="text-emerald-100/55">
                       {evt.ward_name}, {evt.city}
                     </span>
                   </div>
-                  <p className="mt-1 line-clamp-1 text-xs text-white/85">{evt.message}</p>
-                  <p className="mt-0.5 text-[11px] text-white/45">Actor: {evt.actor_name}</p>
+                  <p className="mt-1 line-clamp-1 text-xs text-slate-100">{evt.message}</p>
+                  <p className="mt-0.5 text-[11px] text-emerald-100/55">Actor: {evt.actor_name}</p>
                 </div>
-                <span className="shrink-0 font-mono text-[10px] text-white/50">
+                <span className="shrink-0 font-mono text-[10px] text-emerald-100/60">
                   {formatRelativeTime(evt.created_at)}
                 </span>
               </Link>

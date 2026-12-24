@@ -12,14 +12,14 @@ export default function SystemTelemetryPage() {
       <div className="vg-panel p-6 sm:p-8">
         <div className="flex flex-wrap items-center justify-between gap-4">
           <div className="space-y-2">
-            <div className="inline-flex items-center gap-2 rounded-full border border-[#e8b48a]/30 bg-[#e8b48a]/10 px-3 py-1 font-mono text-[11px] uppercase tracking-[0.16em] text-[#e8b48a]">
+            <div className="inline-flex items-center gap-2 rounded-full border border-[#0b2b26]/20 bg-[#0b2b26] px-3 py-1 font-mono text-[11px] uppercase tracking-[0.16em] text-[#22d3ee]">
               <Cpu className="h-3.5 w-3.5" />
               System Diagnostics &amp; Integration Sandbox
             </div>
-            <h1 className="font-display text-3xl font-bold text-white">
+            <h1 className="font-display text-3xl font-bold text-slate-950">
               Live Infrastructure Telemetry &amp; Webhook Console
             </h1>
-            <p className="max-w-2xl text-sm text-slate-300">
+            <p className="max-w-2xl text-sm text-slate-600">
               Real-time PostgreSQL health checks, API probe runner, SHA-256 ledger status, and interactive
               simulators for Satellite CV, IoT drains, 2G SMS, Social Geo-NER, and WhatsApp Cloud intake.
             </p>

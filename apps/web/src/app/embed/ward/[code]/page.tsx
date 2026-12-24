@@ -19,34 +19,37 @@ export default async function EmbedWardWidgetPage({
   const resPct = reports.length > 0 ? Math.round((resolved / reports.length) * 100) : 0;
 
   return (
-    <div className="min-h-screen bg-[#150b04] p-4 text-white">
-      <div className="mx-auto max-w-md rounded-2xl border border-[#e8b48a]/30 bg-[#211209] p-5">
+    <div className="min-h-screen bg-[#f4f7f6] p-4 text-slate-900">
+      <div className="spruce-deck mx-auto max-w-md p-5">
         <div className="flex items-center justify-between gap-2">
-          <span className="font-mono text-[10px] uppercase tracking-widest text-[#e8b48a]">
+          <span className="font-mono text-[10px] uppercase tracking-widest text-[#22d3ee]">
             CivicPulse Open Ward Widget
           </span>
-          <span className="font-mono text-[10px] text-[#30d158]">● LIVE</span>
+          <span className="inline-flex items-center gap-1.5 font-mono text-[10px] font-semibold text-emerald-300">
+            <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" />
+            LIVE
+          </span>
         </div>
         <h1 className="mt-1.5 font-display text-xl font-bold text-white">
           {ward.name}{' '}
-          <span className="font-mono text-xs font-normal text-white/60">
+          <span className="font-mono text-xs font-normal text-emerald-100/70">
             {ward.code} · {ward.city || 'Bengaluru'}
           </span>
         </h1>
-        <p className="text-xs text-white/60">{ward.zone} · Head: {ward.department_head}</p>
+        <p className="text-xs text-emerald-100/70">{ward.zone} · Head: {ward.department_head}</p>
 
         <div className="mt-4 grid grid-cols-3 gap-2.5 text-center font-mono">
-          <div className="rounded-xl border border-white/10 bg-[#150b04]/80 p-3">
-            <p className="text-[10px] text-white/50">OPEN</p>
-            <p className="mt-1 text-xl font-bold text-[#e8b48a]">{open}</p>
+          <div className="oled-screen p-3">
+            <p className="text-[10px] text-slate-400">OPEN</p>
+            <p className="mt-1 text-xl font-bold text-[#ff6b2b]">{open}</p>
           </div>
-          <div className="rounded-xl border border-white/10 bg-[#150b04]/80 p-3">
-            <p className="text-[10px] text-white/50">VERIFIED</p>
-            <p className="mt-1 text-xl font-bold text-[#30d158]">{resolved}</p>
+          <div className="oled-screen p-3">
+            <p className="text-[10px] text-slate-400">VERIFIED</p>
+            <p className="mt-1 text-xl font-bold text-emerald-400">{resolved}</p>
           </div>
-          <div className="rounded-xl border border-white/10 bg-[#150b04]/80 p-3">
-            <p className="text-[10px] text-white/50">RATE</p>
-            <p className="mt-1 text-xl font-bold text-white">{resPct}%</p>
+          <div className="oled-screen p-3">
+            <p className="text-[10px] text-slate-400">RATE</p>
+            <p className="mt-1 text-xl font-bold text-cyan-300">{resPct}%</p>
           </div>
         </div>
       </div>

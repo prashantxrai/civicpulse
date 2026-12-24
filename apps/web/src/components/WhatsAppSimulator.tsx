@@ -165,8 +165,8 @@ export function WhatsAppSimulator({
   };
 
   return (
-    <div className="vg-panel-strong overflow-hidden border-emerald-400/30">
-      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-white/10 bg-emerald-500/10 px-5 py-3.5">
+    <div className="oled-screen overflow-hidden border-emerald-400/30">
+      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-white/10 bg-[#0b2b26] px-5 py-3.5">
         <div className="flex items-center gap-3">
           <div className="flex h-9 w-9 items-center justify-center rounded-full bg-emerald-500/20 text-emerald-300 ring-1 ring-emerald-400/35">
             <svg viewBox="0 0 24 24" className="h-4 w-4 fill-none stroke-current" strokeWidth={2}>
@@ -204,14 +204,14 @@ export function WhatsAppSimulator({
               type="button"
               disabled={sending}
               onClick={() => sendMessage(p.text, p.lat, p.lng)}
-              className="vg-btn-glass min-h-7 px-2.5 text-[11px] text-emerald-200 hover:border-emerald-400/40"
+              className="min-h-7 cursor-pointer rounded-full border border-emerald-400/35 bg-emerald-500/15 px-3 text-[11px] font-medium text-emerald-200 transition hover:bg-emerald-500/25 disabled:opacity-50"
             >
               {p.label}
             </button>
           ))}
         </div>
 
-        <div className="max-h-72 space-y-2.5 overflow-y-auto rounded-2xl border border-white/10 bg-[#0b131e]/90 p-4">
+        <div className="max-h-72 space-y-2.5 overflow-y-auto rounded-2xl border border-white/10 bg-black/45 p-4">
           {messages.map((m) => (
             <div
               key={m.id}

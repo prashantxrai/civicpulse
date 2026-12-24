@@ -56,18 +56,18 @@ export function InvestorRoiSimulator({ analytics }: { analytics: AnalyticsPayloa
   return (
     <section
       aria-label="Municipal SaaS ROI and Escrow Model"
-      className="copper-surface p-6 space-y-5 print:hidden"
+      className="spruce-deck space-y-5 p-6 print:hidden"
     >
-      <div className="flex flex-wrap items-start justify-between gap-4 border-b border-[#e8b48a]/16 pb-4">
+      <div className="flex flex-wrap items-start justify-between gap-4 border-b border-white/14 pb-4">
         <div>
-          <span className="inline-flex items-center gap-1.5 font-mono text-[10px] uppercase tracking-[0.18em] text-[#e8b48a]">
+          <span className="inline-flex items-center gap-1.5 font-mono text-[10px] uppercase tracking-[0.18em] text-[#22d3ee]">
             <Calculator className="h-3.5 w-3.5" />
             B2G Unit Economics · Live Telemetry Calibrated
           </span>
           <h2 className="mt-1 font-display text-2xl font-bold text-white">
-            Municipal <span className="text-[#e8b48a]">ROI &amp; Escrow</span> Model
+            Municipal <span className="text-[#ff6b2b]">ROI &amp; Escrow</span> Model
           </h2>
-          <p className="mt-0.5 text-xs text-white/65">
+          <p className="mt-0.5 text-xs text-emerald-100/70">
             Project annual taxpayer savings when scaling CivicPulse from 16 pilot wards to a full metro corporation.
           </p>
         </div>
@@ -85,10 +85,10 @@ export function InvestorRoiSimulator({ analytics }: { analytics: AnalyticsPayloa
                 setWards(preset.w);
                 setMonthlyTicketsPerWard(preset.t);
               }}
-              className={`cursor-pointer rounded-full px-3 py-1 text-[11px] font-medium transition ${
+              className={`cursor-pointer rounded-full px-3 py-1 text-[11px] font-semibold transition ${
                 wards === preset.w
-                  ? 'bg-[#e8b48a] font-semibold text-[#2a1406]'
-                  : 'border border-[#e8b48a]/25 bg-white/[0.04] text-white/75 hover:border-[#e8b48a]/60 hover:text-white'
+                  ? 'bg-[#ff4f00] text-white'
+                  : 'border border-white/15 bg-white/[0.06] text-emerald-100/80 hover:bg-white/15 hover:text-white'
               }`}
             >
               {preset.label}
@@ -98,14 +98,14 @@ export function InvestorRoiSimulator({ analytics }: { analytics: AnalyticsPayloa
       </div>
 
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
-        {/* Left: Interactive Sliders */}
+        {/* Left: Interactive Hardware Sliders */}
         <div className="space-y-4 lg:col-span-5">
           <div>
             <div className="flex items-center justify-between text-xs">
-              <label htmlFor="roi-wards" className="text-white/80">
+              <label htmlFor="roi-wards" className="text-emerald-50/85">
                 Municipal Wards Instrumented
               </label>
-              <span className="font-mono font-semibold text-[#e8b48a]">{wards} wards</span>
+              <span className="font-mono font-semibold text-[#22d3ee]">{wards} wards</span>
             </div>
             <input
               id="roi-wards"
@@ -115,16 +115,16 @@ export function InvestorRoiSimulator({ analytics }: { analytics: AnalyticsPayloa
               step={2}
               value={wards}
               onChange={(e) => setWards(Number(e.target.value))}
-              className="mt-2 h-1.5 w-full cursor-pointer accent-[#e8b48a]"
+              className="mt-2 h-1.5 w-full cursor-pointer accent-[#ff4f00]"
             />
           </div>
 
           <div>
             <div className="flex items-center justify-between text-xs">
-              <label htmlFor="roi-tickets" className="text-white/80">
+              <label htmlFor="roi-tickets" className="text-emerald-50/85">
                 Avg Monthly Issues / Ward
               </label>
-              <span className="font-mono font-semibold text-[#e8b48a]">
+              <span className="font-mono font-semibold text-[#22d3ee]">
                 {monthlyTicketsPerWard} tickets
               </span>
             </div>
@@ -136,16 +136,16 @@ export function InvestorRoiSimulator({ analytics }: { analytics: AnalyticsPayloa
               step={5}
               value={monthlyTicketsPerWard}
               onChange={(e) => setMonthlyTicketsPerWard(Number(e.target.value))}
-              className="mt-2 h-1.5 w-full cursor-pointer accent-[#e8b48a]"
+              className="mt-2 h-1.5 w-full cursor-pointer accent-[#ff4f00]"
             />
           </div>
 
           <div>
             <div className="flex items-center justify-between text-xs">
-              <label htmlFor="roi-cost" className="text-white/80">
+              <label htmlFor="roi-cost" className="text-emerald-50/85">
                 Avg Re-Repair Contract Cost
               </label>
-              <span className="font-mono font-semibold text-[#e8b48a]">
+              <span className="font-mono font-semibold text-[#22d3ee]">
                 ₹{avgRepairCostInr.toLocaleString('en-IN')}
               </span>
             </div>
@@ -157,69 +157,69 @@ export function InvestorRoiSimulator({ analytics }: { analytics: AnalyticsPayloa
               step={1000}
               value={avgRepairCostInr}
               onChange={(e) => setAvgRepairCostInr(Number(e.target.value))}
-              className="mt-2 h-1.5 w-full cursor-pointer accent-[#e8b48a]"
+              className="mt-2 h-1.5 w-full cursor-pointer accent-[#ff4f00]"
             />
           </div>
 
-          <p className="rounded-xl border border-[#e8b48a]/15 bg-[#150b04]/70 px-3.5 py-2.5 font-mono text-[11px] text-white/60">
+          <p className="oled-screen px-3.5 py-2.5 font-mono text-[11px] text-emerald-100/75">
             Calibrated at {(liveBenchmarks.dupRate * 100).toFixed(0)}% AI duplicate suppression &amp;{' '}
             {(liveBenchmarks.breachRate * 100).toFixed(0)}% warranty recurrence detection from live ledger.
           </p>
         </div>
 
-        {/* Right: Projected Financial Outputs */}
+        {/* Right: OLED Projected Financial Outputs */}
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:col-span-7">
-          <div className="rounded-2xl border border-[#e8b48a]/22 bg-[#150b04]/75 p-4">
-            <div className="flex items-center justify-between text-xs text-white/60">
+          <div className="oled-screen p-4">
+            <div className="flex items-center justify-between text-xs text-slate-300">
               <span>Duplicate Dispatches Saved / yr</span>
-              <Truck className="h-4 w-4 text-sky-400" />
+              <Truck className="h-4 w-4 text-[#22d3ee]" />
             </div>
-            <p className="mt-2 font-mono text-2xl font-bold text-sky-300">
+            <p className="mt-2 font-mono text-2xl font-bold text-[#22d3ee]">
               {formatCroreOrLakh(model.dispatchSavingsInr)}
             </p>
-            <p className="mt-1 font-mono text-[11px] text-white/50">
+            <p className="mt-1 font-mono text-[11px] text-slate-400">
               {model.duplicateRollsAvoided.toLocaleString('en-IN')} truck rolls suppressed (@ ₹4,200)
             </p>
           </div>
 
-          <div className="rounded-2xl border border-[#e8b48a]/22 bg-[#150b04]/75 p-4">
-            <div className="flex items-center justify-between text-xs text-white/60">
+          <div className="oled-screen p-4">
+            <div className="flex items-center justify-between text-xs text-slate-300">
               <span>Contractor Rework Frozen / yr</span>
-              <ShieldAlert className="h-4 w-4 text-rose-400" />
+              <ShieldAlert className="h-4 w-4 text-[#ff6b2b]" />
             </div>
-            <p className="mt-2 font-mono text-2xl font-bold text-rose-300">
+            <p className="mt-2 font-mono text-2xl font-bold text-[#ff6b2b]">
               {formatCroreOrLakh(model.warrantyEscrowSavedInr)}
             </p>
-            <p className="mt-1 font-mono text-[11px] text-white/50">
+            <p className="mt-1 font-mono text-[11px] text-slate-400">
               {model.repeatBreachesFrozen.toLocaleString('en-IN')} 180-day warranty breaches flagged
             </p>
           </div>
 
-          <div className="rounded-2xl border border-[#30d158]/35 bg-[#30d158]/10 p-4">
-            <div className="flex items-center justify-between text-xs text-[#30d158]">
+          <div className="oled-screen border-emerald-400/35 p-4">
+            <div className="flex items-center justify-between text-xs text-emerald-300">
               <span>Total Annual Municipal Value</span>
               <TrendingUp className="h-4 w-4" />
             </div>
             <p className="mt-2 font-mono text-3xl font-extrabold text-white">
               {formatCroreOrLakh(model.totalAnnualSavingsInr)}
             </p>
-            <p className="mt-1 font-mono text-[11px] text-white/65">
+            <p className="mt-1 font-mono text-[11px] text-emerald-100/70">
               Across {model.annualTickets.toLocaleString('en-IN')} annual citizen &amp; WhatsApp tickets
             </p>
           </div>
 
-          <div className="rounded-2xl border border-[#e8b48a]/40 bg-[#e8b48a]/12 p-4">
-            <div className="flex items-center justify-between text-xs text-[#e8b48a]">
+          <div className="oled-screen border-[#ff4f00]/45 p-4">
+            <div className="flex items-center justify-between text-xs text-slate-200">
               <span>Projected SaaS ACV &amp; Payback</span>
-              <span className="rounded-full bg-[#e8b48a] px-2 py-0.5 font-mono text-[10px] font-bold text-[#2a1406]">
+              <span className="rounded-full bg-[#ff4f00] px-2 py-0.5 font-mono text-[10px] font-bold text-white">
                 {model.roiMultiple}x ROI
               </span>
             </div>
-            <p className="mt-2 font-mono text-3xl font-extrabold text-[#e8b48a]">
+            <p className="mt-2 font-mono text-3xl font-extrabold text-[#ff6b2b]">
               {formatCroreOrLakh(model.saasAcvInr)}
-              <span className="text-xs font-normal text-white/70"> / yr</span>
+              <span className="text-xs font-normal text-slate-300"> / yr</span>
             </p>
-            <p className="mt-1 font-mono text-[11px] text-white/65">
+            <p className="mt-1 font-mono text-[11px] text-slate-400">
               ₹1,500 / ward / month · Self-funded in under 3 weeks
             </p>
           </div>

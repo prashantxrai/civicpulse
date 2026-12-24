@@ -22,14 +22,14 @@ export function WhatsAppQrCard({ compact = false }: { compact?: boolean }) {
     QRCode.toDataURL(url, {
       margin: 1,
       width: compact ? 168 : 224,
-      color: { dark: '#150b04', light: '#ffffff' },
+      color: { dark: '#0b2b26', light: '#ffffff' },
     })
       .then(setQrDataUrl)
       .catch(() => undefined);
   }, [compact]);
 
   return (
-    <div className="flex items-center gap-3.5 rounded-2xl border border-emerald-400/30 bg-emerald-500/[0.08] p-3">
+    <div className="oled-screen flex items-center gap-3.5 border-emerald-400/35 p-3">
       <div
         className="flex shrink-0 items-center justify-center overflow-hidden rounded-xl bg-white p-1.5 shadow-sm"
         style={{ width: compact ? 84 : 104, height: compact ? 84 : 104 }}

@@ -70,8 +70,8 @@ export function CommandPalette() {
         id: 'nav-home',
         group: 'Navigate',
         label: 'Live Multi-City GIS Map',
-        subtitle: 'Bengaluru · Pune · Indore hotspots & corridor flythrough',
-        icon: <MapIcon className="h-4 w-4 text-[#e8b48a]" />,
+        subtitle: 'Bengaluru · Pune · Indore hotspots & 3D urban digital twin',
+        icon: <MapIcon className="h-4 w-4 text-[#ff4f00]" />,
         action: () => go('/#live-map'),
       },
       {
@@ -79,7 +79,7 @@ export function CommandPalette() {
         group: 'Navigate',
         label: 'Citizen AI Reporter',
         subtitle: 'Upload street photo for Gemini Vision triage & dedupe',
-        icon: <Camera className="h-4 w-4 text-sky-400" />,
+        icon: <Camera className="h-4 w-4 text-sky-600" />,
         action: () => go('/report'),
       },
       {
@@ -87,7 +87,7 @@ export function CommandPalette() {
         group: 'Navigate',
         label: 'Webhook & WhatsApp Sandbox',
         subtitle: 'Test Satellite CV, IoT drains, 2G SMS & Meta WhatsApp intake on /telemetry',
-        icon: <MessageSquare className="h-4 w-4 text-emerald-400" />,
+        icon: <MessageSquare className="h-4 w-4 text-emerald-600" />,
         action: () => go('/telemetry'),
       },
       {
@@ -95,7 +95,7 @@ export function CommandPalette() {
         group: 'Navigate',
         label: 'Authority Dispatch & Escrow Ledger',
         subtitle: 'Assign crews, issue Escrow Freeze Notices & export CSV',
-        icon: <Building2 className="h-4 w-4 text-amber-400" />,
+        icon: <Building2 className="h-4 w-4 text-amber-600" />,
         action: () => go('/dashboard'),
       },
       {
@@ -103,7 +103,7 @@ export function CommandPalette() {
         group: 'Navigate',
         label: 'Field Engineer Ops Queue',
         subtitle: 'Multi-city work orders & after-photo AI verification',
-        icon: <HardHat className="h-4 w-4 text-orange-400" />,
+        icon: <HardHat className="h-4 w-4 text-orange-600" />,
         action: () => go('/field'),
       },
       {
@@ -111,7 +111,7 @@ export function CommandPalette() {
         group: 'Navigate',
         label: 'Public Ward Scorecard',
         subtitle: 'Multi-city ward transparency leaderboard & civic index',
-        icon: <Award className="h-4 w-4 text-[#e8b48a]" />,
+        icon: <Award className="h-4 w-4 text-[#0b2b26]" />,
         action: () => go('/scorecard'),
       },
       {
@@ -119,7 +119,7 @@ export function CommandPalette() {
         group: 'Navigate',
         label: 'Empaneled Contractor Portal & Escrow Disputes',
         subtitle: '180-day warranty countdowns, reliability scores & dispute docket',
-        icon: <ShieldCheck className="h-4 w-4 text-rose-400" />,
+        icon: <ShieldCheck className="h-4 w-4 text-rose-600" />,
         action: () => go('/contractors'),
       },
       {
@@ -127,7 +127,7 @@ export function CommandPalette() {
         group: 'Navigate',
         label: 'City GeoJSON Onboarding, SaaS Billing & ROI',
         subtitle: 'Upload ward polygons, generate GST invoices & simulate municipal ROI',
-        icon: <Globe2 className="h-4 w-4 text-sky-400" />,
+        icon: <Globe2 className="h-4 w-4 text-blue-600" />,
         action: () => go('/onboarding'),
       },
       {
@@ -135,7 +135,7 @@ export function CommandPalette() {
         group: 'Navigate',
         label: 'System Telemetry & Webhook Sandbox',
         subtitle: 'Run live HTTP probes across Postgres, AI & external sensor webhooks',
-        icon: <Terminal className="h-4 w-4 text-emerald-400" />,
+        icon: <Terminal className="h-4 w-4 text-emerald-600" />,
         action: () => go('/telemetry'),
       },
       {
@@ -143,7 +143,7 @@ export function CommandPalette() {
         group: 'Navigate',
         label: 'Municipal Sign-In & Registration',
         subtitle: 'Authenticate or register a permanent PostgreSQL citizen account',
-        icon: <LogIn className="h-4 w-4 text-[#e8b48a]" />,
+        icon: <LogIn className="h-4 w-4 text-[#ff4f00]" />,
         action: () => go('/login'),
       },
       {
@@ -151,7 +151,7 @@ export function CommandPalette() {
         group: 'Navigate',
         label: 'Profile, Password & 2FA Settings',
         subtitle: 'Manage TOTP authenticator 2FA, password rotation & ticket history',
-        icon: <ShieldCheck className="h-4 w-4 text-emerald-400" />,
+        icon: <ShieldCheck className="h-4 w-4 text-emerald-600" />,
         action: () => go('/profile'),
       },
     ];
@@ -161,7 +161,7 @@ export function CommandPalette() {
       group: 'Live Tickets',
       label: `${r.ticket_code} · ${r.title}`,
       subtitle: `${r.ward_name}, ${r.city || 'Bengaluru'} · Urgency ${r.urgency_score}/100`,
-      icon: <ArrowRight className="h-3.5 w-3.5 text-[#e8b48a]" />,
+      icon: <ArrowRight className="h-3.5 w-3.5 text-[#ff4f00]" />,
       action: () => go(`/reports/${r.id}`),
     }));
 
@@ -210,11 +210,11 @@ export function CommandPalette() {
       onClick={() => setOpen(false)}
     >
       <div
-        className="w-full max-w-xl overflow-hidden rounded-3xl border border-[#e8b48a]/30 bg-[#1a0e06]/95 shadow-[0_28px_80px_rgba(0,0,0,0.75)]"
+        className="vg-panel-strong w-full max-w-xl overflow-hidden shadow-2xl"
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="flex items-center gap-3 border-b border-[#e8b48a]/16 px-5 py-4">
-          <Search className="h-4 w-4 shrink-0 text-[#e8b48a]" />
+        <div className="flex items-center gap-3 border-b border-slate-900/10 px-5 py-4">
+          <Search className="h-4 w-4 shrink-0 text-[#ff4f00]" />
           <input
             ref={inputRef}
             type="text"
@@ -222,13 +222,13 @@ export function CommandPalette() {
             onChange={(e) => setQuery(e.target.value)}
             onKeyDown={handleInputKeyDown}
             placeholder="Search tickets, wards, pages, or switch roles…"
-            className="w-full bg-transparent text-sm text-white placeholder-white/45 outline-none"
+            className="w-full bg-transparent text-sm text-slate-900 placeholder-slate-400 outline-none"
           />
           <button
             type="button"
             onClick={() => setOpen(false)}
             aria-label="Close command palette"
-            className="cursor-pointer rounded-full bg-white/10 p-1 text-white/75 hover:bg-white/20"
+            className="cursor-pointer rounded-full bg-slate-100 p-1 text-slate-600 hover:bg-slate-200"
           >
             <X className="h-3.5 w-3.5" />
           </button>
@@ -236,7 +236,7 @@ export function CommandPalette() {
 
         <div className="vg-scroll max-h-80 overflow-y-auto p-2">
           {filtered.length === 0 ? (
-            <p className="p-6 text-center text-xs text-white/55">
+            <p className="p-6 text-center text-xs text-slate-500">
               No matching pages, personas, or tickets.
             </p>
           ) : (
@@ -246,20 +246,44 @@ export function CommandPalette() {
                 type="button"
                 onMouseEnter={() => setActiveIndex(idx)}
                 onClick={item.action}
-                className={`flex w-full cursor-pointer items-center justify-between gap-3 rounded-2xl px-3.5 py-2.5 text-left transition ${
-                  idx === activeIndex ? 'bg-[#e8b48a]/18' : 'hover:bg-white/[0.06]'
+                className={`flex w-full cursor-pointer items-center justify-between gap-3 rounded-xl px-3.5 py-2.5 text-left transition ${
+                  idx === activeIndex ? 'bg-[#0b2b26] text-white' : 'text-slate-900 hover:bg-slate-100'
                 }`}
               >
                 <div className="flex min-w-0 items-center gap-3">
-                  <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl border border-white/10 bg-white/[0.04]">
+                  <span
+                    className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border ${
+                      idx === activeIndex
+                        ? 'border-white/20 bg-white/10'
+                        : 'border-slate-900/10 bg-slate-50'
+                    }`}
+                  >
                     {item.icon}
                   </span>
                   <div className="min-w-0">
-                    <p className="truncate text-xs font-semibold text-white">{item.label}</p>
-                    <p className="truncate text-[11px] text-white/55">{item.subtitle}</p>
+                    <p
+                      className={`truncate text-xs font-semibold ${
+                        idx === activeIndex ? 'text-white' : 'text-slate-900'
+                      }`}
+                    >
+                      {item.label}
+                    </p>
+                    <p
+                      className={`truncate text-[11px] ${
+                        idx === activeIndex ? 'text-emerald-100/75' : 'text-slate-500'
+                      }`}
+                    >
+                      {item.subtitle}
+                    </p>
                   </div>
                 </div>
-                <span className="shrink-0 rounded-full border border-white/10 bg-white/[0.04] px-2 py-0.5 font-mono text-[10px] text-white/55">
+                <span
+                  className={`shrink-0 rounded-full border px-2 py-0.5 font-mono text-[10px] ${
+                    idx === activeIndex
+                      ? 'border-white/20 bg-white/10 text-emerald-100'
+                      : 'border-slate-900/10 bg-slate-100 text-slate-600'
+                  }`}
+                >
                   {item.group}
                 </span>
               </button>
@@ -267,9 +291,9 @@ export function CommandPalette() {
           )}
         </div>
 
-        <div className="flex items-center justify-between border-t border-[#e8b48a]/14 px-5 py-2.5 font-mono text-[10px] text-white/45">
+        <div className="flex items-center justify-between border-t border-slate-900/10 bg-slate-50 px-5 py-2.5 font-mono text-[10px] text-slate-500">
           <span>↑↓ Navigate · Enter Open · Esc Close</span>
-          <span className="text-[#e8b48a]">CivicPulse Quick Jump</span>
+          <span className="font-semibold text-[#0b2b26]">CivicPulse Quick Jump</span>
         </div>
       </div>
     </div>

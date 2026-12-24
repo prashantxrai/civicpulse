@@ -13,11 +13,11 @@ export const metadata: Metadata = {
   metadataBase: new URL(
     process.env.NEXT_PUBLIC_SITE_URL?.trim() || 'https://civicpulse-virid-six.vercel.app'
   ),
-  title: 'CivicPulse — Municipal AI & Spatial GIS Command Platform by Prashant Rai, CSE Engineer',
+  title: 'CivicPulse — Municipal AI & Spatial Digital Twin Platform by Prashant Rai, CSE Engineer',
   description:
     'Production municipal civic intelligence platform engineered by Prashant Rai, CSE Engineer — backed by Neon PostgreSQL, Vision AI triage, GeoJSON ward polygons, contractor escrow locks, and citizen-verified repairs.',
   openGraph: {
-    title: 'CivicPulse — Municipal AI & Spatial GIS Command Platform',
+    title: 'CivicPulse — Municipal AI & Spatial Digital Twin Platform',
     description:
       'Every street seen. Every fix verified. Neon PostgreSQL, Vision AI triage, DBSCAN spatial GIS, contractor escrow & citizen verification.',
     images: [{ url: '/api/og', width: 1200, height: 630 }],
@@ -31,7 +31,7 @@ export const metadata: Metadata = {
   manifest: '/manifest.webmanifest',
   appleWebApp: {
     capable: true,
-    statusBarStyle: 'black-translucent',
+    statusBarStyle: 'default',
     title: 'CivicPulse',
   },
   icons: {
@@ -44,7 +44,7 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: '#150b04',
+  themeColor: '#f4f7f6',
   width: 'device-width',
   initialScale: 1,
   viewportFit: 'cover',
@@ -61,11 +61,11 @@ export default function RootLayout({
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
         <link
-          href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Montserrat:wght@600;700;800&family=Outfit:wght@400;500;600&display=swap"
+          href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@600;700&display=swap"
           rel="stylesheet"
         />
       </head>
-      <body className="min-h-screen bg-[#150b04] text-white antialiased">
+      <body className="min-h-screen bg-[#f4f7f6] text-slate-900 antialiased">
         <div className="spatial-backdrop" aria-hidden="true" />
         <ScrollProgressPill />
         <SmoothScroll />

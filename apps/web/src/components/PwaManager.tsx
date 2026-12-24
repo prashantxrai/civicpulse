@@ -170,7 +170,7 @@ export function PwaManager() {
   if (!offline && queuedCount === 0 && !syncing) return null;
 
   return (
-    <div className="vg-panel-strong fixed bottom-24 left-4 z-50 flex items-center gap-2.5 px-4 py-2.5 text-xs text-white md:bottom-6">
+    <div className="spruce-deck fixed bottom-24 left-4 z-50 flex items-center gap-2.5 px-4 py-2.5 text-xs text-white md:bottom-6">
       {syncing ? (
         <>
           <RefreshCw className="h-3.5 w-3.5 animate-spin text-[#64d2ff]" />

@@ -209,25 +209,23 @@ export default function FieldWorkerPage() {
 
   return (
     <div className="mx-auto max-w-5xl space-y-6 px-4 pt-24 pb-24 sm:px-6 md:pb-12">
-      <div className="flex flex-col justify-between gap-4 border-b border-white/10 pb-5 sm:flex-row sm:items-end">
+      <div className="flex flex-col justify-between gap-4 border-b border-slate-900/10 pb-5 sm:flex-row sm:items-end">
         <div>
-          <span className="font-mono text-[10px] uppercase tracking-[0.2em] text-[#ff9f0a]">
+          <span className="font-mono text-[10px] font-semibold uppercase tracking-[0.2em] text-[#ff4f00]">
             [ Field Execution ] Multi-City Crew Console
           </span>
-          <h1 className="mt-1.5 font-display text-3xl font-semibold text-white sm:text-4xl">
-            Field <em className="font-serif-accent">ops</em>
+          <h1 className="mt-1.5 font-display text-3xl font-bold text-slate-950 sm:text-4xl">
+            Field <span className="text-[#0b2b26]">ops</span>
           </h1>
-          <p className="mt-1 text-sm text-slate-400">
+          <p className="mt-1 text-sm text-slate-600">
             Live work orders across Bengaluru, Pune &amp; Indore with post-repair AI photo verification.
           </p>
-          <div className="mt-3 flex flex-wrap items-center gap-1.5">
+          <div className="ios-seg-track mt-3 inline-flex flex-wrap items-center gap-0.5">
             <button
               type="button"
               onClick={() => setCityFilter('all')}
-              className={`cursor-pointer rounded-full px-3 py-1 text-xs font-medium transition ${
-                cityFilter === 'all'
-                  ? 'bg-[#e8b48a] font-semibold text-[#2a1406]'
-                  : 'border border-white/12 bg-white/[0.04] text-slate-300 hover:bg-white/10 hover:text-white'
+              className={`cursor-pointer rounded-full px-3 py-1 text-xs font-semibold transition ${
+                cityFilter === 'all' ? 'ios-seg-active' : 'text-slate-600 hover:text-slate-950'
               }`}
             >
               All 3 Cities
@@ -237,10 +235,8 @@ export default function FieldWorkerPage() {
                 key={c.id}
                 type="button"
                 onClick={() => setCityFilter(c.id)}
-                className={`cursor-pointer rounded-full px-3 py-1 text-xs font-medium transition ${
-                  cityFilter === c.id
-                    ? 'bg-[#e8b48a] font-semibold text-[#2a1406]'
-                    : 'border border-white/12 bg-white/[0.04] text-slate-300 hover:bg-white/10 hover:text-white'
+                className={`cursor-pointer rounded-full px-3 py-1 text-xs font-semibold transition ${
+                  cityFilter === c.id ? 'ios-seg-active' : 'text-slate-600 hover:text-slate-950'
                 }`}
               >
                 {c.name}
@@ -252,16 +248,16 @@ export default function FieldWorkerPage() {
         <div className="flex flex-wrap items-center gap-2">
           {user?.role !== 'field_worker' && user?.role !== 'authority' && (
             <Link href="/login?next=/field" className="vg-btn-glass text-xs">
-              <HardHat className="h-3.5 w-3.5 text-amber-400" />
+              <HardHat className="h-3.5 w-3.5 text-[#ff4f00]" />
               Field Engineer Sign-In
             </Link>
           )}
-          <div className="flex rounded-full border border-white/10 bg-white/4 p-1">
+          <div className="ios-seg-track flex p-1">
             <button
               type="button"
               onClick={() => setScope('mine')}
-              className={`cursor-pointer rounded-full px-3 py-1.5 text-xs font-medium transition ${
-                scope === 'mine' ? 'bg-white text-slate-950' : 'text-slate-400 hover:text-white'
+              className={`cursor-pointer rounded-full px-3 py-1 text-xs font-semibold transition ${
+                scope === 'mine' ? 'ios-seg-active' : 'text-slate-600 hover:text-slate-950'
               }`}
             >
               My queue
@@ -269,8 +265,8 @@ export default function FieldWorkerPage() {
             <button
               type="button"
               onClick={() => setScope('all')}
-              className={`cursor-pointer rounded-full px-3 py-1.5 text-xs font-medium transition ${
-                scope === 'all' ? 'bg-white text-slate-950' : 'text-slate-400 hover:text-white'
+              className={`cursor-pointer rounded-full px-3 py-1 text-xs font-semibold transition ${
+                scope === 'all' ? 'ios-seg-active' : 'text-slate-600 hover:text-slate-950'
               }`}
             >
               All dispatched
@@ -282,7 +278,7 @@ export default function FieldWorkerPage() {
       {error && (
         <div
           role="alert"
-          className="vg-panel-strong border-rose-400/35 px-5 py-3.5 text-sm text-rose-200"
+          className="vg-panel-strong border-rose-500/35 bg-rose-50 px-5 py-3.5 text-sm font-medium text-rose-800"
         >
           {error}
         </div>
@@ -291,13 +287,13 @@ export default function FieldWorkerPage() {
       {lastSubmitted && (
         <div
           role="status"
-          className="vg-panel-strong flex flex-wrap items-center justify-between gap-4 border-emerald-400/35 p-5"
+          className="spruce-deck flex flex-wrap items-center justify-between gap-4 border-emerald-400/35 p-5"
         >
           <div className="space-y-1">
             <p className="text-sm font-semibold text-white">
               Verified {lastSubmitted.ticket_code} ·{' '}
               <span className="font-mono text-emerald-300">Score {lastSubmitted.score}/100</span>{' '}
-              <span className="font-mono text-xs text-slate-400">
+              <span className="font-mono text-xs text-emerald-100/70">
                 (Delta {lastSubmitted.delta}%
                 {lastSubmitted.authenticity_score != null
                   ? ` · Forensics ${lastSubmitted.authenticity_score}/100`
@@ -305,7 +301,7 @@ export default function FieldWorkerPage() {
                 )
               </span>
             </p>
-            <p className="text-xs text-slate-300">{lastSubmitted.verdict}</p>
+            <p className="text-xs text-emerald-100/80">{lastSubmitted.verdict}</p>
           </div>
           <Link href={`/reports/${lastSubmitted.id}`} className="vg-btn-primary min-h-9 px-4 text-xs">
             Inspect slider
@@ -313,24 +309,24 @@ export default function FieldWorkerPage() {
         </div>
       )}
 
-      {/* Optimized Morning Crew Route & Live Duty GPS Telemetry */}
+      {/* Optimized Morning Crew Route & Live Duty GPS Telemetry (#08 Spruce Deck) */}
       {routePlan && routePlan.stops.length > 0 && (
-        <section className="vg-panel space-y-4 p-5">
-          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-white/10 pb-3.5">
+        <section className="spruce-deck space-y-4 p-5">
+          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-white/14 pb-3.5">
             <div>
-              <div className="flex items-center gap-2">
-                <Route className="h-4 w-4 text-[#e8b48a]" />
-                <h2 className="text-sm font-semibold text-white">
+              <div className="flex flex-wrap items-center gap-2">
+                <Route className="h-4 w-4 text-[#22d3ee]" />
+                <h2 className="text-sm font-bold text-white">
                   Urgency-Weighted Morning Crew Route ({routePlan.stops.length} Stops ·{' '}
                   {routePlan.total_distance_km} km)
                 </h2>
                 {routePlan.fuel_saved_pct > 0 && (
-                  <span className="rounded-full bg-emerald-500/15 px-2.5 py-0.5 font-mono text-[10px] text-emerald-300">
+                  <span className="rounded-full bg-emerald-400/20 px-2.5 py-0.5 font-mono text-[10px] font-semibold text-emerald-300">
                     -{routePlan.distance_saved_km} km / {routePlan.fuel_saved_pct}% fuel saved
                   </span>
                 )}
               </div>
-              <p className="mt-0.5 text-xs text-slate-400">
+              <p className="mt-0.5 text-xs text-emerald-100/70">
                 Drive time: {routePlan.estimated_drive_minutes}m · Total BoQ on-site repair:{' '}
                 {routePlan.estimated_repair_hours}h · Active GPS units: {crews.length}
               </p>
@@ -341,7 +337,7 @@ export default function FieldWorkerPage() {
                 type="button"
                 disabled={pingingGps}
                 onClick={handleBroadcastGps}
-                className="vg-btn-glass min-h-8 px-3 text-xs text-sky-300"
+                className="vg-btn-glass min-h-8 px-3 text-xs text-[#22d3ee]"
               >
                 <Radio className={`h-3.5 w-3.5 ${pingingGps ? 'animate-pulse' : ''}`} />
                 {pingingGps ? 'Broadcasting…' : 'Broadcast Duty GPS'}
@@ -365,20 +361,20 @@ export default function FieldWorkerPage() {
               {routePlan.stops.map((st) => (
                 <div
                   key={st.report_id}
-                  className="vg-cell flex items-center justify-between gap-3 px-3.5 py-2.5 text-xs"
+                  className="oled-screen flex items-center justify-between gap-3 px-3.5 py-2.5 text-xs"
                 >
                   <div className="flex min-w-0 items-center gap-2.5">
-                    <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[#e8b48a] font-mono text-[11px] font-bold text-[#2a1406]">
+                    <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[#ff4f00] font-mono text-[11px] font-bold text-white">
                       {st.stop_number}
                     </span>
                     <div className="min-w-0">
                       <Link
                         href={`/reports/${st.report_id}`}
-                        className="font-mono text-[11px] text-sky-300 hover:underline"
+                        className="font-mono text-[11px] text-[#22d3ee] hover:underline"
                       >
                         {st.ticket_code} · {st.ward_name}
                       </Link>
-                      <p className="truncate font-medium text-white">{st.title}</p>
+                      <p className="truncate font-semibold text-white">{st.title}</p>
                       <p className="truncate text-[10px] text-slate-400">{st.equipment_needed}</p>
                     </div>
                   </div>
@@ -409,14 +405,14 @@ export default function FieldWorkerPage() {
 
       <div className="space-y-5">
         {loadingTasks ? (
-          <div className="vg-panel p-10 text-center text-sm text-slate-400">
+          <div className="vg-panel p-10 text-center text-sm text-slate-500">
             Syncing multi-city field work orders…
           </div>
         ) : actionable.length === 0 ? (
           <div className="vg-panel p-10 text-center">
-            <CheckCircle2 className="mx-auto h-7 w-7 text-emerald-400" />
-            <p className="mt-3 text-sm font-medium text-white">No pending tasks in this queue.</p>
-            <p className="mt-1 text-xs text-slate-400">
+            <CheckCircle2 className="mx-auto h-7 w-7 text-emerald-600" />
+            <p className="mt-3 text-sm font-bold text-slate-900">No pending tasks in this queue.</p>
+            <p className="mt-1 text-xs text-slate-500">
               Switch to All dispatched or assign tickets from the Authority view.
             </p>
           </div>
@@ -430,23 +426,23 @@ export default function FieldWorkerPage() {
                 <div className="grid grid-cols-1 gap-5 md:grid-cols-12">
                   <div className="space-y-3 md:col-span-5">
                     {beforeSrc && (
-                      <div className="relative h-52 overflow-hidden rounded-2xl border border-white/14">
-                        <span className="vg-pill absolute top-3 left-3 px-2.5 py-0.5 text-[11px] font-medium text-white">
+                      <div className="relative h-52 overflow-hidden rounded-2xl border border-slate-900/12">
+                        <span className="spatial-glass absolute top-3 left-3 rounded-full px-2.5 py-0.5 text-[11px] font-semibold text-white">
                           Before
                         </span>
                         <img src={beforeSrc} alt={r.title} className="compare-img" />
                       </div>
                     )}
                     <div className="vg-cell flex items-center justify-between px-3.5 py-2.5 text-xs">
-                      <span className="flex items-center gap-1.5 font-mono text-sky-300">
-                        <MapPin className="h-3.5 w-3.5" />
+                      <span className="flex items-center gap-1.5 font-mono font-semibold text-[#0b2b26]">
+                        <MapPin className="h-3.5 w-3.5 text-[#ff4f00]" />
                         {r.lat.toFixed(4)}, {r.lng.toFixed(4)}
                       </span>
                       <a
                         href={`https://www.openstreetmap.org/?mlat=${r.lat}&mlon=${r.lng}#map=16/${r.lat}/${r.lng}`}
                         target="_blank"
                         rel="noreferrer"
-                        className="inline-flex items-center gap-1 text-slate-200 hover:text-white"
+                        className="inline-flex items-center gap-1 font-semibold text-slate-700 hover:text-[#ff4f00]"
                       >
                         Directions
                         <ExternalLink className="h-3 w-3" />
@@ -459,7 +455,7 @@ export default function FieldWorkerPage() {
                       <div className="flex flex-wrap items-center justify-between gap-2">
                         <Link
                           href={`/reports/${r.id}`}
-                          className="font-mono text-xs text-sky-400 hover:underline"
+                          className="font-mono text-xs font-bold text-[#ff4f00] hover:underline"
                         >
                           {r.ticket_code} · {r.ward_name}
                         </Link>
@@ -468,9 +464,9 @@ export default function FieldWorkerPage() {
                           <StatusBadge status={r.status} />
                         </div>
                       </div>
-                      <h2 className="mt-2 text-lg font-semibold text-white">{r.title}</h2>
-                      <p className="mt-1 text-xs leading-relaxed text-slate-300">{r.description}</p>
-                      <p className="mt-2 text-xs text-slate-400">
+                      <h2 className="mt-2 text-lg font-bold text-slate-900">{r.title}</h2>
+                      <p className="mt-1 text-xs leading-relaxed text-slate-600">{r.description}</p>
+                      <p className="mt-2 text-xs text-slate-500">
                         {r.address} · Assigned to {r.assigned_worker_name || 'Unassigned'} ·{' '}
                         {formatRelativeTime(r.created_at)}
                       </p>
@@ -478,7 +474,7 @@ export default function FieldWorkerPage() {
 
                     <div className="vg-cell space-y-3 p-4">
                       <div className="flex flex-wrap items-center justify-between gap-2">
-                        <span className="text-xs font-medium text-white">Resolution upload</span>
+                        <span className="text-xs font-bold text-slate-900">Resolution upload</span>
                         {r.status !== 'in_progress' && (
                           <button
                             type="button"
@@ -486,7 +482,7 @@ export default function FieldWorkerPage() {
                             onClick={() => handleStartWork(r.id)}
                             className="vg-btn-glass min-h-8 px-3 text-xs"
                           >
-                            <Play className="h-3 w-3 text-amber-400" />
+                            <Play className="h-3 w-3 text-[#ff4f00]" />
                             Start repair
                           </button>
                         )}
@@ -502,7 +498,7 @@ export default function FieldWorkerPage() {
 
                       <div className="flex flex-wrap items-center gap-2">
                         <label className="vg-btn-glass min-h-9 cursor-pointer px-3 text-xs">
-                          <Camera className="h-3.5 w-3.5 text-sky-400" />
+                          <Camera className="h-3.5 w-3.5 text-[#0b2b26]" />
                           <span className="max-w-40 truncate">
                             {selectedFile ? selectedFile.name : 'After-photo'}
                           </span>
@@ -544,8 +540,8 @@ export default function FieldWorkerPage() {
       </div>
 
       {recentlySubmitted.length > 0 && (
-        <section className="space-y-3 border-t border-white/10 pt-6">
-          <h2 className="text-base font-semibold text-white">
+        <section className="space-y-3 border-t border-slate-900/10 pt-6">
+          <h2 className="text-base font-bold text-slate-900">
             Submitted resolutions ({recentlySubmitted.length})
           </h2>
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
@@ -553,13 +549,13 @@ export default function FieldWorkerPage() {
               <Link
                 key={r.id}
                 href={`/reports/${r.id}`}
-                className="vg-panel flex items-center justify-between gap-3 p-4 transition hover:border-white/24"
+                className="vg-panel flex items-center justify-between gap-3 p-4 transition hover:border-slate-900/25"
               >
                 <div className="min-w-0">
-                  <p className="font-mono text-xs text-sky-400">
+                  <p className="font-mono text-xs font-bold text-[#0b2b26]">
                     {r.ticket_code} · {CATEGORY_LABELS[r.category]}
                   </p>
-                  <p className="mt-0.5 truncate text-sm font-medium text-white">{r.title}</p>
+                  <p className="mt-0.5 truncate text-sm font-semibold text-slate-900">{r.title}</p>
                 </div>
                 <StatusBadge status={r.status} />
               </Link>

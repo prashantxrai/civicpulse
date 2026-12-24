@@ -47,10 +47,10 @@ function safeHref(raw: unknown): string {
 }
 
 const SEVERITY_COLORS: Record<string, string> = {
-  critical: '#ff453a',
-  high: '#ff9f0a',
-  medium: '#0a84ff',
-  low: '#8e8e93',
+  critical: '#dc2626',
+  high: '#ff4f00',
+  medium: '#0284c7',
+  low: '#475569',
 };
 
 export default function CivicMapInner({
@@ -64,7 +64,7 @@ export default function CivicMapInner({
   center = [12.9615, 77.6387],
   zoom = 12,
   heightClass = 'h-[540px]',
-  roundedClass = 'rounded-[22px] border border-white/14',
+  roundedClass = 'rounded-[22px] border border-slate-900/12',
   selectedReportId = null,
   onSelectReport,
   pickerMode = false,
@@ -178,19 +178,19 @@ export default function CivicMapInner({
         const shape =
           Array.isArray(w.polygon) && w.polygon.length >= 3
             ? L.polygon(w.polygon, {
-                color: '#e8b48a',
+                color: '#0b2b26',
                 weight: 1.8,
                 dashArray: '6 4',
-                fillColor: '#38bdf8',
-                fillOpacity: 0.09,
+                fillColor: '#06b6d4',
+                fillOpacity: 0.11,
               })
             : L.circle([w.center_lat, w.center_lng], {
                 radius: w.radius_meters || 1500,
-                color: '#38bdf8',
+                color: '#0b2b26',
                 weight: 1.5,
                 dashArray: '5 5',
-                fillColor: '#38bdf8',
-                fillOpacity: 0.08,
+                fillColor: '#06b6d4',
+                fillOpacity: 0.09,
               });
         shape.bindTooltip(
           `<div style="font-size:12px;"><strong>${escapeHtml(w.name)}</strong> (${escapeHtml(w.code)}) · GeoJSON Polygon<br/>${Number(w.open_reports) || 0} open, ${Number(w.resolved_reports) || 0} resolved</div>`,
@@ -229,13 +229,13 @@ export default function CivicMapInner({
 
     if (showHotspots) {
       hotspots.forEach((hs) => {
-        const color = hs.risk_level === 'critical' ? '#ff453a' : '#ff9f0a';
+        const color = hs.risk_level === 'critical' ? '#dc2626' : '#ff4f00';
         const ring = L.circle([hs.center_lat, hs.center_lng], {
           radius: Math.max(hs.radius_meters, 520),
           color,
           weight: 2,
           fillColor: color,
-          fillOpacity: 0.18,
+          fillOpacity: 0.14,
         });
         ring.bindTooltip(
           `<div style="font-size:12px;line-height:1.45;">
@@ -250,13 +250,13 @@ export default function CivicMapInner({
 
     reports.forEach((r) => {
       const isResolved = r.status === 'verified_resolved';
-      const color = isResolved ? '#30d158' : SEVERITY_COLORS[r.severity] || '#0a84ff';
+      const color = isResolved ? '#059669' : SEVERITY_COLORS[r.severity] || '#0284c7';
       const isSelected = selectedReportId === r.id;
-      const size = isSelected ? 20 : r.is_urgent && !isResolved ? 15 : 12;
+      const size = isSelected ? 22 : r.is_urgent && !isResolved ? 16 : 13;
 
       const icon = L.divIcon({
         className: 'vg-marker',
-        html: `<div style="width:${size}px;height:${size}px;border-radius:9999px;background:${color};border:${isSelected ? '3px solid #ffffff' : '2px solid rgba(7,11,20,0.9)'};box-shadow:0 0 ${isSelected ? '20px' : '12px'} ${color};"></div>`,
+        html: `<div style="width:${size}px;height:${size}px;border-radius:9999px;background:${color};border:${isSelected ? '3px solid #0f172a' : '2.5px solid #ffffff'};box-shadow:0 3px 10px rgba(15,23,42,0.28);"></div>`,
         iconSize: [size, size],
         iconAnchor: [size / 2, size / 2],
       });
@@ -274,17 +274,17 @@ export default function CivicMapInner({
 
       const popupHtml = `
         <div style="width:260px;">
-          ${safeImg ? `<img src="${safeImg}" alt="${safeTitle}" style="width:100%;height:112px;object-fit:cover;display:block;border-bottom:1px solid rgba(255,255,255,0.12);" />` : ''}
+          ${safeImg ? `<img src="${safeImg}" alt="${safeTitle}" style="width:100%;height:112px;object-fit:cover;display:block;border-bottom:1px solid rgba(15,23,42,0.1);" />` : ''}
           <div style="padding:14px;">
             <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:5px;">
-              <span style="font-family:'IBM Plex Mono',monospace;font-size:11px;color:#38bdf8;">${safeTicket}</span>
-              <span style="font-family:'IBM Plex Mono',monospace;font-size:11px;color:${color};">${safeScore}/100</span>
+              <span style="font-family:'IBM Plex Mono',monospace;font-size:11px;font-weight:600;color:#0b2b26;">${safeTicket}</span>
+              <span style="font-family:'IBM Plex Mono',monospace;font-size:11px;font-weight:700;color:${color};">${safeScore}/100</span>
             </div>
-            <div style="font-size:13px;font-weight:600;color:#f8fafc;line-height:1.35;margin-bottom:4px;">${safeTitle}</div>
-            <div style="font-size:11px;color:#94a3b8;margin-bottom:10px;">${safeCat}, ${safeWard}</div>
-            <div style="display:flex;justify-content:space-between;align-items:center;border-top:1px solid rgba(255,255,255,0.1);padding-top:9px;">
-              <span style="font-size:11px;color:#cbd5e1;">${safeStatus}</span>
-              <a href="/reports/${safeId}" style="font-size:12px;font-weight:600;color:#ffffff;text-decoration:none;">Inspect</a>
+            <div style="font-size:13px;font-weight:700;color:#0f172a;line-height:1.35;margin-bottom:4px;">${safeTitle}</div>
+            <div style="font-size:11px;color:#475569;margin-bottom:10px;">${safeCat}, ${safeWard}</div>
+            <div style="display:flex;justify-content:space-between;align-items:center;border-top:1px solid rgba(15,23,42,0.08);padding-top:9px;">
+              <span style="font-size:11px;font-weight:500;color:#334155;">${safeStatus}</span>
+              <a href="/reports/${safeId}" style="font-size:12px;font-weight:700;color:#ff4f00;text-decoration:none;">Inspect →</a>
             </div>
           </div>
         </div>
@@ -305,7 +305,7 @@ export default function CivicMapInner({
   return (
     <div
       ref={containerRef}
-      className={`w-full overflow-hidden bg-[#070b14] ${roundedClass} ${heightClass}`}
+      className={`w-full overflow-hidden bg-[#e6efec] ${roundedClass} ${heightClass}`}
       aria-label="Interactive Bengaluru Civic Map"
     />
   );

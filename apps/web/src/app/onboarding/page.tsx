@@ -211,14 +211,14 @@ export default function CityOnboardingAndBillingPage() {
 
   return (
     <div className="mx-auto max-w-[1440px] space-y-8 px-4 pt-24 pb-24 sm:px-6 md:pb-12">
-      <div className="border-b border-white/10 pb-5">
-        <span className="font-mono text-[10px] uppercase tracking-[0.2em] text-[#e8b48a]">
+      <div className="border-b border-slate-900/10 pb-5">
+        <span className="font-mono text-[10px] font-semibold uppercase tracking-[0.2em] text-teal-800">
           [ B2G Multi-Tenant GovTech SaaS ] Self-Serve ULB Onboarding &amp; Metering
         </span>
-        <h1 className="mt-1 font-display text-3xl font-semibold text-white sm:text-4xl">
-          City <em className="font-serif-accent">onboarding</em> &amp; SaaS billing
+        <h1 className="mt-1 font-display text-3xl font-semibold text-slate-900 sm:text-4xl">
+          City <em className="font-serif-accent text-[#ff4f00]">onboarding</em> &amp; SaaS billing
         </h1>
-        <p className="mt-1 text-sm text-slate-400">
+        <p className="mt-1 text-sm text-slate-600">
           Import municipal Ward GeoJSON polygons, configure department SLAs, monitor cloud metering, and generate GST-compliant ULB subscription orders.
         </p>
       </div>
@@ -226,39 +226,39 @@ export default function CityOnboardingAndBillingPage() {
       {/* Live Usage Metering Strip */}
       {billing && (
         <section className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
-          <div className="vg-panel p-4">
-            <p className="text-[11px] text-slate-400">Active ULB Tenants</p>
+          <div className="oled-screen p-4">
+            <p className="text-[11px] font-medium text-slate-400">Active ULB Tenants</p>
             <p className="mt-1 font-mono text-2xl font-semibold text-white">
               {tenants.length || billing.usage_metering.active_tenants}
             </p>
           </div>
-          <div className="vg-panel p-4">
-            <p className="text-[11px] text-slate-400">Polygon Wards</p>
-            <p className="mt-1 font-mono text-2xl font-semibold text-[#e8b48a]">
+          <div className="oled-screen p-4">
+            <p className="text-[11px] font-medium text-slate-400">Polygon Wards</p>
+            <p className="mt-1 font-mono text-2xl font-semibold text-[#ff6b2b]">
               {billing.usage_metering.active_wards}
             </p>
           </div>
-          <div className="vg-panel p-4">
-            <p className="text-[11px] text-slate-400">Vision AI Scans (MTD)</p>
-            <p className="mt-1 font-mono text-2xl font-semibold text-sky-300">
+          <div className="oled-screen p-4">
+            <p className="text-[11px] font-medium text-slate-400">Vision AI Scans (MTD)</p>
+            <p className="mt-1 font-mono text-2xl font-semibold text-cyan-300">
               {billing.usage_metering.vision_ai_scans_mtd.toLocaleString('en-IN')}
             </p>
           </div>
-          <div className="vg-panel p-4">
-            <p className="text-[11px] text-slate-400">SHA-256 Audit Blocks</p>
+          <div className="oled-screen p-4">
+            <p className="text-[11px] font-medium text-slate-400">SHA-256 Audit Blocks</p>
             <p className="mt-1 font-mono text-2xl font-semibold text-emerald-400">
               {billing.usage_metering.audit_chain_blocks}
             </p>
           </div>
-          <div className="vg-panel p-4">
-            <p className="text-[11px] text-slate-400">CPGRAMS Synced</p>
+          <div className="oled-screen p-4">
+            <p className="text-[11px] font-medium text-slate-400">CPGRAMS Synced</p>
             <p className="mt-1 font-mono text-2xl font-semibold text-amber-300">
               {billing.usage_metering.cpgrams_synced_records}
             </p>
           </div>
-          <div className="vg-panel p-4">
-            <p className="text-[11px] text-slate-400">Encrypted Store</p>
-            <p className="mt-1 font-mono text-2xl font-semibold text-slate-200">
+          <div className="oled-screen p-4">
+            <p className="text-[11px] font-medium text-slate-400">Encrypted Store</p>
+            <p className="mt-1 font-mono text-2xl font-semibold text-slate-100">
               {billing.usage_metering.encrypted_state_storage_kb} KB
             </p>
           </div>
@@ -268,10 +268,10 @@ export default function CityOnboardingAndBillingPage() {
       {/* Self-Serve City GeoJSON Onboarding Studio */}
       <section className="grid grid-cols-1 gap-6 lg:grid-cols-12">
         <div className="vg-panel space-y-4 p-6 lg:col-span-6">
-          <div className="flex items-center justify-between border-b border-white/10 pb-3">
+          <div className="flex items-center justify-between border-b border-slate-900/10 pb-3">
             <div className="flex items-center gap-2">
-              <Globe2 className="h-4 w-4 text-[#e8b48a]" />
-              <h2 className="text-base font-semibold text-white">
+              <Globe2 className="h-4 w-4 text-[#ff4f00]" />
+              <h2 className="text-base font-semibold text-slate-900">
                 1. Municipal Tenant &amp; Ward GeoJSON Studio
               </h2>
             </div>
@@ -292,7 +292,7 @@ export default function CityOnboardingAndBillingPage() {
 
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
             <div>
-              <label className="text-[11px] text-slate-400">City Name</label>
+              <label className="text-[11px] font-medium text-slate-600">City Name</label>
               <input
                 type="text"
                 value={cityName}
@@ -301,7 +301,7 @@ export default function CityOnboardingAndBillingPage() {
               />
             </div>
             <div>
-              <label className="text-[11px] text-slate-400">State</label>
+              <label className="text-[11px] font-medium text-slate-600">State</label>
               <input
                 type="text"
                 value={stateName}
@@ -310,7 +310,7 @@ export default function CityOnboardingAndBillingPage() {
               />
             </div>
             <div>
-              <label className="text-[11px] text-slate-400">Critical SLA (Hours)</label>
+              <label className="text-[11px] font-medium text-slate-600">Critical SLA (Hours)</label>
               <input
                 type="number"
                 min={2}
@@ -323,7 +323,9 @@ export default function CityOnboardingAndBillingPage() {
           </div>
 
           <div>
-            <label className="text-[11px] text-slate-400">Municipal Corporation / ULB Title</label>
+            <label className="text-[11px] font-medium text-slate-600">
+              Municipal Corporation / ULB Title
+            </label>
             <input
               type="text"
               value={municipalBody}
@@ -333,7 +335,9 @@ export default function CityOnboardingAndBillingPage() {
           </div>
 
           <div>
-            <label className="text-[11px] text-slate-400">Engineering Departments (comma-separated)</label>
+            <label className="text-[11px] font-medium text-slate-600">
+              Engineering Departments (comma-separated)
+            </label>
             <input
               type="text"
               value={departmentsText}
@@ -343,7 +347,7 @@ export default function CityOnboardingAndBillingPage() {
           </div>
 
           <div>
-            <label className="text-[11px] text-slate-400">
+            <label className="text-[11px] font-medium text-slate-600">
               Ward Boundaries (GeoJSON FeatureCollection — Polygon / MultiPolygon)
             </label>
             <textarea
@@ -360,7 +364,7 @@ export default function CityOnboardingAndBillingPage() {
               onClick={() => handleValidateOrActivate(false)}
               className="vg-btn-glass text-xs"
             >
-              <Layers className="h-3.5 w-3.5 text-sky-400" />
+              <Layers className="h-3.5 w-3.5 text-cyan-700" />
               Validate GeoJSON &amp; Preview Map
             </button>
             <button
@@ -374,7 +378,7 @@ export default function CityOnboardingAndBillingPage() {
           </div>
 
           {onboardStatus && (
-            <div className="rounded-xl border border-emerald-400/30 bg-emerald-500/10 px-4 py-2.5 text-xs text-emerald-200">
+            <div className="rounded-xl border border-emerald-700/25 bg-emerald-50 px-4 py-2.5 text-xs font-medium text-emerald-900">
               {onboardStatus}
             </div>
           )}
@@ -384,11 +388,11 @@ export default function CityOnboardingAndBillingPage() {
         <div className="space-y-5 lg:col-span-6">
           <div className="vg-panel p-5">
             <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-              <h3 className="text-sm font-semibold text-white">
+              <h3 className="text-sm font-semibold text-slate-900">
                 White-Label Spatial Polygon Preview
               </h3>
               {previewSubdomain && (
-                <span className="rounded-full border border-[#e8b48a]/40 bg-[#e8b48a]/15 px-3 py-0.5 font-mono text-xs text-[#e8b48a]">
+                <span className="rounded-full border border-teal-700/25 bg-teal-50 px-3 py-0.5 font-mono text-xs font-medium text-teal-800">
                   https://{previewSubdomain}
                 </span>
               )}
@@ -408,7 +412,7 @@ export default function CityOnboardingAndBillingPage() {
           </div>
 
           <div className="vg-panel p-5">
-            <h3 className="border-b border-white/10 pb-2.5 text-sm font-semibold text-white">
+            <h3 className="border-b border-slate-900/10 pb-2.5 text-sm font-semibold text-slate-900">
               Live Onboarded Municipal Grids ({tenants.length})
             </h3>
             <div className="mt-3 space-y-2.5">
@@ -418,15 +422,15 @@ export default function CityOnboardingAndBillingPage() {
                   className="vg-cell flex flex-wrap items-center justify-between gap-2 px-4 py-3 text-xs"
                 >
                   <div>
-                    <p className="font-semibold text-white">
-                      {t.city_name} · <span className="text-slate-300">{t.municipal_body}</span>
+                    <p className="font-semibold text-slate-900">
+                      {t.city_name} · <span className="font-normal text-slate-600">{t.municipal_body}</span>
                     </p>
-                    <p className="font-mono text-[11px] text-sky-300">
+                    <p className="font-mono text-[11px] text-teal-800">
                       https://{t.subdomain} · {t.ward_count} wards · Critical SLA {t.sla_critical_hours}h ·{' '}
                       {t.cpgrams_state_code}
                     </p>
                   </div>
-                  <span className="rounded-full border border-emerald-400/30 bg-emerald-500/15 px-2.5 py-0.5 font-mono text-[10px] uppercase text-emerald-300">
+                  <span className="rounded-full border border-emerald-700/25 bg-emerald-50 px-2.5 py-0.5 font-mono text-[10px] font-semibold uppercase text-emerald-800">
                     {t.plan_tier.replace('_', ' ')}
                   </span>
                 </div>
@@ -439,25 +443,27 @@ export default function CityOnboardingAndBillingPage() {
       {/* B2G SaaS Pricing Tiers & Razorpay / GST Pro-Forma Invoice Generator */}
       {billing && (
         <section className="vg-panel space-y-6 p-6">
-          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-white/10 pb-4">
+          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-900/10 pb-4">
             <div>
               <div className="flex items-center gap-2">
-                <CreditCard className="h-4 w-4 text-[#e8b48a]" />
-                <h2 className="text-lg font-semibold text-white">
+                <CreditCard className="h-4 w-4 text-[#ff4f00]" />
+                <h2 className="text-lg font-semibold text-slate-900">
                   2. B2G SaaS Plans, Ward Licensing &amp; GST Pro-Forma Checkout
                 </h2>
               </div>
-              <p className="mt-0.5 text-xs text-slate-400">
+              <p className="mt-0.5 text-xs text-slate-600">
                 {billing.sac_code} · {billing.gst_rate_pct}% IGST · Gateway: {billing.payment_gateway_mode}
               </p>
             </div>
 
-            <div className="flex rounded-full border border-white/12 bg-white/[0.04] p-1">
+            <div className="ios-seg-track flex p-1">
               <button
                 type="button"
                 onClick={() => setBillingCycle('monthly')}
-                className={`cursor-pointer rounded-full px-3 py-1 text-xs font-medium ${
-                  billingCycle === 'monthly' ? 'bg-white text-slate-950' : 'text-slate-300'
+                className={`cursor-pointer rounded-full px-3 py-1 text-xs font-medium transition ${
+                  billingCycle === 'monthly'
+                    ? 'bg-[#0b2b26] text-white shadow-sm'
+                    : 'text-slate-600 hover:text-slate-900'
                 }`}
               >
                 Monthly
@@ -465,8 +471,10 @@ export default function CityOnboardingAndBillingPage() {
               <button
                 type="button"
                 onClick={() => setBillingCycle('annual')}
-                className={`cursor-pointer rounded-full px-3 py-1 text-xs font-medium ${
-                  billingCycle === 'annual' ? 'bg-[#e8b48a] font-semibold text-[#2a1406]' : 'text-slate-300'
+                className={`cursor-pointer rounded-full px-3 py-1 text-xs font-medium transition ${
+                  billingCycle === 'annual'
+                    ? 'bg-[#ff4f00] font-semibold text-white shadow-sm'
+                    : 'text-slate-600 hover:text-slate-900'
                 }`}
               >
                 Annual (15% ULB Grant Rebate)
@@ -485,24 +493,26 @@ export default function CityOnboardingAndBillingPage() {
                     if (wardCount < p.min_wards) setWardCount(p.min_wards);
                   }}
                   className={`vg-cell cursor-pointer space-y-3 p-5 transition ${
-                    active ? 'border-[#e8b48a]/65 bg-[#e8b48a]/10' : 'hover:border-white/25'
+                    active
+                      ? 'border-[#ff4f00]/70 bg-orange-50/75 ring-1 ring-[#ff4f00]/20'
+                      : 'hover:border-slate-900/25'
                   }`}
                 >
                   <div className="flex items-center justify-between">
-                    <h3 className="text-base font-semibold text-white">{p.name}</h3>
-                    {active && <CheckCircle2 className="h-4 w-4 text-[#e8b48a]" />}
+                    <h3 className="text-base font-semibold text-slate-900">{p.name}</h3>
+                    {active && <CheckCircle2 className="h-4 w-4 text-[#ff4f00]" />}
                   </div>
-                  <p className="font-mono text-2xl font-bold text-[#e8b48a]">
+                  <p className="font-mono text-2xl font-bold text-[#0b2b26]">
                     ₹{p.price_per_ward_month_inr.toLocaleString('en-IN')}
-                    <span className="text-xs font-normal text-slate-400"> / ward / mo</span>
+                    <span className="text-xs font-normal text-slate-500"> / ward / mo</span>
                   </p>
-                  <p className="font-mono text-[11px] text-slate-400">
+                  <p className="font-mono text-[11px] text-slate-600">
                     Min {p.min_wards} wards · {p.included_vision_scans.toLocaleString('en-IN')} Vision AI scans/mo
                   </p>
-                  <ul className="space-y-1.5 border-t border-white/10 pt-3 text-xs text-slate-300">
+                  <ul className="space-y-1.5 border-t border-slate-900/10 pt-3 text-xs text-slate-700">
                     {p.features.map((f) => (
                       <li key={f} className="flex items-start gap-2">
-                        <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-emerald-400" />
+                        <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-emerald-600" />
                         <span>{f}</span>
                       </li>
                     ))}
@@ -512,10 +522,10 @@ export default function CityOnboardingAndBillingPage() {
             })}
           </div>
 
-          <div className="grid grid-cols-1 items-end gap-4 border-t border-white/10 pt-4 md:grid-cols-12">
+          <div className="grid grid-cols-1 items-end gap-4 border-t border-slate-900/10 pt-4 md:grid-cols-12">
             <div className="md:col-span-4">
-              <label className="text-xs text-slate-300">
-                Licensed Municipal Wards: <strong className="font-mono text-white">{wardCount}</strong>
+              <label className="text-xs font-medium text-slate-700">
+                Licensed Municipal Wards: <strong className="font-mono text-[#0b2b26]">{wardCount}</strong>
               </label>
               <input
                 type="range"
@@ -523,11 +533,11 @@ export default function CityOnboardingAndBillingPage() {
                 max={250}
                 value={wardCount}
                 onChange={(e) => setWardCount(Number(e.target.value))}
-                className="mt-2 w-full accent-[#e8b48a]"
+                className="mt-2 w-full accent-[#ff4f00]"
               />
             </div>
             <div className="md:col-span-4">
-              <label className="text-xs text-slate-300">Municipal GSTIN / TAN</label>
+              <label className="text-xs font-medium text-slate-700">Municipal GSTIN / TAN</label>
               <input
                 type="text"
                 value={gstin}
@@ -548,17 +558,17 @@ export default function CityOnboardingAndBillingPage() {
           </div>
 
           {quote && (
-            <div className="vg-cell space-y-3 border-[#e8b48a]/35 p-5">
+            <div className="oled-screen space-y-3 border-emerald-400/35 p-5">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div className="flex items-center gap-2 text-sm font-semibold text-white">
-                  <Building2 className="h-4 w-4 text-[#e8b48a]" />
-                  Order <span className="font-mono text-sky-300">{quote.order_id}</span> · Invoice{' '}
-                  <span className="font-mono text-[#e8b48a]">{quote.invoice_no}</span>
+                  <Building2 className="h-4 w-4 text-[#ff6b2b]" />
+                  Order <span className="font-mono text-cyan-300">{quote.order_id}</span> · Invoice{' '}
+                  <span className="font-mono text-[#ff6b2b]">{quote.invoice_no}</span>
                 </div>
                 <button
                   type="button"
                   onClick={downloadInvoice}
-                  className="vg-btn-glass min-h-8 px-3 text-xs"
+                  className="inline-flex min-h-8 cursor-pointer items-center gap-1.5 rounded-full border border-white/20 bg-white/10 px-3 text-xs font-medium text-white transition hover:bg-white/15"
                 >
                   <Download className="h-3.5 w-3.5" />
                   Download GST Pro-Forma (.TXT)

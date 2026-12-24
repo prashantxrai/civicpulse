@@ -130,11 +130,11 @@ export function LiveLoopMotion() {
     >
       <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
         <div>
-          <span className="inline-flex items-center gap-2 font-mono text-xs text-[#64d2ff]">
-            <span className="radar-dot h-2 w-2 rounded-full bg-[#30d158]" />
+          <span className="inline-flex items-center gap-2 font-mono text-xs font-semibold text-teal-800">
+            <span className="radar-dot h-2 w-2 rounded-full bg-emerald-600" />
             Interactive Closed-Loop Pipeline
           </span>
-          <p className="mt-1 text-xs text-white/60">
+          <p className="mt-1 text-xs text-slate-600">
             Click any stage to inspect live data flow from citizen camera to verified sign-off.
           </p>
         </div>
@@ -205,14 +205,14 @@ export function LiveLoopMotion() {
                 }}
                 className={`group relative flex cursor-pointer items-start gap-3 rounded-[20px] border p-4 text-left transition duration-300 ${
                   isActive
-                    ? 'border-white/32 bg-white/14 shadow-[0_14px_32px_rgba(0,0,0,0.35)]'
-                    : 'border-white/10 bg-white/[0.03] hover:border-white/22 hover:bg-white/[0.07]'
+                    ? 'border-[#0b2b26]/35 bg-[#0b2b26] text-white shadow-[0_14px_32px_rgba(11,43,38,0.22)]'
+                    : 'border-slate-900/10 bg-slate-50 text-slate-900 hover:border-slate-900/20 hover:bg-white'
                 }`}
               >
                 <span
-                  className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl border border-white/20 transition-transform duration-300 group-hover:scale-105"
+                  className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl border border-slate-900/10 transition-transform duration-300 group-hover:scale-105"
                   style={{
-                    backgroundColor: isActive ? `${stage.accent}28` : 'rgba(255,255,255,0.06)',
+                    backgroundColor: isActive ? `${stage.accent}28` : 'rgba(15,23,42,0.05)',
                     boxShadow: isActive ? `0 0 22px ${stage.accent}44` : 'none',
                   }}
                 >
@@ -222,8 +222,8 @@ export function LiveLoopMotion() {
                   <span className="font-mono text-[10px]" style={{ color: stage.accent }}>
                     STAGE {stage.step}
                   </span>
-                  <p className="mt-0.5 text-sm font-semibold text-white">{stage.title}</p>
-                  <p className="mt-0.5 text-[11px] text-white/55 line-clamp-1">{stage.subtitle}</p>
+                  <p className={`mt-0.5 text-sm font-semibold ${isActive ? 'text-white' : 'text-slate-900'}`}>{stage.title}</p>
+                  <p className={`mt-0.5 text-[11px] line-clamp-1 ${isActive ? 'text-emerald-100/75' : 'text-slate-600'}`}>{stage.subtitle}</p>
                 </div>
               </button>
             );
@@ -234,7 +234,7 @@ export function LiveLoopMotion() {
       {/* Active Stage Detail Readout */}
       <div
         ref={detailRef}
-        className="vg-cell mt-5 flex flex-col justify-between gap-4 p-5 lg:flex-row lg:items-center"
+        className="oled-screen mt-5 flex flex-col justify-between gap-4 p-5 lg:flex-row lg:items-center"
       >
         <div className="flex items-start gap-3.5">
           <div
@@ -253,7 +253,7 @@ export function LiveLoopMotion() {
                 {current.metricValue}
               </span>
             </div>
-            <p className="max-w-3xl text-xs leading-relaxed text-white/75">{current.detail}</p>
+            <p className="max-w-3xl text-xs leading-relaxed text-slate-300">{current.detail}</p>
           </div>
         </div>
 

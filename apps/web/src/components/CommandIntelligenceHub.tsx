@@ -171,23 +171,23 @@ export function CommandIntelligenceHub({
   };
 
   return (
-    <section className="vg-panel overflow-hidden">
-      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-white/10 px-6 py-4">
+    <section className="spruce-deck overflow-hidden">
+      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-white/14 px-6 py-4">
         <div>
-          <span className="font-mono text-[10px] uppercase tracking-[0.2em] text-[#e8b48a]">
+          <span className="font-mono text-[10px] uppercase tracking-[0.2em] text-[#22d3ee]">
             [ Command Intelligence Suite ] AI · Budget · GovTech Interop
           </span>
-          <h2 className="mt-0.5 text-lg font-semibold text-white">
+          <h2 className="mt-0.5 text-lg font-bold text-white">
             Commissioner Copilot, 90-Day Budget &amp; SHA-256 Audit Grid
           </h2>
         </div>
 
-        <div className="flex flex-wrap items-center gap-1 rounded-full border border-white/12 bg-white/[0.04] p-1">
+        <div className="flex flex-wrap items-center gap-1 rounded-full border border-white/14 bg-white/[0.06] p-1">
           <button
             type="button"
             onClick={() => setActiveTab('ai')}
-            className={`cursor-pointer rounded-full px-3.5 py-1.5 text-xs font-medium transition ${
-              activeTab === 'ai' ? 'bg-[#e8b48a] font-semibold text-[#2a1406]' : 'text-slate-300 hover:text-white'
+            className={`cursor-pointer rounded-full px-3.5 py-1.5 text-xs font-semibold transition ${
+              activeTab === 'ai' ? 'bg-[#ff4f00] text-white' : 'text-emerald-100/80 hover:text-white'
             }`}
           >
             AI Copilot &amp; 90d Budget
@@ -195,15 +195,15 @@ export function CommandIntelligenceHub({
           <button
             type="button"
             onClick={() => setActiveTab('interop')}
-            className={`cursor-pointer rounded-full px-3.5 py-1.5 text-xs font-medium transition ${
-              activeTab === 'interop' ? 'bg-[#e8b48a] font-semibold text-[#2a1406]' : 'text-slate-300 hover:text-white'
+            className={`cursor-pointer rounded-full px-3.5 py-1.5 text-xs font-semibold transition ${
+              activeTab === 'interop' ? 'bg-[#ff4f00] text-white' : 'text-emerald-100/80 hover:text-white'
             }`}
           >
             SHA-256 RTI · CPGRAMS · Fleet GPS
           </button>
           <Link
             href="/telemetry"
-            className="rounded-full px-3 py-1.5 text-xs font-medium text-slate-400 transition hover:text-[#e8b48a]"
+            className="rounded-full px-3 py-1.5 text-xs font-medium text-[#22d3ee] transition hover:text-white"
           >
             Webhook Sandbox →
           </Link>
@@ -216,10 +216,10 @@ export function CommandIntelligenceHub({
           <div className="space-y-4 lg:col-span-7">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div className="flex items-center gap-2">
-                <Bot className="h-4 w-4 text-[#e8b48a]" />
+                <Bot className="h-4 w-4 text-[#22d3ee]" />
                 <h3 className="text-sm font-semibold text-white">Commissioner AI Copilot</h3>
                 {copilotRes && (
-                  <span className="rounded-full border border-sky-400/30 bg-sky-500/10 px-2 py-0.5 font-mono text-[10px] text-sky-300">
+                  <span className="rounded-full border border-[#22d3ee]/30 bg-[#22d3ee]/10 px-2 py-0.5 font-mono text-[10px] text-[#22d3ee]">
                     {copilotRes.engine}
                   </span>
                 )}
@@ -228,7 +228,7 @@ export function CommandIntelligenceHub({
                 <button
                   type="button"
                   onClick={handleOpenWeeklyBrief}
-                  className="vg-btn-glass min-h-8 px-3 text-xs text-[#e8b48a]"
+                  className="vg-btn-glass min-h-8 px-3 text-xs text-[#22d3ee]"
                 >
                   <Sparkles className="h-3.5 w-3.5" />
                   Weekly Brief
@@ -252,7 +252,7 @@ export function CommandIntelligenceHub({
                     setQuestion(p);
                     void askCopilot(p);
                   }}
-                  className="cursor-pointer rounded-full border border-white/12 bg-white/[0.04] px-3 py-1 text-[11px] text-slate-300 transition hover:border-[#e8b48a]/45 hover:text-white"
+                  className="cursor-pointer rounded-full border border-white/15 bg-white/[0.06] px-3 py-1 text-[11px] text-emerald-100/85 transition hover:border-[#22d3ee]/50 hover:text-white"
                 >
                   {p}
                 </button>
@@ -284,7 +284,7 @@ export function CommandIntelligenceHub({
             </form>
 
             {copilotRes && (
-              <div className="vg-cell space-y-3 p-4">
+              <div className="oled-screen space-y-3 p-4">
                 <p className="text-xs leading-relaxed text-slate-100">{copilotRes.answer}</p>
                 {copilotRes.cited_tickets.length > 0 && (
                   <div className="flex flex-wrap items-center gap-1.5">
@@ -293,7 +293,7 @@ export function CommandIntelligenceHub({
                       <Link
                         key={code}
                         href={`/reports/${code}`}
-                        className="rounded-full border border-sky-400/30 bg-sky-500/12 px-2.5 py-0.5 font-mono text-[11px] text-sky-300 hover:underline"
+                        className="rounded-full border border-[#22d3ee]/30 bg-[#22d3ee]/12 px-2.5 py-0.5 font-mono text-[11px] text-[#22d3ee] hover:underline"
                       >
                         {code}
                       </Link>
@@ -304,7 +304,7 @@ export function CommandIntelligenceHub({
                   <ul className="space-y-1 border-t border-white/10 pt-2.5 text-[11px] text-slate-300">
                     {copilotRes.recommended_actions.map((act, i) => (
                       <li key={i} className="flex items-start gap-2">
-                        <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-[#e8b48a]" />
+                        <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-[#ff6b2b]" />
                         <span>{act}</span>
                       </li>
                     ))}
@@ -322,22 +322,22 @@ export function CommandIntelligenceHub({
             {budget && (
               <>
                 <div className="grid grid-cols-2 gap-2.5">
-                  <div className="vg-cell p-3">
+                  <div className="oled-screen p-3">
                     <p className="text-[11px] text-slate-400">Gross 90d Demand</p>
                     <p className="mt-1 font-mono text-lg font-semibold text-white">
                       ₹{budget.summary.gross_projected_quarter_inr.toLocaleString('en-IN')}
                     </p>
                   </div>
-                  <div className="vg-cell p-3">
+                  <div className="oled-screen p-3">
                     <p className="text-[11px] text-slate-400">Warranty Escrow Offset</p>
                     <p className="mt-1 font-mono text-lg font-semibold text-emerald-400">
                       -₹{budget.summary.warranty_escrow_recovery_inr.toLocaleString('en-IN')}
                     </p>
                   </div>
-                  <div className="vg-cell col-span-2 flex items-center justify-between p-3">
+                  <div className="oled-screen col-span-2 flex items-center justify-between p-3">
                     <div>
                       <p className="text-[11px] text-slate-400">Net Municipal Treasury Outlay</p>
-                      <p className="mt-0.5 font-mono text-xl font-bold text-[#e8b48a]">
+                      <p className="mt-0.5 font-mono text-xl font-bold text-[#ff6b2b]">
                         ₹{budget.summary.net_municipal_budget_required_inr.toLocaleString('en-IN')}
                       </p>
                     </div>
@@ -347,7 +347,7 @@ export function CommandIntelligenceHub({
                   </div>
                 </div>
 
-                <div className="vg-cell max-h-48 overflow-y-auto p-3">
+                <div className="oled-screen max-h-48 overflow-y-auto p-3">
                   <table className="w-full text-left text-[11px]">
                     <thead className="border-b border-white/10 text-slate-400">
                       <tr>
@@ -384,7 +384,7 @@ export function CommandIntelligenceHub({
         <div className="space-y-5 p-6">
           <div className="grid grid-cols-1 gap-5 lg:grid-cols-12">
             {/* SHA-256 Hash-Chained Audit Ledger & 1-Click RTI Export */}
-            <div className="vg-cell space-y-3 p-4 lg:col-span-6">
+            <div className="oled-screen space-y-3 p-4 lg:col-span-6">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div className="flex items-center gap-2">
                   <ShieldCheck className="h-4 w-4 text-emerald-400" />
@@ -408,12 +408,12 @@ export function CommandIntelligenceHub({
                   </div>
                   <div className="max-h-40 space-y-2 overflow-y-auto text-[11px]">
                     {ledger.events.slice(0, 5).map((ev) => (
-                      <div key={ev.id} className="rounded-lg border border-white/8 bg-white/[0.02] p-2.5">
+                      <div key={ev.id} className="rounded-lg border border-white/8 bg-white/[0.03] p-2.5">
                         <div className="flex justify-between font-mono text-[10px] text-slate-400">
                           <span>
                             #{ev.sequence_no} · {ev.event_type.toUpperCase()} · {ev.actor_name}
                           </span>
-                          <span className="text-sky-300">sha256:{ev.event_hash.slice(0, 12)}…</span>
+                          <span className="text-[#22d3ee]">sha256:{ev.event_hash.slice(0, 12)}…</span>
                         </div>
                         <p className="mt-1 text-slate-200">{ev.message}</p>
                       </div>
@@ -424,10 +424,10 @@ export function CommandIntelligenceHub({
             </div>
 
             {/* CPGRAMS & State Portal Grievance Two-Way Sync */}
-            <div className="vg-cell space-y-3 p-4 lg:col-span-6">
+            <div className="oled-screen space-y-3 p-4 lg:col-span-6">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div className="flex items-center gap-2">
-                  <Building2 className="h-4 w-4 text-[#e8b48a]" />
+                  <Building2 className="h-4 w-4 text-[#22d3ee]" />
                   <h3 className="text-sm font-semibold text-white">
                     CPGRAMS &amp; State Grievance Portal Sync
                   </h3>
@@ -436,7 +436,7 @@ export function CommandIntelligenceHub({
                   type="button"
                   disabled={syncingCpgrams}
                   onClick={handleCpgramsSync}
-                  className="vg-btn-glass min-h-8 px-3 text-xs text-[#e8b48a]"
+                  className="vg-btn-glass min-h-8 px-3 text-xs text-[#22d3ee]"
                 >
                   <RefreshCw className={`h-3.5 w-3.5 ${syncingCpgrams ? 'animate-spin' : ''}`} />
                   {syncingCpgrams ? 'Syncing…' : 'Sync Tickets to CPGRAMS'}
@@ -449,10 +449,10 @@ export function CommandIntelligenceHub({
                 {(cpgrams?.records || []).slice(0, 5).map((rec) => (
                   <div
                     key={rec.id}
-                    className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-white/8 bg-white/[0.02] px-3 py-2"
+                    className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-white/8 bg-white/[0.03] px-3 py-2"
                   >
                     <div>
-                      <span className="font-mono text-sky-300">{rec.ticket_code}</span>
+                      <span className="font-mono text-[#22d3ee]">{rec.ticket_code}</span>
                       <span className="mx-1.5 text-slate-500">→</span>
                       <span className="font-mono text-white">{rec.cpgrams_reg_no}</span>
                       <p className="text-[10px] text-slate-400">{rec.portal_name}</p>
@@ -467,16 +467,16 @@ export function CommandIntelligenceHub({
           </div>
 
           {/* Live Crew GPS Fleet + Enterprise Portal Shortcuts */}
-          <div className="vg-cell flex flex-wrap items-center justify-between gap-4 p-4">
+          <div className="oled-screen flex flex-wrap items-center justify-between gap-4 p-4">
             <div className="flex flex-wrap items-center gap-4">
               <div className="flex items-center gap-2 text-xs font-semibold text-white">
-                <Truck className="h-4 w-4 text-sky-400" />
+                <Truck className="h-4 w-4 text-[#22d3ee]" />
                 Active GPS Crew Fleet ({crews.length})
               </div>
               {crews.map((c) => (
                 <span
                   key={c.worker_id}
-                  className="rounded-full border border-white/12 bg-white/[0.04] px-3 py-1 font-mono text-[11px] text-slate-200"
+                  className="rounded-full border border-white/12 bg-white/[0.05] px-3 py-1 font-mono text-[11px] text-slate-200"
                 >
                   {c.worker_name.split(' ')[0]} · {c.active_ticket_code || 'Patrol'} ({c.eta_minutes ?? 1}m ETA)
                 </span>
@@ -486,7 +486,7 @@ export function CommandIntelligenceHub({
               <Link href="/contractors" className="vg-btn-glass min-h-8 px-3 text-xs">
                 Contractor Portal →
               </Link>
-              <Link href="/onboarding" className="vg-btn-glass min-h-8 px-3 text-xs text-[#e8b48a]">
+              <Link href="/onboarding" className="vg-btn-glass min-h-8 px-3 text-xs text-[#22d3ee]">
                 City SaaS &amp; Billing →
               </Link>
             </div>
@@ -497,11 +497,11 @@ export function CommandIntelligenceHub({
       {/* Weekly Executive Brief Modal */}
       {briefOpen && briefMarkdown && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4 backdrop-blur-sm"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/60 p-4 backdrop-blur-sm"
           onClick={() => setBriefOpen(false)}
         >
           <div
-            className="vg-panel-strong max-h-[82vh] w-full max-w-2xl overflow-y-auto p-6"
+            className="oled-screen max-h-[82vh] w-full max-w-2xl overflow-y-auto p-6"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="flex items-center justify-between border-b border-white/12 pb-3">

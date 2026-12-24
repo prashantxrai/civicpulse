@@ -30,19 +30,19 @@ export function SiteFooter() {
   }, []);
 
   return (
-    <footer className="border-t border-[#e8b48a]/18 bg-[#0e0703] px-5 pt-10 pb-24 text-xs text-white/70 sm:px-8 md:pb-10 print:hidden">
+    <footer className="border-t border-[#10b981]/20 bg-[#0b2b26] px-5 pt-10 pb-24 text-xs text-emerald-100/80 sm:px-8 md:pb-10 print:hidden">
       <div className="mx-auto flex max-w-[1440px] flex-col gap-6 md:flex-row md:items-center md:justify-between">
-        {/* Creator & Project Engineering Identity */}
+        {/* Identity & Live Neon Telemetry Strip */}
         <div className="space-y-1.5">
           <div className="flex flex-wrap items-center gap-2.5">
-            <span className="font-display text-sm font-extrabold uppercase tracking-tight text-white">
-              CIVIC<span className="text-[#e8b48a]">PULSE</span>
+            <span className="font-display text-sm font-bold uppercase tracking-tight text-white">
+              CIVIC<span className="text-[#ff6b2b]">PULSE</span>
             </span>
-            <span className="rounded-full border border-[#e8b48a]/35 bg-[#e8b48a]/12 px-2.5 py-0.5 font-mono text-[10px] font-semibold uppercase tracking-wider text-[#e8b48a]">
-              Production Cloud
+            <span className="rounded-full border border-white/20 bg-white/10 px-2.5 py-0.5 font-mono text-[10px] font-semibold uppercase tracking-wider text-white">
+              Urban Twin OS
             </span>
-            <span className="inline-flex items-center gap-1.5 rounded-full border border-[#30d158]/35 bg-[#30d158]/10 px-2.5 py-0.5 font-mono text-[10px] text-[#30d158]">
-              <span className="h-1.5 w-1.5 rounded-full bg-[#30d158]" />
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-400/35 bg-emerald-400/15 px-2.5 py-0.5 font-mono text-[10px] text-emerald-200">
+              <span className="h-1.5 w-1.5 rounded-full bg-[#22c55e]" />
               {health
                 ? `${
                     health.storage === 'postgresql-postgis'
@@ -55,41 +55,41 @@ export function SiteFooter() {
             </span>
           </div>
           <p className="flex flex-wrap items-center gap-1.5 text-sm font-medium text-white">
-            <Code2 className="h-4 w-4 text-[#e8b48a]" />
+            <Code2 className="h-4 w-4 text-[#22d3ee]" />
             <span>
               Designed &amp; Engineered by{' '}
-              <strong className="text-[#e8b48a]">Prashant Rai</strong>, CSE Engineer
+              <strong className="text-[#22d3ee]">Prashant Rai</strong>, CSE Engineer
             </span>
           </p>
-          <p className="font-mono text-[11px] text-white/50">
-            Municipal AI + Spatial GIS Platform · Next.js 15 · Neon PostgreSQL ·{' '}
+          <p className="font-mono text-[11px] text-emerald-100/60">
+            Municipal AI + Spatial Digital Twin · Next.js 15 · Neon PostgreSQL ·{' '}
             {health?.gemini_vision_enabled ? 'Gemini Vision AI' : 'Edge CV'} · GeoJSON Polygons ·
-            SHA-256 RTI Chain · Web Push
+            SHA-256 RTI Chain
           </p>
         </div>
 
-        {/* Live Module & API Quick Links */}
-        <div className="flex flex-wrap items-center gap-x-5 gap-y-2 font-medium text-white/75">
-          <Link href="/telemetry" className="inline-flex items-center gap-1 transition hover:text-[#e8b48a]">
-            <Terminal className="h-3.5 w-3.5 text-[#e8b48a]" />
+        {/* Navigation Links */}
+        <div className="flex flex-wrap items-center gap-x-5 gap-y-2 font-medium text-emerald-50/85">
+          <Link href="/telemetry" className="inline-flex items-center gap-1 transition hover:text-[#22d3ee]">
+            <Terminal className="h-3.5 w-3.5 text-[#22d3ee]" />
             System Telemetry
           </Link>
-          <Link href="/report" className="transition hover:text-[#e8b48a]">
+          <Link href="/report" className="transition hover:text-white">
             AI Reporter
           </Link>
-          <Link href="/dashboard" className="transition hover:text-[#e8b48a]">
+          <Link href="/dashboard" className="transition hover:text-white">
             Authority Hub
           </Link>
-          <Link href="/scorecard" className="transition hover:text-[#e8b48a]">
+          <Link href="/scorecard" className="transition hover:text-white">
             Ward Scorecard
           </Link>
-          <Link href="/field" className="transition hover:text-[#e8b48a]">
+          <Link href="/field" className="transition hover:text-white">
             Field Ops
           </Link>
-          <Link href="/contractors" className="transition hover:text-[#e8b48a]">
+          <Link href="/contractors" className="transition hover:text-white">
             Contractors
           </Link>
-          <Link href="/onboarding" className="transition hover:text-[#e8b48a]">
+          <Link href="/onboarding" className="transition hover:text-white">
             City SaaS
           </Link>
           <a
@@ -105,7 +105,7 @@ export function SiteFooter() {
             href="/api/telemetry"
             target="_blank"
             rel="noreferrer"
-            className="inline-flex items-center gap-1 font-mono text-[11px] text-[#e8b48a] transition hover:underline"
+            className="inline-flex items-center gap-1 font-mono text-[11px] text-[#22d3ee] transition hover:underline"
           >
             Telemetry JSON
             <ExternalLink className="h-3 w-3" />
@@ -114,7 +114,7 @@ export function SiteFooter() {
             href="https://github.com/prashantxrai/civicpulse"
             target="_blank"
             rel="noreferrer"
-            className="inline-flex items-center gap-1 transition hover:text-[#e8b48a]"
+            className="inline-flex items-center gap-1 transition hover:text-white"
           >
             GitHub
             <ExternalLink className="h-3 w-3" />
