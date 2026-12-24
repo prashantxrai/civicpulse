@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { apiFetch } from '@/lib/api';
 
 interface ChatMessage {
@@ -73,9 +73,15 @@ export function WhatsAppSimulator({
       id: 'welcome',
       sender: 'bot',
       text: 'Namaste! Send a civic issue photo, description, or live GPS pin in Bengaluru, Pune, or Indore. CivicPulse AI will score urgency & route to your Ward Engineer.',
-      time: nowTime(),
+      time: '',
     },
   ]);
+
+  useEffect(() => {
+    setMessages((prev) =>
+      prev.map((m) => (m.id === 'welcome' && !m.time ? { ...m, time: nowTime() } : m))
+    );
+  }, []);
   const [draft, setDraft] = useState('');
   const [sending, setSending] = useState(false);
 

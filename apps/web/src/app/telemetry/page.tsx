@@ -8,7 +8,7 @@ import { WebhookSandboxPanel } from '@/components/WebhookSandboxPanel';
 
 export default function SystemTelemetryPage() {
   return (
-    <div className="space-y-8">
+    <div className="mx-auto max-w-[1440px] space-y-8 px-4 pt-24 pb-24 sm:px-6 md:pb-12">
       <div className="vg-panel p-6 sm:p-8">
         <div className="flex flex-wrap items-center justify-between gap-4">
           <div className="space-y-2">
