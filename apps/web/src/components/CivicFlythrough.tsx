@@ -52,7 +52,13 @@ export function CivicFlythrough({
     reports.find((r) => r.status === 'verified_resolved' && r.id !== topUrgent?.id) ||
     null;
 
-  const arPhotoUrl = mediaUrl(topUrgent?.image_url) || '/uploads/seed/manhole_before.png';
+  const cityFallbackPhoto =
+    activeCity === 'pune'
+      ? '/uploads/seed/pothole_before.png'
+      : activeCity === 'indore'
+        ? '/uploads/seed/water_before.png'
+        : '/uploads/seed/manhole_before.png';
+  const arPhotoUrl = mediaUrl(topUrgent?.image_url) || cityFallbackPhoto;
 
   return (
     <section

@@ -1,7 +1,7 @@
 import crypto from 'node:crypto';
 import { NextRequest, NextResponse } from 'next/server';
 import { computeImageEmbedding, findDuplicates } from '@/lib/server/ai';
-import { extractBearerToken, verifyToken } from '@/lib/server/auth';
+import { extractBearerToken, verifyTokenActive } from '@/lib/server/auth';
 import { estimateReportBoq } from '@/lib/server/boq';
 import { inspectPhotoForensics } from '@/lib/server/forensics';
 import { findNearestWard } from '@/lib/server/gis';
@@ -125,7 +125,7 @@ export async function POST(req: NextRequest) {
   const validWebhookSecret = Boolean(configuredSecret && headerKey && headerKey === configuredSecret);
 
   const token = extractBearerToken(req);
-  const authPayload = token ? verifyToken(token) : null;
+  const authPayload = token ? await verifyTokenActive(token) : null;
   const canCommit = Boolean(body.commit && breach && (validWebhookSecret || authPayload));
 
   const state = await loadState(canCommit);

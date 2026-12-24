@@ -2,7 +2,7 @@ import crypto from 'node:crypto';
 import { NextRequest, NextResponse } from 'next/server';
 import { CATEGORY_LABELS } from '@/lib/api';
 import { computeImageEmbedding, findDuplicates } from '@/lib/server/ai';
-import { extractBearerToken, verifyToken } from '@/lib/server/auth';
+import { extractBearerToken, verifyTokenActive } from '@/lib/server/auth';
 import { estimateReportBoq } from '@/lib/server/boq';
 import { findNearestWard } from '@/lib/server/gis';
 import { checkRateLimit, getClientIp } from '@/lib/server/rateLimit';
@@ -141,7 +141,7 @@ export async function POST(req: NextRequest) {
   const validGatewaySecret = Boolean(configuredSecret && headerSecret && configuredSecret === headerSecret);
 
   const token = extractBearerToken(req);
-  const authPayload = token ? verifyToken(token) : null;
+  const authPayload = token ? await verifyTokenActive(token) : null;
   const shouldCommit = Boolean(commit && (validGatewaySecret || authPayload));
 
   const state = await loadState(shouldCommit);

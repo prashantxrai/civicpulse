@@ -132,7 +132,8 @@ docker compose up --build
 ## Security & Verification
 
 - **Encryption at Rest:** Application state (both Vercel Blob high-entropy versioned snapshots and local `.civicpulse-state.json` files) is encrypted with **AES-256-GCM** using a `JWT_SECRET`-derived key.
-- **RBAC, JWT Revocation, 2FA & Distributed Protection:** `HttpOnly; Secure; SameSite=Lax` session cookies + `HS256` JWT validation with `jti` revocation blocklists (`/api/auth/logout`), optional **RFC 6238 TOTP 2FA** + password change/reset (`/profile`, `/api/profile`, `/api/auth/password-reset`), staff PII redaction, **PostgreSQL/Upstash Redis distributed rate limiting**, and Cloudflare Turnstile verification on `/report` & `/api/reports/analyze`.
+- **RBAC, JWT Revocation, 2FA & Distributed Protection:** `HttpOnly; Secure; SameSite=Lax` session cookies + `HS256` JWT validation with consistent `jti` revocation blocklists (`verifyTokenActive` across authenticated & tiered API routes, revoked via `/api/auth/logout`), optional **RFC 6238 TOTP 2FA** + password change/reset (`/profile`, `/api/profile`, `/api/auth/password-reset`), staff PII redaction, **PostgreSQL/Upstash Redis distributed rate limiting**, and Cloudflare Turnstile verification on `/report` & `/api/reports/analyze`.
+- **PWA Offline Queue & Native Web Push (`sw.js`):** Service worker v2 precaches active seed media & app icons, serves offline navigation fallback with IndexedDB auto-sync (`PwaManager`), and handles background `push` and `notificationclick` navigation directly to target ticket dossiers.
 - **Upload Polyglot, SSRF & Automated Cron Hygiene:** Server-side JPEG/PNG/WebP/GIF magic-byte + `<script`/`<?php` polyglot payload inspection, `CRON_SECRET`-protected daily automated SLA sweeps ([`vercel.json`](apps/web/vercel.json)), and header-based `x-goog-api-key` authentication for Gemini Vision requests.
 - **HTTP & CSP Hardening:** Strict `Content-Security-Policy` (`media-src 'self' blob:`, scoped `img-src`, `font-src`), `Strict-Transport-Security`, `Cross-Origin-Opener-Policy: same-origin`, `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`, `Referrer-Policy`, `Permissions-Policy`, `Cache-Control: no-store` on `/api/*`, `poweredByHeader: false`, and formula-safe RFC-4180 CSV export (`sanitizeCsvCell`).
 - **Webhook Security:** Meta WhatsApp Cloud API endpoint (`/api/webhooks/whatsapp`) verifies `X-Hub-Signature-256` HMAC-SHA256 digests and runs in non-mutating `sandbox_preview` mode when app secrets are absent.
@@ -145,8 +146,11 @@ docker compose up --build
 | `DATABASE_URL` | Connect managed PostgreSQL + PostGIS using [`db/postgres-postgis.sql`](db/postgres-postgis.sql) |
 | `DISABLE_DEMO_LOGIN=true` | Disable 1-click demo role switching when shipping live municipal pilots |
 
-Run the automated E2E API, multi-city, webhook, security, and PWA verification suite:
+Run the automated unit, API, multi-city, webhook, security, and PWA verification suites:
 ```bash
+# 13 unit tests (GIS, contractor escrow, scrypt/JWT JTI revocation, Vision embeddings, rate limiting)
+npm --prefix apps/web run test:unit
+
 # 24 read-only checks against live production
 node scripts/test-e2e.mjs https://civicpulse-virid-six.vercel.app
 

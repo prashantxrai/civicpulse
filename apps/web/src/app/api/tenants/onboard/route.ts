@@ -1,6 +1,6 @@
 import crypto from 'node:crypto';
 import { NextRequest, NextResponse } from 'next/server';
-import { extractBearerToken, verifyToken } from '@/lib/server/auth';
+import { extractBearerToken, verifyTokenActive } from '@/lib/server/auth';
 import { checkRateLimit, getClientIp } from '@/lib/server/rateLimit';
 import { loadState, saveState } from '@/lib/server/store';
 
@@ -182,7 +182,7 @@ export async function POST(req: NextRequest) {
   };
 
   const token = extractBearerToken(req);
-  const authPayload = token ? verifyToken(token) : null;
+  const authPayload = token ? await verifyTokenActive(token) : null;
   const shouldCommit = Boolean(body.commit && authPayload && authPayload.role === 'authority');
 
   if (!shouldCommit) {

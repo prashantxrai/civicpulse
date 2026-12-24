@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { extractBearerToken, verifyToken } from '@/lib/server/auth';
+import { extractBearerToken, verifyTokenActive } from '@/lib/server/auth';
 import { checkRateLimit, getClientIp } from '@/lib/server/rateLimit';
 import { loadState, saveState } from '@/lib/server/store';
 
@@ -38,7 +38,7 @@ export async function POST(req: NextRequest) {
   }
 
   const token = extractBearerToken(req);
-  const payload = token ? verifyToken(token) : null;
+  const payload = token ? await verifyTokenActive(token) : null;
   if (!payload) {
     return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
   }

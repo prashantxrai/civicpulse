@@ -1,12 +1,12 @@
 import { NextRequest } from 'next/server';
-import { extractStreamToken, verifyToken } from '@/lib/server/auth';
+import { extractStreamToken, verifyTokenActive } from '@/lib/server/auth';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
 
 export async function GET(req: NextRequest) {
   const token = extractStreamToken(req);
-  const payload = token ? verifyToken(token) : null;
+  const payload = token ? await verifyTokenActive(token) : null;
   if (!payload) {
     return new Response('Unauthorized', { status: 401 });
   }

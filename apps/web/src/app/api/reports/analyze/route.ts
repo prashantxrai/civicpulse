@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { analyzeReportImage, computeImageEmbedding, findDuplicates } from '@/lib/server/ai';
-import { extractBearerToken, verifyToken } from '@/lib/server/auth';
+import { extractBearerToken, verifyTokenActive } from '@/lib/server/auth';
 import { findNearestWard } from '@/lib/server/gis';
 import { MAX_UPLOAD_BYTES, UploadValidationError, validateImageBuffer } from '@/lib/server/media';
 import { checkRateLimitDistributed, getClientIp } from '@/lib/server/rateLimit';
@@ -30,7 +30,7 @@ async function verifyTurnstileToken(token: string, ip: string): Promise<boolean>
 
 export async function POST(req: NextRequest) {
   const token = extractBearerToken(req);
-  const userPayload = token ? verifyToken(token) : null;
+  const userPayload = token ? await verifyTokenActive(token) : null;
   const clientIp = getClientIp(req);
 
   const rl = await checkRateLimitDistributed({

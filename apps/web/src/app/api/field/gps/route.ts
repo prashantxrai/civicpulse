@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { extractBearerToken, verifyToken } from '@/lib/server/auth';
+import { extractBearerToken, verifyTokenActive } from '@/lib/server/auth';
 import { cityNameFromParam, normalizeCityParam } from '@/lib/cities';
 import { haversineMeters } from '@/lib/server/gis';
 import { checkRateLimit, getClientIp } from '@/lib/server/rateLimit';
@@ -52,7 +52,7 @@ export async function POST(req: NextRequest) {
   }
 
   const token = extractBearerToken(req);
-  const payload = token ? verifyToken(token) : null;
+  const payload = token ? await verifyTokenActive(token) : null;
   if (!payload || (payload.role !== 'field_worker' && payload.role !== 'authority')) {
     return NextResponse.json({ error: 'Field worker or authority session required' }, { status: 403 });
   }

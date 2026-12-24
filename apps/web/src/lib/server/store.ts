@@ -398,7 +398,7 @@ async function createInitialState(): Promise<CivicPulseState> {
 }
 
 async function ensureV2State(state: CivicPulseState): Promise<{ state: CivicPulseState; upgraded: boolean }> {
-  if ((state.version ?? 1) >= 3 && Array.isArray(state.wards) && state.wards.length > 0 && state.wards[0].polygon) {
+  if ((state.version ?? 1) >= 4 && Array.isArray(state.wards) && state.wards.length > 0 && state.wards[0].polygon) {
     return { state, upgraded: false };
   }
   const { BENGALURU_CONTRACTOR_META, createExtraCityReports, EXTRA_CITY_WARDS } = await import('./multiCitySeed');
@@ -624,6 +624,19 @@ async function ensureV2State(state: CivicPulseState): Promise<{ state: CivicPuls
 
   if ((state.version ?? 1) < 3) {
     state.version = 3;
+    upgraded = true;
+  }
+
+  if ((state.version ?? 1) < 4) {
+    for (const report of state.reports) {
+      if (report.id === 'rep-pnq-2001' && report.urgency_score < 94.8) {
+        report.urgency_score = 94.8;
+      }
+      if (report.id === 'rep-idr-3001' && report.urgency_score < 95.8) {
+        report.urgency_score = 95.8;
+      }
+    }
+    state.version = 4;
     upgraded = true;
   }
 
