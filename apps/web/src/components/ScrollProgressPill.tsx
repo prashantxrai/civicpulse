@@ -1,9 +1,12 @@
 'use client';
 
 import React, { useEffect, useRef } from 'react';
+import { usePathname } from 'next/navigation';
 
 export function ScrollProgressPill() {
+  const pathname = usePathname();
   const barRef = useRef<HTMLDivElement | null>(null);
+  const isEmbedRoute = pathname?.startsWith('/embed');
 
   useEffect(() => {
     let rafId = 0;
@@ -35,13 +38,17 @@ export function ScrollProgressPill() {
     window.addEventListener('scroll', onScroll, { passive: true });
     window.addEventListener('resize', measure, { passive: true });
 
-    return () => {
+    if (isEmbedRoute) return null;
+
+  return () => {
       if (rafId) cancelAnimationFrame(rafId);
       ro.disconnect();
       window.removeEventListener('scroll', onScroll);
       window.removeEventListener('resize', measure);
     };
   }, []);
+
+  if (isEmbedRoute) return null;
 
   return (
     <div

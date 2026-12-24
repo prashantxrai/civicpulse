@@ -202,7 +202,7 @@ export default function HomePage() {
         </div>
 
         {/* Floating Porcelain Hardware Issue & Hotspot Sheet */}
-        <aside className="vg-panel pointer-events-auto absolute top-6 bottom-6 left-4 z-20 hidden w-[392px] flex-col overflow-hidden md:flex lg:left-6">
+        <aside className="vg-panel pointer-events-auto absolute top-6 bottom-6 left-4 z-20 hidden w-[320px] flex-col overflow-hidden md:flex lg:left-6 lg:w-[388px]">
           <div className="flex justify-center pt-2.5 pb-1" aria-hidden="true">
             <span className="h-1 w-9 rounded-full bg-slate-900/15" />
           </div>
@@ -422,9 +422,9 @@ export default function HomePage() {
           </div>
         </aside>
 
-        {/* Bottom-Right Porcelain Dock & Layer Toggle */}
-        <div className="pointer-events-auto absolute right-4 bottom-6 z-20 flex flex-wrap items-center justify-end gap-2 lg:right-6">
-          <div className="vg-pill hidden items-center gap-3.5 px-4 py-2 text-[11px] font-semibold text-slate-700 sm:flex">
+        {/* Layer Toggles & Legend Dock (top-left on mobile to clear bottom nav dock & top-right zoom controls) */}
+        <div className="pointer-events-auto absolute top-4 left-4 z-20 flex flex-wrap items-center justify-end gap-2 md:top-auto md:right-4 md:bottom-6 md:left-auto lg:right-6">
+          <div className="vg-pill hidden items-center gap-3.5 px-4 py-2 text-[11px] font-semibold text-slate-700 lg:flex">
             <span className="inline-flex items-center gap-1.5">
               <span className="h-2.5 w-2.5 rounded-full bg-rose-600" /> Critical
             </span>
@@ -473,7 +473,7 @@ export default function HomePage() {
       {/* TRACKED COMMUNITY REPORTS LEDGER GRID */}
       <section
         id="reports-feed"
-        className="mx-auto max-w-[1440px] scroll-mt-20 space-y-6 px-4 pt-14 pb-24 sm:px-6 md:pb-16 lg:px-8"
+        className="mx-auto max-w-[1440px] scroll-mt-20 space-y-6 px-4 pt-14 pb-28 sm:px-6 md:pb-16 lg:px-8"
       >
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div>

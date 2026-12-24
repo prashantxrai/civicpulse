@@ -88,7 +88,7 @@ export default function LoginPage() {
   };
 
   return (
-    <div className="mx-auto max-w-4xl space-y-6 px-4 pt-24 pb-24 sm:px-6 md:pb-12">
+    <div className="mx-auto max-w-4xl space-y-6 px-4 pt-24 pb-28 sm:px-6 md:pb-12">
       <div className="border-b border-slate-900/10 pb-5">
         <span className="font-mono text-[10px] font-semibold uppercase tracking-[0.2em] text-[#ff4f00]">
           [ Municipal Identity &amp; RBAC ] Neon PostgreSQL Auth · TOTP 2FA Ready

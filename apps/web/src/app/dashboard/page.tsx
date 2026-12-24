@@ -39,6 +39,7 @@ export default function AuthorityDashboardPage() {
   const [banner, setBanner] = useState<string | null>(null);
   const [noticeContractor, setNoticeContractor] = useState<ContractorMetric | null>(null);
   const [escalating, setEscalating] = useState(false);
+  const [loaded, setLoaded] = useState(false);
 
   const handleRunEscalation = async () => {
     if (user?.role !== 'authority') {
@@ -73,6 +74,7 @@ export default function AuthorityDashboardPage() {
     setWorkers(workRes.workers);
     setWards(wardRes.wards);
     setAnalytics(anaRes);
+    setLoaded(true);
   }, [selectedCity]);
 
   useEffect(() => {
@@ -159,7 +161,7 @@ export default function AuthorityDashboardPage() {
   };
 
   return (
-    <div className="mx-auto max-w-[1440px] space-y-6 px-4 pt-24 pb-24 sm:px-6 md:pb-12">
+    <div className="mx-auto max-w-[1440px] space-y-6 px-4 pt-24 pb-28 sm:px-6 md:pb-12">
       <div className="flex flex-col justify-between gap-4 border-b border-slate-900/10 pb-5 lg:flex-row lg:items-end">
         <div>
           <div className="mb-2.5 flex flex-wrap items-center gap-1.5 print:hidden">
@@ -241,64 +243,64 @@ export default function AuthorityDashboardPage() {
       )}
 
       {/* 4-Column Botanical Spruce & OLED Hardware Metric Strip */}
-      <section className="spruce-deck grid grid-cols-2 gap-3 p-4 lg:grid-cols-4">
-        <div className="oled-screen p-4">
-          <p className="text-xs text-slate-400">Needs dispatch</p>
-          <p className="mt-2 font-mono text-3xl font-bold text-white">
-            <AnimatedCounter value={analytics?.summary.unassigned_queue ?? 0} />
+      <section className="spruce-deck grid grid-cols-2 gap-3 p-3.5 sm:p-4 lg:grid-cols-4">
+        <div className="oled-screen min-w-0 p-3.5 sm:p-4">
+          <p className="text-[11px] text-slate-400 sm:text-xs">Needs dispatch</p>
+          <p className="mt-2 font-mono text-xl font-bold leading-tight tracking-tight text-white sm:text-2xl lg:text-3xl">
+            {loaded ? <AnimatedCounter value={analytics?.summary.unassigned_queue ?? 0} /> : '—'}
           </p>
         </div>
-        <div className="oled-screen p-4">
-          <p className="text-xs text-slate-400">Urgent hazards</p>
-          <p className="mt-2 font-mono text-3xl font-bold text-[#ff6b2b]">
-            <AnimatedCounter value={analytics?.summary.urgent_open ?? 0} />
+        <div className="oled-screen min-w-0 p-3.5 sm:p-4">
+          <p className="text-[11px] text-slate-400 sm:text-xs">Urgent hazards</p>
+          <p className="mt-2 font-mono text-xl font-bold leading-tight tracking-tight text-[#ff6b2b] sm:text-2xl lg:text-3xl">
+            {loaded ? <AnimatedCounter value={analytics?.summary.urgent_open ?? 0} /> : '—'}
           </p>
         </div>
-        <div className="oled-screen p-4">
-          <p className="text-xs text-slate-400">Awaiting citizen sign-off</p>
-          <p className="mt-2 font-mono text-3xl font-bold text-amber-300">
-            <AnimatedCounter value={analytics?.summary.pending_verification ?? 0} />
+        <div className="oled-screen min-w-0 p-3.5 sm:p-4">
+          <p className="text-[11px] text-slate-400 sm:text-xs">Awaiting citizen sign-off</p>
+          <p className="mt-2 font-mono text-xl font-bold leading-tight tracking-tight text-amber-300 sm:text-2xl lg:text-3xl">
+            {loaded ? <AnimatedCounter value={analytics?.summary.pending_verification ?? 0} /> : '—'}
           </p>
         </div>
-        <div className="oled-screen p-4">
-          <p className="text-xs text-slate-400">Verified resolution rate</p>
-          <p className="mt-2 font-mono text-3xl font-bold text-emerald-400">
-            <AnimatedCounter value={analytics?.summary.resolution_rate_pct ?? 0} suffix="%" />
+        <div className="oled-screen min-w-0 p-3.5 sm:p-4">
+          <p className="text-[11px] text-slate-400 sm:text-xs">Verified resolution rate</p>
+          <p className="mt-2 font-mono text-xl font-bold leading-tight tracking-tight text-emerald-400 sm:text-2xl lg:text-3xl">
+            {loaded ? <AnimatedCounter value={analytics?.summary.resolution_rate_pct ?? 0} suffix="%" /> : '—'}
           </p>
         </div>
       </section>
 
       {/* ROI & Warranty Impact Strip */}
       <section className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-        <div className="vg-panel p-4">
+        <div className="vg-panel min-w-0 p-3.5 sm:p-4">
           <p className="text-[11px] font-medium uppercase tracking-wider text-slate-500">Duplicate truck rolls saved</p>
-          <p className="mt-1.5 font-mono text-2xl font-bold text-sky-700">
-            ₹{(analytics?.roi?.truck_rolls_saved_inr ?? 0).toLocaleString('en-IN')}
+          <p className="mt-1.5 font-mono text-[18px] font-bold leading-tight tracking-tight text-sky-700 sm:text-2xl">
+            {loaded ? `₹${(analytics?.roi?.truck_rolls_saved_inr ?? 0).toLocaleString('en-IN')}` : '—'}
           </p>
           <p className="mt-0.5 text-[11px] text-slate-500">
-            {analytics?.roi?.duplicates_prevented ?? 0} clustered dispatches avoided
+            {loaded ? `${analytics?.roi?.duplicates_prevented ?? 0} clustered dispatches avoided` : 'Loading telemetry…'}
           </p>
         </div>
-        <div className="vg-panel p-4">
+        <div className="vg-panel min-w-0 p-3.5 sm:p-4">
           <p className="text-[11px] font-medium uppercase tracking-wider text-slate-500">Warranty payouts frozen</p>
-          <p className="mt-1.5 font-mono text-2xl font-bold text-rose-600">
-            ₹{(analytics?.roi?.frozen_payouts_inr ?? 0).toLocaleString('en-IN')}
+          <p className="mt-1.5 font-mono text-[18px] font-bold leading-tight tracking-tight text-rose-600 sm:text-2xl">
+            {loaded ? `₹${(analytics?.roi?.frozen_payouts_inr ?? 0).toLocaleString('en-IN')}` : '—'}
           </p>
           <p className="mt-0.5 text-[11px] text-slate-500">
-            {analytics?.roi?.warranty_breaches ?? 0} repeat-failure breach hold(s)
+            {loaded ? `${analytics?.roi?.warranty_breaches ?? 0} repeat-failure breach hold(s)` : 'Scanning escrow…'}
           </p>
         </div>
-        <div className="vg-panel p-4">
+        <div className="vg-panel min-w-0 p-3.5 sm:p-4">
           <p className="text-[11px] font-medium uppercase tracking-wider text-slate-500">SLA compliance</p>
-          <p className="mt-1.5 font-mono text-2xl font-bold text-emerald-700">
-            {analytics?.roi?.sla_compliance_pct ?? 100}%
+          <p className="mt-1.5 font-mono text-[18px] font-bold leading-tight tracking-tight text-emerald-700 sm:text-2xl">
+            {loaded ? `${analytics?.roi?.sla_compliance_pct ?? 100}%` : '—'}
           </p>
           <p className="mt-0.5 text-[11px] text-slate-500">Within target response window</p>
         </div>
-        <div className="vg-panel p-4">
+        <div className="vg-panel min-w-0 p-3.5 sm:p-4">
           <p className="text-[11px] font-medium uppercase tracking-wider text-slate-500">Audited contract book</p>
-          <p className="mt-1.5 font-mono text-2xl font-bold text-slate-900">
-            ₹{(analytics?.roi?.audited_contract_value_inr ?? 0).toLocaleString('en-IN')}
+          <p className="mt-1.5 font-mono text-[18px] font-bold leading-tight tracking-tight text-slate-900 sm:text-2xl">
+            {loaded ? `₹${(analytics?.roi?.audited_contract_value_inr ?? 0).toLocaleString('en-IN')}` : '—'}
           </p>
           <p className="mt-0.5 text-[11px] text-slate-500">Tracked across active civic work orders</p>
         </div>
@@ -345,15 +347,89 @@ export default function AuthorityDashboardPage() {
           </div>
         </div>
 
-        <div className="overflow-x-auto">
+        {/* Mobile Card Queue (Zero horizontal scroll on 390px) */}
+        <div className="divide-y divide-slate-900/10 md:hidden">
+          {filteredReports.length === 0 ? (
+            <p className="px-5 py-10 text-center text-sm text-slate-500">
+              No complaints in this stage.
+            </p>
+          ) : (
+            filteredReports.map((r) => (
+              <div key={r.id} className="space-y-3 p-4">
+                <div className="flex items-start justify-between gap-2">
+                  <div className="min-w-0">
+                    <Link
+                      href={`/reports/${r.id}`}
+                      className="font-mono text-xs font-bold text-[#ff4f00] hover:underline"
+                    >
+                      {r.ticket_code}
+                    </Link>
+                    <p className="mt-0.5 text-sm font-semibold text-slate-900">{r.title}</p>
+                    <p className="mt-0.5 text-xs text-slate-500">
+                      {r.ward_name} · {r.department} · {formatRelativeTime(r.created_at)}
+                    </p>
+                  </div>
+                  <div className="flex shrink-0 flex-col items-end gap-1">
+                    <SeverityBadge severity={r.severity} />
+                    <span className="font-mono text-[11px] font-medium text-slate-500">
+                      {r.urgency_score}/100
+                    </span>
+                  </div>
+                </div>
+
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <StatusBadge status={r.status} />
+                  {r.status === 'verified_resolved' && (
+                    <span className="text-xs font-semibold text-emerald-700">
+                      Closed by {r.assigned_worker_name || 'Crew'}
+                    </span>
+                  )}
+                </div>
+
+                {r.status !== 'verified_resolved' && (
+                  <div className="flex flex-col gap-2 sm:flex-row">
+                    <select
+                      aria-label={`Assign worker for ${r.ticket_code}`}
+                      value={selectedWorker[r.id] || r.assigned_worker_id || workers[0]?.id || ''}
+                      onChange={(e) =>
+                        setSelectedWorker((prev) => ({ ...prev, [r.id]: e.target.value }))
+                      }
+                      className="vg-select min-h-9 flex-1 py-1.5 text-xs"
+                    >
+                      {workers.map((w) => (
+                        <option key={w.id} value={w.id}>
+                          {w.name} ({w.active_tasks} active)
+                        </option>
+                      ))}
+                    </select>
+                    <button
+                      type="button"
+                      disabled={assigningId === r.id}
+                      onClick={() => handleAssign(r.id)}
+                      className="vg-btn-primary min-h-9 w-full px-4 text-xs sm:w-auto"
+                    >
+                      {assigningId === r.id
+                        ? '…'
+                        : r.assigned_worker_id
+                          ? 'Reassign'
+                          : 'Assign'}
+                    </button>
+                  </div>
+                )}
+              </div>
+            ))
+          )}
+        </div>
+
+        <div className="hidden overflow-x-auto md:block">
           <table className="w-full text-left text-sm">
             <thead className="border-b border-slate-900/10 bg-slate-50/70 text-xs font-semibold text-slate-500">
               <tr>
-                <th className="px-5 py-3.5">Ticket</th>
-                <th className="px-5 py-3.5">Ward & department</th>
-                <th className="px-5 py-3.5">Severity</th>
-                <th className="px-5 py-3.5">Status</th>
-                <th className="px-5 py-3.5">Assignment</th>
+                <th className="px-3 py-3.5 lg:px-5">Ticket</th>
+                <th className="px-3 py-3.5 lg:px-5">Ward & department</th>
+                <th className="px-3 py-3.5 lg:px-5">Severity</th>
+                <th className="hidden px-3 py-3.5 xl:table-cell lg:px-5">Status</th>
+                <th className="px-3 py-3.5 lg:px-5">Assignment</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-900/8">
@@ -366,7 +442,7 @@ export default function AuthorityDashboardPage() {
               ) : (
                 filteredReports.map((r) => (
                   <tr key={r.id} className="transition hover:bg-slate-50/80">
-                    <td className="px-5 py-4 max-w-xs">
+                    <td className="max-w-[200px] px-3 py-4 lg:max-w-xs lg:px-5">
                       <Link
                         href={`/reports/${r.id}`}
                         className="font-mono text-xs font-bold text-[#ff4f00] hover:underline"
@@ -379,11 +455,11 @@ export default function AuthorityDashboardPage() {
                         {formatRelativeTime(r.created_at)}
                       </p>
                     </td>
-                    <td className="px-5 py-4 text-xs">
+                    <td className="px-3 py-4 text-xs lg:px-5">
                       <p className="font-semibold text-slate-900">{r.ward_name}</p>
                       <p className="text-slate-500">{r.department}</p>
                     </td>
-                    <td className="px-5 py-4">
+                    <td className="px-3 py-4 lg:px-5">
                       <div className="flex flex-col items-start gap-1">
                         <SeverityBadge severity={r.severity} />
                         <span className="font-mono text-[11px] font-medium text-slate-500">
@@ -391,10 +467,10 @@ export default function AuthorityDashboardPage() {
                         </span>
                       </div>
                     </td>
-                    <td className="px-5 py-4">
+                    <td className="hidden px-3 py-4 xl:table-cell lg:px-5">
                       <StatusBadge status={r.status} />
                     </td>
-                    <td className="px-5 py-4">
+                    <td className="px-3 py-4 lg:px-5">
                       {r.status === 'verified_resolved' ? (
                         <span className="text-xs font-semibold text-emerald-700">
                           Closed by {r.assigned_worker_name || 'Crew'}
@@ -409,7 +485,7 @@ export default function AuthorityDashboardPage() {
                             onChange={(e) =>
                               setSelectedWorker((prev) => ({ ...prev, [r.id]: e.target.value }))
                             }
-                            className="vg-select min-h-9 min-w-44 py-1.5 text-xs"
+                            className="vg-select min-h-9 min-w-36 py-1.5 text-xs lg:min-w-44"
                           >
                             {workers.map((w) => (
                               <option key={w.id} value={w.id}>
@@ -421,7 +497,7 @@ export default function AuthorityDashboardPage() {
                             type="button"
                             disabled={assigningId === r.id}
                             onClick={() => handleAssign(r.id)}
-                            className="vg-btn-primary min-h-9 px-4 text-xs"
+                            className="vg-btn-primary min-h-9 px-3 text-xs lg:px-4"
                           >
                             {assigningId === r.id
                               ? '…'
@@ -477,7 +553,7 @@ export default function AuthorityDashboardPage() {
               <thead className="border-b border-slate-900/10 text-slate-500">
                 <tr>
                   <th className="pb-2.5 font-semibold">Ward</th>
-                  <th className="pb-2.5 font-semibold">Zone</th>
+                  <th className="hidden pb-2.5 font-semibold sm:table-cell">Zone</th>
                   <th className="pb-2.5 text-right font-semibold">Open</th>
                   <th className="pb-2.5 text-right font-semibold">Urgent</th>
                   <th className="pb-2.5 text-right font-semibold">Resolved</th>
@@ -487,10 +563,10 @@ export default function AuthorityDashboardPage() {
               <tbody className="divide-y divide-slate-900/8">
                 {wards.map((w) => (
                   <tr key={w.id} className="hover:bg-slate-50">
-                    <td className="py-3 font-semibold text-slate-900">
+                    <td className="py-3 pr-2 font-semibold text-slate-900">
                       {w.name} <span className="font-mono text-[10px] text-slate-500">{w.code}</span>
                     </td>
-                    <td className="py-3 text-slate-600">{w.zone}</td>
+                    <td className="hidden py-3 text-slate-600 sm:table-cell">{w.zone}</td>
                     <td className="py-3 text-right font-mono font-semibold text-slate-900">{w.open_reports}</td>
                     <td className="py-3 text-right font-mono font-semibold text-rose-600">{w.urgent_reports}</td>
                     <td className="py-3 text-right font-mono font-semibold text-emerald-700">

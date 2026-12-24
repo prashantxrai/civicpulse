@@ -105,7 +105,7 @@ export default function ProfileSecurityPage() {
   };
 
   return (
-    <div className="mx-auto max-w-5xl space-y-6 px-4 pt-24 pb-24 sm:px-6 md:pb-12">
+    <div className="mx-auto max-w-5xl space-y-6 px-4 pt-24 pb-28 sm:px-6 md:pb-12">
       <div className="flex flex-wrap items-end justify-between gap-4 border-b border-slate-900/10 pb-5">
         <div>
           <span className="font-mono text-[10px] font-semibold uppercase tracking-[0.2em] text-[#ff4f00]">

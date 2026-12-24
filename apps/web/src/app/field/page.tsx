@@ -208,7 +208,7 @@ export default function FieldWorkerPage() {
   );
 
   return (
-    <div className="mx-auto max-w-5xl space-y-6 px-4 pt-24 pb-24 sm:px-6 md:pb-12">
+    <div className="mx-auto max-w-5xl space-y-6 px-4 pt-24 pb-28 sm:px-6 md:pb-12">
       <div className="flex flex-col justify-between gap-4 border-b border-slate-900/10 pb-5 sm:flex-row sm:items-end">
         <div>
           <span className="font-mono text-[10px] font-semibold uppercase tracking-[0.2em] text-[#ff4f00]">
@@ -361,10 +361,10 @@ export default function FieldWorkerPage() {
               {routePlan.stops.map((st) => (
                 <div
                   key={st.report_id}
-                  className="oled-screen flex items-center justify-between gap-3 px-3.5 py-2.5 text-xs"
+                  className="oled-screen flex flex-col gap-2 px-3.5 py-3 text-xs sm:flex-row sm:items-center sm:justify-between sm:gap-3"
                 >
-                  <div className="flex min-w-0 items-center gap-2.5">
-                    <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[#ff4f00] font-mono text-[11px] font-bold text-white">
+                  <div className="flex min-w-0 items-start gap-2.5 sm:items-center">
+                    <span className="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[#ff4f00] font-mono text-[11px] font-bold text-white sm:mt-0">
                       {st.stop_number}
                     </span>
                     <div className="min-w-0">
@@ -374,11 +374,11 @@ export default function FieldWorkerPage() {
                       >
                         {st.ticket_code} · {st.ward_name}
                       </Link>
-                      <p className="truncate font-semibold text-white">{st.title}</p>
-                      <p className="truncate text-[10px] text-slate-400">{st.equipment_needed}</p>
+                      <p className="font-semibold leading-snug text-white">{st.title}</p>
+                      <p className="mt-0.5 text-[11px] leading-snug text-slate-300">{st.equipment_needed}</p>
                     </div>
                   </div>
-                  <div className="shrink-0 text-right font-mono text-[11px]">
+                  <div className="flex shrink-0 items-center justify-between gap-3 border-t border-white/10 pt-2 pl-8 font-mono text-[11px] sm:block sm:border-t-0 sm:pt-0 sm:pl-0 sm:text-right">
                     <p className="text-white">
                       +{st.leg_distance_km} km ({st.leg_drive_minutes}m)
                     </p>

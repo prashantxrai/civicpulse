@@ -63,7 +63,7 @@ export function EscrowNoticeModal({
       aria-modal="true"
       aria-label="Official Escrow Hold Notice"
     >
-      <div className="vg-panel-strong relative max-h-[90vh] w-full max-w-2xl overflow-y-auto border-rose-500/35 p-6 sm:p-8 print:max-h-none print:border-slate-300 print:bg-white print:text-slate-950">
+      <div className="vg-panel-strong relative max-h-[90vh] w-full max-w-2xl overflow-y-auto border-rose-500/35 p-4 sm:p-8 print:max-h-none print:border-slate-300 print:bg-white print:text-slate-950">
         <button
           type="button"
           onClick={onClose}
@@ -73,15 +73,15 @@ export function EscrowNoticeModal({
           <X className="h-4 w-4" />
         </button>
 
-        <div className="flex items-start gap-3 border-b border-slate-900/10 pb-4 print:border-slate-300">
+        <div className="flex items-start gap-3 border-b border-slate-900/10 pb-4 pr-12 print:border-slate-300">
           <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-rose-100 text-rose-600">
             <ShieldAlert className="h-5 w-5" />
           </div>
-          <div>
-            <p className="font-mono text-[10px] font-semibold uppercase tracking-[0.18em] text-rose-600">
+          <div className="min-w-0">
+            <p className="break-words font-mono text-[10px] font-semibold uppercase tracking-[0.16em] text-rose-600">
               Official Escrow Freeze Order · {noticeId}
             </p>
-            <h3 className="mt-1 font-display text-xl font-bold text-slate-900">
+            <h3 className="mt-1 break-words font-display text-lg font-bold text-slate-900 sm:text-xl">
               {contractor.contractor_name}
             </h3>
             <p className="mt-0.5 text-xs text-slate-600">
@@ -149,13 +149,21 @@ export function EscrowNoticeModal({
           post-repair Vision AI delta and citizen closure confirmation.
         </p>
 
-        <div className="mt-6 flex flex-wrap items-center justify-end gap-2.5 print:hidden">
-          <button type="button" onClick={handleDownloadBrief} className="vg-btn-glass text-xs">
-            <Download className="h-3.5 w-3.5" />
+        <div className="mt-6 flex flex-col-reverse gap-2 sm:flex-row sm:flex-wrap sm:items-center sm:justify-end sm:gap-2.5 print:hidden">
+          <button
+            type="button"
+            onClick={handleDownloadBrief}
+            className="vg-btn-glass w-full justify-center whitespace-normal text-center text-xs sm:w-auto"
+          >
+            <Download className="h-3.5 w-3.5 shrink-0" />
             Download Official Notice (.txt)
           </button>
-          <button type="button" onClick={() => window.print()} className="vg-btn-primary text-xs">
-            <Printer className="h-3.5 w-3.5" />
+          <button
+            type="button"
+            onClick={() => window.print()}
+            className="vg-btn-primary w-full justify-center whitespace-normal text-center text-xs sm:w-auto"
+          >
+            <Printer className="h-3.5 w-3.5 shrink-0" />
             Print / Save as PDF
           </button>
         </div>

@@ -70,6 +70,7 @@ export default function ContractorPortalPage() {
   const [evidenceNote, setEvidenceNote] = useState('');
   const [submitting, setSubmitting] = useState(false);
   const [banner, setBanner] = useState<string | null>(null);
+  const [loaded, setLoaded] = useState(false);
 
   const loadPortal = useCallback(async () => {
     const query =
@@ -87,6 +88,7 @@ export default function ContractorPortalPage() {
     if (!selectedTicketId && res.work_orders[0]) {
       setSelectedTicketId(res.work_orders[0].id);
     }
+    setLoaded(true);
   }, [selectedVendor, selectedTicketId]);
 
   useEffect(() => {
@@ -160,7 +162,7 @@ export default function ContractorPortalPage() {
   ).length;
 
   return (
-    <div className="mx-auto max-w-[1440px] space-y-6 px-4 pt-24 pb-24 sm:px-6 md:pb-12">
+    <div className="mx-auto max-w-[1440px] space-y-6 px-4 pt-24 pb-28 sm:px-6 md:pb-12">
       <div className="flex flex-col justify-between gap-4 border-b border-slate-900/10 pb-5 lg:flex-row lg:items-end">
         <div>
           <span className="font-mono text-[10px] font-semibold uppercase tracking-[0.2em] text-[#ff4f00]">
@@ -201,34 +203,38 @@ export default function ContractorPortalPage() {
       )}
 
       {/* KPI Strip (#08 Botanical Spruce & OLED) */}
-      <section className="spruce-deck grid grid-cols-2 gap-3 p-4 lg:grid-cols-4">
-        <div className="oled-screen p-4">
-          <p className="text-xs text-slate-400">Audited work-order book</p>
-          <p className="mt-1.5 font-mono text-2xl font-bold text-white">
-            ₹{totalBook.toLocaleString('en-IN')}
+      <section className="spruce-deck grid grid-cols-2 gap-3 p-3.5 sm:p-4 lg:grid-cols-4">
+        <div className="oled-screen min-w-0 p-3.5 sm:p-4">
+          <p className="text-[11px] text-slate-400 sm:text-xs">Audited work-order book</p>
+          <p className="mt-1.5 font-mono text-[18px] font-bold leading-tight tracking-tight text-white sm:text-2xl">
+            {loaded ? `₹${totalBook.toLocaleString('en-IN')}` : '—'}
           </p>
-          <p className="mt-0.5 text-[11px] text-slate-400">{workOrders.length} tracked municipal jobs</p>
+          <p className="mt-0.5 text-[11px] text-slate-400">
+            {loaded ? `${workOrders.length} tracked municipal jobs` : 'Loading ledger…'}
+          </p>
         </div>
-        <div className="oled-screen p-4">
-          <p className="text-xs text-slate-400">Frozen warranty escrow</p>
-          <p className="mt-1.5 font-mono text-2xl font-bold text-[#ff6b2b]">
-            ₹{totalFrozen.toLocaleString('en-IN')}
+        <div className="oled-screen min-w-0 p-3.5 sm:p-4">
+          <p className="text-[11px] text-slate-400 sm:text-xs">Frozen warranty escrow</p>
+          <p className="mt-1.5 font-mono text-[18px] font-bold leading-tight tracking-tight text-[#ff6b2b] sm:text-2xl">
+            {loaded ? `₹${totalFrozen.toLocaleString('en-IN')}` : '—'}
           </p>
           <p className="mt-0.5 text-[11px] text-slate-400">Auto-locked on &lt;= 45m repeat failure</p>
         </div>
-        <div className="oled-screen p-4">
-          <p className="text-xs text-slate-400">Active 180-day warranty clocks</p>
-          <p className="mt-1.5 font-mono text-2xl font-bold text-emerald-400">
-            {activeWarranties}
+        <div className="oled-screen min-w-0 p-3.5 sm:p-4">
+          <p className="text-[11px] text-slate-400 sm:text-xs">Active 180-day warranty clocks</p>
+          <p className="mt-1.5 font-mono text-[18px] font-bold leading-tight tracking-tight text-emerald-400 sm:text-2xl">
+            {loaded ? activeWarranties : '—'}
           </p>
           <p className="mt-0.5 text-[11px] text-slate-400">Geo-fenced post-verification lock</p>
         </div>
-        <div className="oled-screen p-4">
-          <p className="text-xs text-slate-400">Open escrow disputes</p>
-          <p className="mt-1.5 font-mono text-2xl font-bold text-[#22d3ee]">
-            {disputes.filter((d) => d.status === 'pending_review').length}
+        <div className="oled-screen min-w-0 p-3.5 sm:p-4">
+          <p className="text-[11px] text-slate-400 sm:text-xs">Open escrow disputes</p>
+          <p className="mt-1.5 font-mono text-[18px] font-bold leading-tight tracking-tight text-[#22d3ee] sm:text-2xl">
+            {loaded ? disputes.filter((d) => d.status === 'pending_review').length : '—'}
           </p>
-          <p className="mt-0.5 text-[11px] text-slate-400">{disputes.length} total filings logged</p>
+          <p className="mt-0.5 text-[11px] text-slate-400">
+            {loaded ? `${disputes.length} total filings logged` : 'Checking docket…'}
+          </p>
         </div>
       </section>
 
@@ -280,50 +286,105 @@ export default function ContractorPortalPage() {
         ))}
       </section>
 
-      {/* Work Orders & Warranty Clocks Table */}
+      {/* Work Orders & Warranty Clocks */}
       <section className="vg-panel overflow-hidden">
-        <div className="flex items-center justify-between border-b border-slate-900/10 px-6 py-4">
+        <div className="flex items-center justify-between border-b border-slate-900/10 px-4 py-4 sm:px-6">
           <h2 className="text-base font-bold text-slate-900">
             Work orders &amp; 180-day warranty countdowns
           </h2>
           <span className="font-mono text-xs text-slate-500">{workOrders.length} work orders</span>
         </div>
-        <div className="overflow-x-auto">
+
+        {/* Mobile Stacked Cards (Zero horizontal table scrolling on 390px) */}
+        <div className="divide-y divide-slate-900/10 md:hidden">
+          {workOrders.map((wo) => (
+            <div key={wo.id} className="space-y-3 p-4 text-xs">
+              <div className="flex items-start justify-between gap-2">
+                <div className="min-w-0">
+                  <Link
+                    href={`/reports/${wo.id}`}
+                    className="font-mono font-bold text-[#ff4f00] hover:underline"
+                  >
+                    {wo.ticket_code}
+                  </Link>
+                  <p className="mt-0.5 font-semibold text-slate-900">{wo.title}</p>
+                  <p className="mt-0.5 text-[11px] text-slate-600">
+                    {wo.contractor_name} · {wo.city} · {wo.ward_name}
+                  </p>
+                </div>
+                <div className="shrink-0 text-right font-mono">
+                  <span className={wo.warranty_breach ? 'font-bold text-rose-600' : 'font-semibold text-slate-900'}>
+                    ₹{wo.repair_cost_inr.toLocaleString('en-IN')}
+                  </span>
+                  <p className="text-[10px] text-slate-500">{wo.escrow_status.replace(/_/g, ' ')}</p>
+                </div>
+              </div>
+
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                {wo.warranty_breach ? (
+                  <span className="inline-flex items-center gap-1 rounded-full bg-rose-100 px-2.5 py-0.5 font-mono text-[11px] font-semibold text-rose-700">
+                    <ShieldAlert className="h-3 w-3" />
+                    BREACHED ({wo.warranty_parent_code || '45m lock'})
+                  </span>
+                ) : wo.warranty_days_remaining != null ? (
+                  <span className="inline-flex items-center gap-1 rounded-full bg-emerald-100 px-2.5 py-0.5 font-mono text-[11px] font-semibold text-emerald-800">
+                    <Clock className="h-3 w-3" />
+                    {wo.warranty_days_remaining}d left / {wo.warranty_days}d
+                  </span>
+                ) : (
+                  <span className="text-slate-500">Starts on verification</span>
+                )}
+                <button
+                  type="button"
+                  onClick={() => {
+                    setSelectedTicketId(wo.id);
+                    document.getElementById('dispute-form')?.scrollIntoView({ behavior: 'smooth' });
+                  }}
+                  className="vg-btn-glass min-h-8 px-3 text-[11px]"
+                >
+                  Contest / Note
+                </button>
+              </div>
+            </div>
+          ))}
+        </div>
+
+        <div className="hidden overflow-x-auto md:block">
           <table className="w-full text-left text-xs">
             <thead className="border-b border-slate-900/10 bg-slate-50/70 text-slate-500">
               <tr>
-                <th className="px-5 py-3 font-semibold">Work Order</th>
-                <th className="px-5 py-3 font-semibold">Contractor</th>
-                <th className="px-5 py-3 font-semibold">City / Ward</th>
-                <th className="px-5 py-3 font-semibold">Status</th>
-                <th className="px-5 py-3 font-semibold">Warranty Clock</th>
-                <th className="px-5 py-3 text-right font-semibold">Escrow / Value</th>
-                <th className="px-5 py-3 text-right font-semibold">Dispute</th>
+                <th className="px-3 py-3 font-semibold lg:px-5">Work Order</th>
+                <th className="px-3 py-3 font-semibold lg:px-5">Contractor</th>
+                <th className="hidden px-3 py-3 font-semibold xl:table-cell lg:px-5">City / Ward</th>
+                <th className="hidden px-3 py-3 font-semibold lg:table-cell lg:px-5">Status</th>
+                <th className="px-3 py-3 font-semibold lg:px-5">Warranty Clock</th>
+                <th className="px-3 py-3 text-right font-semibold lg:px-5">Escrow / Value</th>
+                <th className="px-3 py-3 text-right font-semibold lg:px-5">Dispute</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-900/8">
               {workOrders.map((wo) => (
                 <tr key={wo.id} className="hover:bg-slate-50">
-                  <td className="px-5 py-3.5">
+                  <td className="px-3 py-3.5 lg:px-5">
                     <Link
                       href={`/reports/${wo.id}`}
                       className="font-mono font-bold text-[#ff4f00] hover:underline"
                     >
                       {wo.ticket_code}
                     </Link>
-                    <p className="mt-0.5 max-w-xs truncate font-semibold text-slate-900">{wo.title}</p>
+                    <p className="mt-0.5 max-w-[180px] truncate font-semibold text-slate-900 lg:max-w-xs">{wo.title}</p>
                     <p className="text-[11px] text-slate-500">
                       {CATEGORY_LABELS[wo.category] || wo.category}
                     </p>
                   </td>
-                  <td className="px-5 py-3.5 font-semibold text-slate-800">{wo.contractor_name}</td>
-                  <td className="px-5 py-3.5 text-slate-600">
+                  <td className="px-3 py-3.5 font-semibold text-slate-800 lg:px-5">{wo.contractor_name}</td>
+                  <td className="hidden px-3 py-3.5 text-slate-600 xl:table-cell lg:px-5">
                     {wo.city} · {wo.ward_name}
                   </td>
-                  <td className="px-5 py-3.5 text-slate-700">
+                  <td className="hidden px-3 py-3.5 text-slate-700 lg:table-cell lg:px-5">
                     {STATUS_LABELS[wo.status] || wo.status}
                   </td>
-                  <td className="px-5 py-3.5">
+                  <td className="px-3 py-3.5 lg:px-5">
                     {wo.warranty_breach ? (
                       <span className="inline-flex items-center gap-1 rounded-full bg-rose-100 px-2.5 py-0.5 font-mono text-[11px] font-semibold text-rose-700">
                         <ShieldAlert className="h-3 w-3" />
@@ -338,7 +399,7 @@ export default function ContractorPortalPage() {
                       <span className="text-slate-500">Starts on verification</span>
                     )}
                   </td>
-                  <td className="px-5 py-3.5 text-right font-mono">
+                  <td className="px-3 py-3.5 text-right font-mono lg:px-5">
                     <span className={wo.warranty_breach ? 'font-bold text-rose-600' : 'font-semibold text-slate-900'}>
                       ₹{wo.repair_cost_inr.toLocaleString('en-IN')}
                     </span>
@@ -346,7 +407,7 @@ export default function ContractorPortalPage() {
                       {wo.escrow_status.replace(/_/g, ' ')}
                     </p>
                   </td>
-                  <td className="px-5 py-3.5 text-right">
+                  <td className="px-3 py-3.5 text-right lg:px-5">
                     <button
                       type="button"
                       onClick={() => {

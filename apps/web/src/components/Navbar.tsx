@@ -56,6 +56,7 @@ export function Navbar() {
   const opsMenuRef = useRef<HTMLDivElement | null>(null);
   const [pushStatus, setPushStatus] = useState<'idle' | 'enabled' | 'unsupported'>('idle');
 
+  const isEmbedRoute = pathname?.startsWith('/embed');
   const isOpsRouteActive = OPERATIONS_NAV_ITEMS.some((item) => pathname === item.href);
 
   useEffect(() => {
@@ -79,6 +80,10 @@ export function Navbar() {
       window.removeEventListener('keydown', onKeyDown);
     };
   }, [opsOpen]);
+
+  if (isEmbedRoute) {
+    return null;
+  }
 
   const handleEnablePush = async () => {
     try {
@@ -111,13 +116,13 @@ export function Navbar() {
   return (
     <>
       {/* Concept 04 Brushed Alloy + Concept 06 Translucent Spatial Glass Header */}
-      <header className="pointer-events-none fixed inset-x-0 top-0 z-50 border-b border-slate-900/10 bg-[#f4f7f6]/86 px-4 py-2.5 backdrop-blur-xl sm:px-8">
-        <div className="pointer-events-auto mx-auto flex max-w-[1440px] items-center justify-between gap-4">
+      <header className="pointer-events-none fixed inset-x-0 top-0 z-50 border-b border-slate-900/10 bg-[#f4f7f6]/88 px-3.5 py-2.5 backdrop-blur-xl sm:px-5 lg:px-8">
+        <div className="pointer-events-auto mx-auto flex max-w-[1440px] items-center justify-between gap-2.5 lg:gap-4">
           {/* Left: Precision Hardware Console Identity + Segmented Mode Keys */}
-          <div className="flex items-center gap-6 lg:gap-10">
+          <div className="flex items-center gap-3 md:gap-4 lg:gap-8">
             <Link
               href="/"
-              className="group flex shrink-0 items-center gap-2.5"
+              className="group flex shrink-0 items-center gap-2 sm:gap-2.5"
             >
               <span className="flex h-8 w-8 items-center justify-center rounded-lg border border-slate-900/15 bg-[#0b2b26] shadow-[0_2px_0_rgba(15,23,42,0.18)]">
                 <span className="h-2.5 w-2.5 rounded-full bg-[#ff4f00] shadow-[0_0_8px_#ff4f00]" />
@@ -130,7 +135,7 @@ export function Navbar() {
 
             <nav
               aria-label="Primary navigation"
-              className="ios-seg-track hidden items-center gap-1 md:flex"
+              className="ios-seg-track hidden items-center gap-0.5 md:flex lg:gap-1"
             >
               {PRIMARY_NAV_ITEMS.map((item) => {
                 const active = pathname === item.href;
@@ -138,7 +143,7 @@ export function Navbar() {
                   <Link
                     key={item.href}
                     href={item.href}
-                    className={`rounded-full px-3.5 py-1.5 text-[13px] font-semibold whitespace-nowrap transition ${
+                    className={`rounded-full px-2.5 py-1.5 text-xs font-semibold whitespace-nowrap transition lg:px-3.5 lg:text-[13px] ${
                       active
                         ? 'ios-seg-active'
                         : 'text-slate-600 hover:text-slate-950'
@@ -156,7 +161,7 @@ export function Navbar() {
                   aria-expanded={opsOpen}
                   aria-haspopup="menu"
                   onClick={() => setOpsOpen((v) => !v)}
-                  className={`inline-flex cursor-pointer items-center gap-1 rounded-full px-3.5 py-1.5 text-[13px] font-semibold whitespace-nowrap transition ${
+                  className={`inline-flex cursor-pointer items-center gap-1 rounded-full px-2.5 py-1.5 text-xs font-semibold whitespace-nowrap transition lg:px-3.5 lg:text-[13px] ${
                     isOpsRouteActive || opsOpen
                       ? 'ios-seg-active'
                       : 'text-slate-600 hover:text-slate-950'
@@ -197,6 +202,20 @@ export function Navbar() {
                         </Link>
                       );
                     })}
+                    <div className="mt-1 border-t border-slate-900/10 px-3 pt-2 pb-1 lg:hidden">
+                      <select
+                        aria-label="Tablet Interface Language"
+                        value={locale}
+                        onChange={(e) => setLocale(e.target.value as LocaleCode)}
+                        className="vg-select min-h-8 py-1 font-mono text-[11px]"
+                      >
+                        {LOCALE_OPTIONS.map((opt) => (
+                          <option key={opt.code} value={opt.code}>
+                            {opt.label} · {opt.native}
+                          </option>
+                        ))}
+                      </select>
+                    </div>
                   </div>
                 )}
               </div>
@@ -204,12 +223,12 @@ export function Navbar() {
           </div>
 
           {/* Right: Language Key + Notifications + Account + Safety-Orange CTA Keycap */}
-          <div className="flex items-center gap-2 sm:gap-2.5">
+          <div className="flex items-center gap-1.5 sm:gap-2">
             <select
               aria-label="Interface Language"
               value={locale}
               onChange={(e) => setLocale(e.target.value as LocaleCode)}
-              className="hidden h-8 cursor-pointer rounded-full border border-slate-900/14 bg-white px-2.5 font-mono text-[11px] font-semibold text-slate-800 shadow-[0_1px_0_rgba(15,23,42,0.08)] outline-none sm:inline-flex"
+              className="hidden h-8 cursor-pointer rounded-full border border-slate-900/14 bg-white px-2.5 font-mono text-[11px] font-semibold text-slate-800 shadow-[0_1px_0_rgba(15,23,42,0.08)] outline-none lg:inline-flex"
             >
               {LOCALE_OPTIONS.map((opt) => (
                 <option key={opt.code} value={opt.code}>
@@ -340,7 +359,7 @@ export function Navbar() {
 
             <Link
               href="/report"
-              className="vg-btn-primary hidden h-9 min-h-9 px-4 text-xs sm:inline-flex"
+              className="vg-btn-primary hidden h-9 min-h-9 px-3.5 text-xs sm:inline-flex lg:px-4"
             >
               {t('nav.startReport', 'Start Report')}
             </Link>
@@ -375,7 +394,7 @@ export function Navbar() {
       {/* Concept 04 + 06: Brushed Aluminum Spatial Bottom Dock (Mobile) */}
       <nav
         aria-label="Mobile navigation"
-        className="vg-pill fixed inset-x-4 bottom-4 z-50 grid grid-cols-5 p-1.5 md:hidden"
+        className="vg-pill fixed inset-x-3 bottom-3 z-50 grid grid-cols-5 p-1.5 md:hidden"
       >
         {MOBILE_NAV_ITEMS.map((item) => {
           const Icon = item.icon;

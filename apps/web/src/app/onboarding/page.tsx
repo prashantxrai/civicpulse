@@ -210,7 +210,7 @@ export default function CityOnboardingAndBillingPage() {
   }));
 
   return (
-    <div className="mx-auto max-w-[1440px] space-y-8 px-4 pt-24 pb-24 sm:px-6 md:pb-12">
+    <div className="mx-auto max-w-[1440px] space-y-8 px-4 pt-24 pb-28 sm:px-6 md:pb-12">
       <div className="border-b border-slate-900/10 pb-5">
         <span className="font-mono text-[10px] font-semibold uppercase tracking-[0.2em] text-teal-800">
           [ B2G Multi-Tenant GovTech SaaS ] Self-Serve ULB Onboarding &amp; Metering
@@ -485,6 +485,10 @@ export default function CityOnboardingAndBillingPage() {
           <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
             {billing.plans.map((p) => {
               const active = selectedPlan === p.id;
+              const effectiveMonthly =
+                billingCycle === 'annual'
+                  ? Math.round(p.price_per_ward_month_inr * 0.85)
+                  : p.price_per_ward_month_inr;
               return (
                 <div
                   key={p.id}
@@ -498,15 +502,32 @@ export default function CityOnboardingAndBillingPage() {
                       : 'hover:border-slate-900/25'
                   }`}
                 >
-                  <div className="flex items-center justify-between">
+                  <div className="flex items-center justify-between gap-2">
                     <h3 className="text-base font-semibold text-slate-900">{p.name}</h3>
-                    {active && <CheckCircle2 className="h-4 w-4 text-[#ff4f00]" />}
+                    <div className="flex items-center gap-1.5">
+                      {billingCycle === 'annual' && (
+                        <span className="rounded-full bg-emerald-100 px-2 py-0.5 font-mono text-[10px] font-bold text-emerald-800">
+                          15% OFF
+                        </span>
+                      )}
+                      {active && <CheckCircle2 className="h-4 w-4 text-[#ff4f00]" />}
+                    </div>
                   </div>
-                  <p className="font-mono text-2xl font-bold text-[#0b2b26]">
-                    ₹{p.price_per_ward_month_inr.toLocaleString('en-IN')}
-                    <span className="text-xs font-normal text-slate-500"> / ward / mo</span>
-                  </p>
+                  <div className="flex flex-wrap items-baseline gap-2">
+                    <p className="font-mono text-2xl font-bold text-[#0b2b26]">
+                      ₹{effectiveMonthly.toLocaleString('en-IN')}
+                      <span className="text-xs font-normal text-slate-500"> / ward / mo</span>
+                    </p>
+                    {billingCycle === 'annual' && (
+                      <span className="font-mono text-xs text-slate-400 line-through">
+                        ₹{p.price_per_ward_month_inr.toLocaleString('en-IN')}
+                      </span>
+                    )}
+                  </div>
                   <p className="font-mono text-[11px] text-slate-600">
+                    {billingCycle === 'annual'
+                      ? `Billed ₹${(effectiveMonthly * 12).toLocaleString('en-IN')}/ward/yr · `
+                      : ''}
                     Min {p.min_wards} wards · {p.included_vision_scans.toLocaleString('en-IN')} Vision AI scans/mo
                   </p>
                   <ul className="space-y-1.5 border-t border-slate-900/10 pt-3 text-xs text-slate-700">
@@ -549,7 +570,7 @@ export default function CityOnboardingAndBillingPage() {
               <button
                 type="button"
                 onClick={handleGenerateOrder}
-                className="vg-btn-primary w-full text-xs"
+                className="vg-btn-primary w-full whitespace-normal text-center text-xs"
               >
                 <Receipt className="h-4 w-4" />
                 Generate Razorpay Order &amp; GST Invoice

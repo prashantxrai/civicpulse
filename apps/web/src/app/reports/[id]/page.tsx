@@ -123,7 +123,7 @@ export default function ReportDetailPage() {
   }
 
   return (
-    <div className="mx-auto max-w-[1320px] space-y-6 px-4 pt-24 pb-24 sm:px-6 md:pb-12">
+    <div className="mx-auto max-w-[1320px] space-y-6 px-4 pt-24 pb-28 sm:px-6 md:pb-12">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <Link href="/" className="vg-btn-glass min-h-9 px-4 text-xs">
           <ArrowLeft className="h-3.5 w-3.5" />

@@ -2,6 +2,7 @@
 
 import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
+import { usePathname } from 'next/navigation';
 import { Code2, ExternalLink, Terminal } from 'lucide-react';
 
 interface HealthMini {
@@ -14,9 +15,12 @@ interface HealthMini {
 }
 
 export function SiteFooter() {
+  const pathname = usePathname();
   const [health, setHealth] = useState<HealthMini | null>(null);
+  const isEmbedRoute = pathname?.startsWith('/embed');
 
   useEffect(() => {
+    if (isEmbedRoute) return;
     let active = true;
     fetch('/api/health', { cache: 'no-store' })
       .then((r) => (r.ok ? r.json() : null))
@@ -27,10 +31,14 @@ export function SiteFooter() {
     return () => {
       active = false;
     };
-  }, []);
+  }, [isEmbedRoute]);
+
+  if (isEmbedRoute) {
+    return null;
+  }
 
   return (
-    <footer className="border-t border-[#10b981]/20 bg-[#0b2b26] px-5 pt-10 pb-24 text-xs text-emerald-100/80 sm:px-8 md:pb-10 print:hidden">
+    <footer className="border-t border-[#10b981]/20 bg-[#0b2b26] px-5 pt-10 pb-28 text-xs text-emerald-100/80 sm:px-8 md:pb-10 print:hidden">
       <div className="mx-auto flex max-w-[1440px] flex-col gap-6 md:flex-row md:items-center md:justify-between">
         {/* Identity & Live Neon Telemetry Strip */}
         <div className="space-y-1.5">

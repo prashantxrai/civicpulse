@@ -49,7 +49,7 @@ export function CivicFlythrough({
   return (
     <section
       aria-label="CivicPulse Spatial Digital Twin Hero"
-      className="mx-auto max-w-[1440px] px-4 pt-24 pb-6 sm:px-6 lg:px-8 lg:pt-28"
+      className="mx-auto max-w-[1440px] px-4 pt-20 pb-6 sm:px-6 lg:px-8 lg:pt-28"
     >
       <div className="grid grid-cols-1 items-center gap-6 lg:grid-cols-12 lg:gap-8">
         {/* LEFT COLUMN: #04 Hardware Controls + #10 Editorial + #08 Spruce Telemetry */}
@@ -179,7 +179,7 @@ export function CivicFlythrough({
           </div>
 
           {/* Interactive Stage */}
-          <div className="relative h-[380px] overflow-hidden rounded-2xl border border-slate-900/10 bg-[#eef3f1] sm:h-[440px]">
+          <div className="relative h-[330px] overflow-hidden rounded-2xl border border-slate-900/10 bg-[#eef3f1] sm:h-[440px]">
             {twinMode === 'twin' ? (
               <>
                 {/* Concept 10 + 08: Daylight Isometric Digital Twin Neighborhood SVG */}
@@ -309,7 +309,7 @@ export function CivicFlythrough({
                 {topUrgent && (
                   <Link
                     href={`/reports/${topUrgent.id}`}
-                    className="vg-panel-strong group absolute top-14 left-4 z-10 max-w-[230px] p-3 transition hover:-translate-y-0.5 hover:border-[#ff4f00]/50 sm:top-20 sm:left-8"
+                    className="vg-panel-strong group absolute top-3 left-3 z-10 max-w-[196px] p-2.5 transition hover:-translate-y-0.5 hover:border-[#ff4f00]/50 sm:top-20 sm:left-8 sm:max-w-[230px] sm:p-3"
                   >
                     <div className="flex items-center justify-between gap-2">
                       <span className="inline-flex items-center gap-1 font-mono text-[10px] font-bold text-[#ff4f00]">
@@ -332,7 +332,7 @@ export function CivicFlythrough({
                 {topResolved && (
                   <Link
                     href={`/reports/${topResolved.id}`}
-                    className="vg-panel-strong group absolute right-4 bottom-16 z-10 max-w-[230px] p-3 transition hover:-translate-y-0.5 hover:border-emerald-500/50 sm:right-8 sm:bottom-20"
+                    className="vg-panel-strong group absolute right-3 bottom-14 z-10 max-w-[196px] p-2.5 transition hover:-translate-y-0.5 hover:border-emerald-500/50 sm:right-8 sm:bottom-20 sm:max-w-[230px] sm:p-3"
                   >
                     <div className="flex items-center justify-between gap-2">
                       <span className="inline-flex items-center gap-1 font-mono text-[10px] font-bold text-emerald-700">
@@ -377,7 +377,7 @@ export function CivicFlythrough({
                 {topUrgent && (
                   <Link
                     href={`/reports/${topUrgent.id}`}
-                    className="spatial-glass absolute top-6 left-4 z-10 max-w-[240px] p-3.5 transition hover:border-[#22d3ee]"
+                    className="spatial-glass absolute top-3 left-3 z-10 max-w-[225px] p-3 transition hover:border-[#22d3ee] sm:top-6 sm:left-4 sm:max-w-[240px] sm:p-3.5"
                   >
                     <div className="flex items-center justify-between gap-2">
                       <span className="font-mono text-[10px] font-bold uppercase text-[#22d3ee]">
@@ -397,7 +397,7 @@ export function CivicFlythrough({
                 )}
 
                 {/* Spatial AR Street Hazard Marker */}
-                <div className="spatial-glass pointer-events-none absolute right-6 bottom-16 z-10 px-3.5 py-2.5 text-xs">
+                <div className="spatial-glass pointer-events-none absolute right-6 bottom-16 z-10 hidden px-3.5 py-2.5 text-xs sm:block">
                   <div className="flex items-center gap-2">
                     <span className="radar-dot h-2 w-2 rounded-full bg-emerald-400" />
                     <span className="font-mono text-[11px] font-semibold text-white">

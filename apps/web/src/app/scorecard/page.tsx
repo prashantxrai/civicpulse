@@ -45,7 +45,7 @@ export default function PublicScorecardPage() {
     .sort((a, b) => b.civicGradeScore - a.civicGradeScore);
 
   return (
-    <div className="mx-auto max-w-[1440px] space-y-8 px-4 pt-24 pb-24 sm:px-6 md:pb-14">
+    <div className="mx-auto max-w-[1440px] space-y-8 px-4 pt-24 pb-28 sm:px-6 md:pb-14">
       <div className="flex flex-col justify-between gap-4 border-b border-slate-900/10 pb-5 lg:flex-row lg:items-end">
         <div>
           <span className="font-mono text-[10px] font-semibold uppercase tracking-[0.2em] text-[#ff4f00]">
@@ -85,27 +85,33 @@ export default function PublicScorecardPage() {
       </div>
 
       {/* Top Botanical Spruce & OLED KPI Bar */}
-      <section className="spruce-deck grid grid-cols-2 gap-4 p-5 lg:grid-cols-4">
-        <div className="oled-screen p-4">
-          <p className="font-mono text-[11px] uppercase text-slate-400">Active Municipal Wards</p>
-          <p className="mt-2 font-mono text-3xl font-bold text-white">{wards.length}</p>
-        </div>
-        <div className="oled-screen p-4">
-          <p className="font-mono text-[11px] uppercase text-slate-400">SLA Compliance</p>
-          <p className="mt-2 font-mono text-3xl font-bold text-emerald-400">
-            {analytics?.roi?.sla_compliance_pct ?? 0}%
+      <section className="spruce-deck grid grid-cols-2 gap-3 p-4 sm:gap-4 sm:p-5 lg:grid-cols-4">
+        <div className="oled-screen min-w-0 p-3.5 sm:p-4">
+          <p className="font-mono text-[10px] uppercase text-slate-400 sm:text-[11px]">Active Municipal Wards</p>
+          <p className="mt-2 font-mono text-[19px] font-bold leading-tight tracking-tight text-white sm:text-2xl lg:text-3xl">
+            {loading && wards.length === 0 ? '—' : wards.length}
           </p>
         </div>
-        <div className="oled-screen p-4">
-          <p className="font-mono text-[11px] uppercase text-slate-400">Duplicate Dispatches Avoided</p>
-          <p className="mt-2 font-mono text-3xl font-bold text-[#22d3ee]">
-            ₹{(analytics?.roi?.truck_rolls_saved_inr ?? 0).toLocaleString('en-IN')}
+        <div className="oled-screen min-w-0 p-3.5 sm:p-4">
+          <p className="font-mono text-[10px] uppercase text-slate-400 sm:text-[11px]">SLA Compliance</p>
+          <p className="mt-2 font-mono text-[19px] font-bold leading-tight tracking-tight text-emerald-400 sm:text-2xl lg:text-3xl">
+            {loading && !analytics ? '—' : `${analytics?.roi?.sla_compliance_pct ?? 0}%`}
           </p>
         </div>
-        <div className="oled-screen p-4">
-          <p className="font-mono text-[11px] uppercase text-slate-400">Warranty Payouts Frozen</p>
-          <p className="mt-2 font-mono text-3xl font-bold text-[#ff6b2b]">
-            ₹{(analytics?.roi?.frozen_payouts_inr ?? 0).toLocaleString('en-IN')}
+        <div className="oled-screen min-w-0 p-3.5 sm:p-4">
+          <p className="font-mono text-[10px] uppercase text-slate-400 sm:text-[11px]">Duplicate Dispatches Avoided</p>
+          <p className="mt-2 font-mono text-[19px] font-bold leading-tight tracking-tight text-[#22d3ee] sm:text-2xl lg:text-3xl">
+            {loading && !analytics
+              ? '—'
+              : `₹${(analytics?.roi?.truck_rolls_saved_inr ?? 0).toLocaleString('en-IN')}`}
+          </p>
+        </div>
+        <div className="oled-screen min-w-0 p-3.5 sm:p-4">
+          <p className="font-mono text-[10px] uppercase text-slate-400 sm:text-[11px]">Warranty Payouts Frozen</p>
+          <p className="mt-2 font-mono text-[19px] font-bold leading-tight tracking-tight text-[#ff6b2b] sm:text-2xl lg:text-3xl">
+            {loading && !analytics
+              ? '—'
+              : `₹${(analytics?.roi?.frozen_payouts_inr ?? 0).toLocaleString('en-IN')}`}
           </p>
         </div>
       </section>

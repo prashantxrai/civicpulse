@@ -73,6 +73,7 @@ h4,
 }
 
 /* Concept 10 & 08: Daylight Porcelain-Sage Drafting Grid Backdrop */
+@layer components {
 .spatial-backdrop {
   position: fixed;
   inset: 0;
@@ -367,6 +368,7 @@ h4,
 .spruce-deck .vg-btn-glass:hover:not(:disabled),
 .oled-screen .vg-btn-glass:hover:not(:disabled) {
   background: rgba(255, 255, 255, 0.18);
+}
 }
 
 /* Before/After 1:1 Lock */
