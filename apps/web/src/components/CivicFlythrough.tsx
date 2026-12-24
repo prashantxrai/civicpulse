@@ -8,11 +8,13 @@ import {
   ArrowUpRight,
   Box,
   CheckCircle2,
+  Compass,
   Droplets,
   Eye,
   MapPin,
   ShieldAlert,
 } from 'lucide-react';
+import { SubsurfaceBlueprintHero } from '@/components/CyanotypeBlueprint';
 import type { AnalyticsPayload, CivicReport } from '@/lib/api';
 import { CITIES, type CityId } from '@/lib/cities';
 
@@ -31,7 +33,7 @@ export function CivicFlythrough({
   wardsCount,
   reports = [],
 }: CivicFlythroughProps) {
-  const [twinMode, setTwinMode] = useState<'twin' | 'ar'>('twin');
+  const [twinMode, setTwinMode] = useState<'twin' | 'ar' | 'cad'>('twin');
 
   const cityCfg = CITIES.find((c) => c.id === activeCity) || CITIES[0];
   const openCount = analytics?.summary?.open_reports ?? 0;
@@ -154,26 +156,36 @@ export function CivicFlythrough({
               </span>
             </div>
 
-            <div className="ios-seg-track flex items-center gap-0.5">
+            <div className="ios-seg-track flex flex-wrap items-center gap-0.5">
               <button
                 type="button"
                 onClick={() => setTwinMode('twin')}
-                className={`inline-flex cursor-pointer items-center gap-1.5 rounded-full px-3 py-1 text-[11px] font-semibold transition ${
+                className={`inline-flex cursor-pointer items-center gap-1 rounded-full px-2.5 py-1 text-[11px] font-semibold transition sm:gap-1.5 sm:px-3 ${
                   twinMode === 'twin' ? 'ios-seg-active' : 'text-slate-600 hover:text-slate-900'
                 }`}
               >
                 <Box className="h-3 w-3 text-[#ff4f00]" />
-                3D Digital Twin
+                3D Twin
               </button>
               <button
                 type="button"
                 onClick={() => setTwinMode('ar')}
-                className={`inline-flex cursor-pointer items-center gap-1.5 rounded-full px-3 py-1 text-[11px] font-semibold transition ${
+                className={`inline-flex cursor-pointer items-center gap-1 rounded-full px-2.5 py-1 text-[11px] font-semibold transition sm:gap-1.5 sm:px-3 ${
                   twinMode === 'ar' ? 'ios-seg-active' : 'text-slate-600 hover:text-slate-900'
                 }`}
               >
                 <Eye className="h-3 w-3 text-[#06b6d4]" />
-                Spatial AR Feed
+                Spatial AR
+              </button>
+              <button
+                type="button"
+                onClick={() => setTwinMode('cad')}
+                className={`inline-flex cursor-pointer items-center gap-1 rounded-full px-2.5 py-1 text-[11px] font-semibold transition sm:gap-1.5 sm:px-3 ${
+                  twinMode === 'cad' ? 'ios-seg-active' : 'text-slate-600 hover:text-slate-900'
+                }`}
+              >
+                <Compass className="h-3 w-3 text-[#0a2e5c]" />
+                CAD Blueprint
               </button>
             </div>
           </div>
@@ -352,6 +364,12 @@ export function CivicFlythrough({
                   </Link>
                 )}
               </>
+            ) : twinMode === 'cad' ? (
+              <SubsurfaceBlueprintHero
+                cityName={cityCfg.name}
+                topUrgent={topUrgent}
+                wardsCount={wardsCount}
+              />
             ) : (
               <>
                 {/* Concept 06: Spatial Street-Level AR Overlay over Urban Corridor */}

@@ -15,6 +15,7 @@ import {
 } from 'lucide-react';
 import { BeforeAfterCompare } from '@/components/BeforeAfterCompare';
 import { CivicMap } from '@/components/CivicMap';
+import { TicketRepairBlueprintCard } from '@/components/CyanotypeBlueprint';
 import { SeverityBadge, StatusBadge } from '@/components/StatusBadge';
 import {
   apiFetch,
@@ -336,6 +337,8 @@ export default function ReportDetailPage() {
             afterUrl={report.after_image_url}
             verification={report.verification_analysis}
           />
+
+          <TicketRepairBlueprintCard report={report} />
 
           {/* AI Material & Bill of Quantities (BoQ) Estimate */}
           {report.boq_estimate && (

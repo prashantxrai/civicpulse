@@ -12,6 +12,7 @@ import {
   Sparkles,
 } from 'lucide-react';
 import { CivicMap } from '@/components/CivicMap';
+import { WardGeoJsonCadPreview } from '@/components/CyanotypeBlueprint';
 import { InvestorRoiSimulator } from '@/components/InvestorRoiSimulator';
 import { apiFetch, type AnalyticsPayload, type WardMetrics } from '@/lib/api';
 import { useAuth } from '@/lib/auth';
@@ -106,6 +107,7 @@ export default function CityOnboardingAndBillingPage() {
   const [billingCycle, setBillingCycle] = useState<'monthly' | 'annual'>('annual');
   const [gstin, setGstin] = useState('36AAAGH0182M1Z9');
   const [quote, setQuote] = useState<CheckoutQuote | null>(null);
+  const [previewMode, setPreviewMode] = useState<'map' | 'cad'>('map');
 
   const loadInitial = useCallback(async () => {
     const [tenRes, billRes, anaRes] = await Promise.all([
@@ -388,27 +390,58 @@ export default function CityOnboardingAndBillingPage() {
         <div className="space-y-5 lg:col-span-6">
           <div className="vg-panel p-5">
             <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-              <h3 className="text-sm font-semibold text-slate-900">
-                White-Label Spatial Polygon Preview
-              </h3>
-              {previewSubdomain && (
-                <span className="rounded-full border border-teal-700/25 bg-teal-50 px-3 py-0.5 font-mono text-xs font-medium text-teal-800">
-                  https://{previewSubdomain}
-                </span>
-              )}
+              <div className="flex flex-wrap items-center gap-2">
+                <h3 className="text-sm font-semibold text-slate-900">
+                  White-Label Spatial Polygon Preview
+                </h3>
+                {previewSubdomain && (
+                  <span className="rounded-full border border-teal-700/25 bg-teal-50 px-3 py-0.5 font-mono text-xs font-medium text-teal-800">
+                    https://{previewSubdomain}
+                  </span>
+                )}
+              </div>
+              <div className="ios-seg-track flex p-0.5">
+                <button
+                  type="button"
+                  onClick={() => setPreviewMode('map')}
+                  className={`cursor-pointer rounded-full px-2.5 py-1 text-[11px] font-semibold transition ${
+                    previewMode === 'map' ? 'ios-seg-active' : 'text-slate-600 hover:text-slate-900'
+                  }`}
+                >
+                  Street Map
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setPreviewMode('cad')}
+                  className={`cursor-pointer rounded-full px-2.5 py-1 text-[11px] font-semibold transition ${
+                    previewMode === 'cad' ? 'ios-seg-active' : 'text-slate-600 hover:text-slate-900'
+                  }`}
+                >
+                  CAD Blueprint
+                </button>
+              </div>
             </div>
-            <CivicMap
-              wards={mapWards}
-              showWards={true}
-              showHotspots={false}
-              center={
-                mapWards[0]
-                  ? [mapWards[0].center_lat, mapWards[0].center_lng]
-                  : [17.434, 78.415]
-              }
-              zoom={12}
-              heightClass="h-64"
-            />
+            {previewMode === 'cad' ? (
+              <WardGeoJsonCadPreview
+                cityName={cityName}
+                municipalBody={municipalBody}
+                slaHours={slaHours}
+                wards={mapWards}
+              />
+            ) : (
+              <CivicMap
+                wards={mapWards}
+                showWards={true}
+                showHotspots={false}
+                center={
+                  mapWards[0]
+                    ? [mapWards[0].center_lat, mapWards[0].center_lng]
+                    : [17.434, 78.415]
+                }
+                zoom={12}
+                heightClass="h-64"
+              />
+            )}
           </div>
 
           <div className="vg-panel p-5">

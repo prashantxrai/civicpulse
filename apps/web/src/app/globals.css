@@ -143,6 +143,23 @@ h4,
   color: #ffffff;
 }
 
+/* Concept 15: Prussian Cyanotype Engineering Blueprint Deck */
+.cyanotype-deck {
+  background:
+    linear-gradient(rgba(232, 243, 255, 0.06) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(232, 243, 255, 0.06) 1px, transparent 1px),
+    linear-gradient(rgba(232, 243, 255, 0.025) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(232, 243, 255, 0.025) 1px, transparent 1px),
+    linear-gradient(155deg, #0b3366 0%, #072247 58%, #041630 100%);
+  background-size: 64px 64px, 64px 64px, 16px 16px, 16px 16px, 100% 100%;
+  border: 1px solid rgba(125, 211, 252, 0.32);
+  box-shadow:
+    0 22px 46px -14px rgba(7, 34, 71, 0.44),
+    inset 0 1px 0 rgba(255, 255, 255, 0.16);
+  border-radius: 22px;
+  color: #e8f3ff;
+}
+
 /* Concept 06: Spatial Translucent Dark AR Glass (for over imagery / street scenes) */
 .spatial-glass,
 .copper-glass {
