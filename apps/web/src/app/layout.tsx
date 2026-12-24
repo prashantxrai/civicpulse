@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from 'next';
 import './globals.css';
+import { CommandPalette } from '@/components/CommandPalette';
 import { Navbar } from '@/components/Navbar';
 import { PwaManager } from '@/components/PwaManager';
 import { ScrollProgressPill } from '@/components/ScrollProgressPill';
@@ -56,6 +57,7 @@ export default function RootLayout({
         <SmoothScroll />
         <PwaManager />
         <AuthProvider>
+          <CommandPalette />
           <Navbar />
           <main>{children}</main>
           <SiteFooter />

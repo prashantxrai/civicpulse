@@ -40,6 +40,7 @@ const SAMPLE_AFTER_BY_CATEGORY: Record<string, string> = {
 export default function FieldWorkerPage() {
   const { user, loginDemo } = useAuth();
   const [reports, setReports] = useState<CivicReport[]>([]);
+  const [loadingTasks, setLoadingTasks] = useState(true);
   const [cityFilter, setCityFilter] = useState<CityId | 'all'>('all');
   const [scope, setScope] = useState<'mine' | 'all'>('all');
   const [notes, setNotes] = useState<Record<string, string>>({});
@@ -55,8 +56,13 @@ export default function FieldWorkerPage() {
   } | null>(null);
 
   const loadTasks = useCallback(async () => {
-    const res = await apiFetch<{ reports: CivicReport[] }>(`/api/reports?city=${cityFilter}`);
-    setReports(res.reports);
+    setLoadingTasks(true);
+    try {
+      const res = await apiFetch<{ reports: CivicReport[] }>(`/api/reports?city=${cityFilter}`);
+      setReports(res.reports);
+    } finally {
+      setLoadingTasks(false);
+    }
   }, [cityFilter]);
 
   useEffect(() => {
@@ -257,7 +263,11 @@ export default function FieldWorkerPage() {
       )}
 
       <div className="space-y-5">
-        {actionable.length === 0 ? (
+        {loadingTasks ? (
+          <div className="vg-panel p-10 text-center text-sm text-slate-400">
+            Syncing multi-city field work orders…
+          </div>
+        ) : actionable.length === 0 ? (
           <div className="vg-panel p-10 text-center">
             <CheckCircle2 className="mx-auto h-7 w-7 text-emerald-400" />
             <p className="mt-3 text-sm font-medium text-white">No pending tasks in this queue.</p>
