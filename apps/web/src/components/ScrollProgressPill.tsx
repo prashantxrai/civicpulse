@@ -9,6 +9,7 @@ export function ScrollProgressPill() {
   const isEmbedRoute = pathname?.startsWith('/embed');
 
   useEffect(() => {
+    if (isEmbedRoute) return;
     let rafId = 0;
     let maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
 
@@ -38,15 +39,13 @@ export function ScrollProgressPill() {
     window.addEventListener('scroll', onScroll, { passive: true });
     window.addEventListener('resize', measure, { passive: true });
 
-    if (isEmbedRoute) return null;
-
-  return () => {
+    return () => {
       if (rafId) cancelAnimationFrame(rafId);
       ro.disconnect();
       window.removeEventListener('scroll', onScroll);
       window.removeEventListener('resize', measure);
     };
-  }, []);
+  }, [isEmbedRoute]);
 
   if (isEmbedRoute) return null;
 
