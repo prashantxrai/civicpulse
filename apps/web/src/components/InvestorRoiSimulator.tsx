@@ -55,7 +55,7 @@ export function InvestorRoiSimulator({ analytics }: { analytics: AnalyticsPayloa
 
   return (
     <section
-      aria-label="Municipal SaaS Investor ROI Simulator"
+      aria-label="Municipal SaaS ROI and Escrow Model"
       className="copper-surface p-6 space-y-5 print:hidden"
     >
       <div className="flex flex-wrap items-start justify-between gap-4 border-b border-[#e8b48a]/16 pb-4">
@@ -65,7 +65,7 @@ export function InvestorRoiSimulator({ analytics }: { analytics: AnalyticsPayloa
             B2G Unit Economics · Live Telemetry Calibrated
           </span>
           <h2 className="mt-1 font-display text-2xl font-bold text-white">
-            Municipal <span className="text-[#e8b48a]">ROI &amp; Escrow</span> Simulator
+            Municipal <span className="text-[#e8b48a]">ROI &amp; Escrow</span> Model
           </h2>
           <p className="mt-0.5 text-xs text-white/65">
             Project annual taxpayer savings when scaling CivicPulse from 16 pilot wards to a full metro corporation.

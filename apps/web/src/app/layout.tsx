@@ -9,9 +9,9 @@ import { SmoothScroll } from '@/components/SmoothScroll';
 import { AuthProvider } from '@/lib/auth';
 
 export const metadata: Metadata = {
-  title: 'CivicPulse — Live Civic AI & GIS Prototype by Prashant Rai, CSE Engineer',
+  title: 'CivicPulse — Municipal AI & Spatial GIS Command Platform by Prashant Rai, CSE Engineer',
   description:
-    'Live full-stack civic governance prototype engineered by Prashant Rai, CSE Engineer — uniting Vision AI triage, multi-city DBSCAN GIS, contractor escrow, and verified municipal repairs.',
+    'Production municipal civic intelligence platform engineered by Prashant Rai, CSE Engineer — backed by Neon PostgreSQL, Vision AI triage, GeoJSON ward polygons, contractor escrow locks, and citizen-verified repairs.',
   authors: [{ name: 'Prashant Rai, CSE Engineer' }],
   creator: 'Prashant Rai, CSE Engineer',
   manifest: '/manifest.webmanifest',

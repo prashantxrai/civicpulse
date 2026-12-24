@@ -28,7 +28,7 @@ function sanitizeCsvCell(val: string | number | boolean | null | undefined): str
 }
 
 export default function AuthorityDashboardPage() {
-  const { user, loginDemo } = useAuth();
+  const { user } = useAuth();
   const [reports, setReports] = useState<CivicReport[]>([]);
   const [workers, setWorkers] = useState<WorkerSummary[]>([]);
   const [wards, setWards] = useState<WardMetrics[]>([]);
@@ -42,10 +42,13 @@ export default function AuthorityDashboardPage() {
   const [escalating, setEscalating] = useState(false);
 
   const handleRunEscalation = async () => {
+    if (user?.role !== 'authority') {
+      setBanner('Authority credentials required. Sign in via /login as a Municipal Commissioner.');
+      return;
+    }
     setEscalating(true);
     setBanner(null);
     try {
-      if (user?.role !== 'authority') await loginDemo('authority');
       const res = await apiFetch<{ warnings_75_pct: number; breached_100_pct: number }>(
         '/api/cron/escalate',
         { method: 'POST' }
@@ -78,14 +81,15 @@ export default function AuthorityDashboardPage() {
   }, [loadAll]);
 
   const handleAssign = async (reportId: string) => {
+    if (user?.role !== 'authority') {
+      setBanner('Authority sign-in required to dispatch field engineers. Open /login to authenticate.');
+      return;
+    }
     const workerId = selectedWorker[reportId] || workers[0]?.id;
     if (!workerId) return;
     setAssigningId(reportId);
     setBanner(null);
     try {
-      if (user?.role !== 'authority') {
-        await loginDemo('authority');
-      }
       const res = await apiFetch<{ report: CivicReport }>(`/api/reports/${reportId}/assign`, {
         method: 'PATCH',
         body: JSON.stringify({
@@ -220,14 +224,10 @@ export default function AuthorityDashboardPage() {
             Print Brief
           </button>
           {user?.role !== 'authority' ? (
-            <button
-              type="button"
-              onClick={() => loginDemo('authority')}
-              className="vg-btn-primary min-h-9 text-xs"
-            >
+            <Link href="/login?next=/dashboard" className="vg-btn-primary min-h-9 text-xs">
               <ShieldCheck className="h-4 w-4" />
-              Switch to authority
-            </button>
+              Authority Sign-In
+            </Link>
           ) : (
             <div className="vg-pill inline-flex items-center gap-2 px-4 py-2 text-xs text-slate-200">
               <ShieldCheck className="h-3.5 w-3.5 text-sky-400" />
@@ -312,7 +312,7 @@ export default function AuthorityDashboardPage() {
         selectedCity={selectedCity}
         ensureAuthority={async () => {
           if (user?.role !== 'authority') {
-            await loginDemo('authority');
+            throw new Error('Authority sign-in required at /login before committing municipal actions.');
           }
         }}
         onTicketCreated={(msg) => {

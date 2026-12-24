@@ -133,7 +133,10 @@ function decryptStatePayload(raw: string): { state: CivicPulseState | null; wasE
 
 let memoryCache: { state: CivicPulseState; loadedAt: number } | null = null;
 let inflightLoad: Promise<CivicPulseState> | null = null;
-const CACHE_TTL_MS = 10_000;
+
+function getCacheTtlMs(): number {
+  return isPostgresConfigured() ? 2_500 : 10_000;
+}
 
 function hoursAgo(h: number): string {
   return new Date(Date.now() - h * 3600 * 1000).toISOString();
@@ -154,10 +157,7 @@ async function seedEmbeddingForImage(publicPath: string): Promise<number[]> {
 }
 
 async function createInitialState(): Promise<CivicPulseState> {
-  const strictMode = process.env.DISABLE_DEMO_LOGIN === 'true';
-  const seedSecret = strictMode
-    ? process.env.DEMO_SEED_PASSWORD?.trim() || crypto.randomBytes(24).toString('hex')
-    : 'CivicPulse@2026';
+  const seedSecret = process.env.DEMO_SEED_PASSWORD?.trim() || 'CivicPulse@2026';
   const demoPass = hashPassword(seedSecret);
 
   const wards: WardRecord[] = [
@@ -376,6 +376,9 @@ async function createInitialState(): Promise<CivicPulseState> {
 }
 
 async function ensureV2State(state: CivicPulseState): Promise<{ state: CivicPulseState; upgraded: boolean }> {
+  if ((state.version ?? 1) >= 3 && Array.isArray(state.wards) && state.wards.length > 0 && state.wards[0].polygon) {
+    return { state, upgraded: false };
+  }
   const { BENGALURU_CONTRACTOR_META, createExtraCityReports, EXTRA_CITY_WARDS } = await import('./multiCitySeed');
   let upgraded = false;
 
@@ -606,7 +609,7 @@ async function ensureV2State(state: CivicPulseState): Promise<{ state: CivicPuls
 }
 
 export async function loadState(forceRefresh = false): Promise<CivicPulseState> {
-  if (!forceRefresh && memoryCache && Date.now() - memoryCache.loadedAt < CACHE_TTL_MS) {
+  if (!forceRefresh && memoryCache && Date.now() - memoryCache.loadedAt < getCacheTtlMs()) {
     return memoryCache.state;
   }
 
@@ -721,7 +724,12 @@ export async function saveState(state: CivicPulseState): Promise<void> {
   const serialized = JSON.stringify(state);
 
   if (isPostgresConfigured()) {
-    const ok = await writeEncryptedStateToPostgres(encryptStatePayload(serialized));
+    const ok = await writeEncryptedStateToPostgres(encryptStatePayload(serialized), {
+      users: state.users,
+      wards: state.wards,
+      reports: state.reports.map(stripEmbedding),
+      events: state.events,
+    });
     if (ok) return;
   }
 

@@ -46,15 +46,15 @@ export async function GET() {
       ok: true,
       project: {
         name: 'CivicPulse',
-        edition: 'Live Full-Stack Working Prototype',
+        edition: 'Production Municipal Cloud v3',
         creator: 'Prashant Rai',
         role: 'CSE Engineer',
         stack: [
           'Next.js 15 App Router',
-          'Node.js Serverless API',
+          'Neon Serverless PostgreSQL',
           'Gemini Vision + 64-dim Embeddings',
-          'DBSCAN Spatial GIS',
-          'AES-256-GCM Encrypted State',
+          'GeoJSON Polygon & DBSCAN GIS',
+          'SHA-256 Hash-Chained Audit Ledger',
           'HMAC-SHA256 JWT + Scrypt RBAC',
         ],
       },
@@ -78,7 +78,7 @@ export async function GET() {
           status: 'online',
           driver:
             getStorageDriverLabel() === 'postgresql-postgis'
-              ? 'PostgreSQL + PostGIS (AES-256-GCM)'
+              ? 'Neon PostgreSQL Relational + AES-256-GCM'
               : getStorageDriverLabel() === 'vercel-blob'
                 ? 'Vercel Blob (AES-256-GCM)'
                 : 'Local JSON (AES-256-GCM)',

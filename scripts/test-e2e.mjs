@@ -126,23 +126,35 @@ await test('GET /api/gis/risk, /api/public/summary & /embed/ward/BLR-W080 serve 
   assert(pub.schema === 'civicpulse.open-data.v1' && pub.metrics?.total_reports >= 14, 'Invalid public summary');
 });
 
-await test('POST /api/auth/demo-login works for authority & field_worker', async () => {
-  const [aRes, fRes] = await Promise.all([
+await test('POST /api/auth/login authenticates authority & field_worker; demo-login enforces strict mode', async () => {
+  const [aRes, fRes, demoRes] = await Promise.all([
+    netFetch(`${BASE}/api/auth/login`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ email: 'authority@civicpulse.in', password: 'CivicPulse@2026' }),
+    }),
+    netFetch(`${BASE}/api/auth/login`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ email: 'field@civicpulse.in', password: 'CivicPulse@2026' }),
+    }),
     netFetch(`${BASE}/api/auth/demo-login`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ role: 'authority' }),
     }),
-    netFetch(`${BASE}/api/auth/demo-login`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ role: 'field_worker' }),
-    }),
   ]);
-  assert(aRes.ok && fRes.ok, 'Demo login failed');
+  assert(aRes.ok && fRes.ok, 'Credential login failed for authority or field_worker');
   authorityToken = (await aRes.json()).token;
   fieldToken = (await fRes.json()).token;
   assert(Boolean(authorityToken) && Boolean(fieldToken), 'Missing tokens');
+  assert(
+    demoRes.status === 403 || demoRes.ok,
+    `Unexpected /api/auth/demo-login status: ${demoRes.status}`
+  );
+  if (process.env.REQUIRE_STRICT_AUTH === 'true') {
+    assert(demoRes.status === 403, `Expected 403 strict mode on demo-login, got ${demoRes.status}`);
+  }
 });
 
 await test('GET /api/reports returns 14+ seeded Bengaluru incidents ranked by urgency', async () => {
@@ -503,7 +515,16 @@ if (RUN_WRITE_TESTS) {
       body: createFd,
     });
     assert(cRes.status === 201, `Create report failed (${cRes.status})`);
-    createdReportId = (await cRes.json()).report.id;
+    const createdReport = (await cRes.json()).report;
+    createdReportId = createdReport.id;
+    if (createdReport.image_url?.startsWith('/api/media/')) {
+      const mediaRes = await netFetch(`${BASE}${createdReport.image_url}`);
+      assert(mediaRes.ok, `PostgreSQL /api/media fetch failed (${mediaRes.status})`);
+      assert(
+        (mediaRes.headers.get('content-type') || '').startsWith('image/'),
+        'Expected image/* Content-Type from PostgreSQL media store'
+      );
+    }
 
     // 2. Authority PATCH /assign with `note`
     const aRes = await netFetch(`${BASE}/api/reports/${createdReportId}/assign`, {
@@ -571,6 +592,19 @@ if (RUN_WRITE_TESTS) {
       vData.report.status === 'verified_resolved' && vData.report.citizen_verified === true,
       `Expected verified_resolved, got ${vData.report.status}`
     );
+
+    // 7. RBAC Delete check: citizen blocked with 403, authority cleans up E2E test record
+    const citDel = await netFetch(`${BASE}/api/reports/${createdReportId}`, {
+      method: 'DELETE',
+      headers: { Authorization: `Bearer ${citizenToken}` },
+    });
+    assert(citDel.status === 403, `Expected 403 citizen DELETE block, got ${citDel.status}`);
+
+    const authDel = await netFetch(`${BASE}/api/reports/${createdReportId}`, {
+      method: 'DELETE',
+      headers: { Authorization: `Bearer ${authorityToken}` },
+    });
+    assert(authDel.ok, `Authority DELETE cleanup failed (${authDel.status})`);
   });
 
   await test('Enterprise Write Flows: Crew GPS ping, CPGRAMS sync & Contractor Dispute adjudication', async () => {

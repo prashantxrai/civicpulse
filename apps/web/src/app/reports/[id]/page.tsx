@@ -2,7 +2,7 @@
 
 import React, { useCallback, useEffect, useState } from 'react';
 import Link from 'next/link';
-import { useParams } from 'next/navigation';
+import { useParams, useRouter } from 'next/navigation';
 import {
   ArrowLeft,
   Calculator,
@@ -11,6 +11,7 @@ import {
   RotateCcw,
   ShieldCheck,
   ThumbsUp,
+  Trash2,
 } from 'lucide-react';
 import { BeforeAfterCompare } from '@/components/BeforeAfterCompare';
 import { CivicMap } from '@/components/CivicMap';
@@ -26,7 +27,8 @@ import { useAuth } from '@/lib/auth';
 
 export default function ReportDetailPage() {
   const params = useParams<{ id: string }>();
-  const { user, loginDemo } = useAuth();
+  const router = useRouter();
+  const { user } = useAuth();
   const [report, setReport] = useState<CivicReport | null>(null);
   const [events, setEvents] = useState<ReportEvent[]>([]);
   const [loading, setLoading] = useState(true);
@@ -55,7 +57,10 @@ export default function ReportDetailPage() {
 
   const handleUpvote = async () => {
     if (!report) return;
-    if (!user) await loginDemo('citizen');
+    if (!user) {
+      setError('Please sign in at /login to confirm or upvote civic tickets.');
+      return;
+    }
     const res = await apiFetch<{ report: CivicReport }>(`/api/reports/${report.id}/upvote`, {
       method: 'POST',
     });
@@ -65,14 +70,14 @@ export default function ReportDetailPage() {
 
   const handleCitizenVerify = async (approved: boolean) => {
     if (!report) return;
+    if (!user) {
+      setError('Please sign in with the reporter or authority account at /login to verify closure.');
+      return;
+    }
     setSubmittingVerify(true);
     setMessage(null);
     setError(null);
     try {
-      // Seamless handoff if testing right after field-worker proof upload
-      if (!user || (user.id !== report.reporter_id && user.role !== 'authority')) {
-        await loginDemo('citizen');
-      }
       const res = await apiFetch<{ report: CivicReport }>(`/api/reports/${report.id}/verify`, {
         method: 'POST',
         body: JSON.stringify({
@@ -136,6 +141,23 @@ export default function ReportDetailPage() {
             <ThumbsUp className="h-3.5 w-3.5 text-sky-400" />
             Upvote (<span className="font-mono">{report.upvotes}</span>)
           </button>
+          {user?.role === 'authority' && (
+            <button
+              type="button"
+              onClick={async () => {
+                try {
+                  await apiFetch(`/api/reports/${report.id}`, { method: 'DELETE' });
+                  router.push('/dashboard');
+                } catch (err) {
+                  setError(err instanceof Error ? err.message : 'Unable to delete record');
+                }
+              }}
+              className="vg-btn-glass min-h-9 border-rose-400/35 px-3.5 text-xs text-rose-300 hover:bg-rose-500/15"
+            >
+              <Trash2 className="h-3.5 w-3.5" />
+              Delete Record
+            </button>
+          )}
         </div>
       </div>
 

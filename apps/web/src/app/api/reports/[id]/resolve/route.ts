@@ -5,6 +5,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { verifyResolutionImages } from '@/lib/server/ai';
 import { extractBearerToken, verifyToken } from '@/lib/server/auth';
 import { inspectPhotoForensics } from '@/lib/server/forensics';
+import { readMediaFromPostgres } from '@/lib/server/pgStore';
 import {
   MAX_UPLOAD_BYTES,
   saveUploadedPhoto,
@@ -23,6 +24,11 @@ const ALLOWED_BEFORE_IMAGE_HOSTS = ['.public.blob.vercel-storage.com'];
 async function loadBeforeImageBuffer(imageUrl: string | null): Promise<Buffer | null> {
   if (!imageUrl) return null;
   try {
+    if (imageUrl.startsWith('/api/media/')) {
+      const mediaId = imageUrl.slice('/api/media/'.length).trim();
+      const rec = await readMediaFromPostgres(mediaId);
+      return rec?.data ?? null;
+    }
     if (imageUrl.startsWith('https://')) {
       const parsed = new URL(imageUrl);
       const host = parsed.hostname.toLowerCase();

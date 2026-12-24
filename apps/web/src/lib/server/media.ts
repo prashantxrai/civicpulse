@@ -2,6 +2,7 @@ import fs from 'node:fs/promises';
 import path from 'node:path';
 import crypto from 'node:crypto';
 import { put } from '@vercel/blob';
+import { isPostgresConfigured, saveMediaToPostgres } from './pgStore';
 
 export const MAX_UPLOAD_BYTES = 4_200_000; // Stay safely under Vercel Serverless 4.5 MB request cap
 
@@ -65,7 +66,15 @@ export async function saveUploadedPhoto(
 ): Promise<string> {
   const buffer = prevalidatedBuffer || Buffer.from(await file.arrayBuffer());
   const detected = validateImageBuffer(buffer);
-  const safeName = `${prefix}-${Date.now()}-${crypto.randomBytes(4).toString('hex')}.${detected.ext}`;
+  const safePrefix = prefix.replace(/[^a-zA-Z0-9_-]/g, '').slice(0, 16) || 'photo';
+  const safeName = `img-${safePrefix}-${Date.now()}-${crypto.randomBytes(4).toString('hex')}.${detected.ext}`;
+
+  if (isPostgresConfigured()) {
+    const storedInPg = await saveMediaToPostgres(safeName, detected.mime, buffer);
+    if (storedInPg) {
+      return `/api/media/${safeName}`;
+    }
+  }
 
   if (process.env.BLOB_READ_WRITE_TOKEN) {
     try {

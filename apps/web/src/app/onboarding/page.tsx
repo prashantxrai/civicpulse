@@ -81,7 +81,7 @@ interface CheckoutQuote {
 }
 
 export default function CityOnboardingAndBillingPage() {
-  const { user, loginDemo } = useAuth();
+  const { user } = useAuth();
   const [tenants, setTenants] = useState<TenantItem[]>([]);
   const [cityName, setCityName] = useState('Hyderabad');
   const [municipalBody, setMunicipalBody] = useState(
@@ -124,7 +124,8 @@ export default function CityOnboardingAndBillingPage() {
     try {
       const parsedGeo = JSON.parse(geojsonText);
       if (commit && user?.role !== 'authority') {
-        await loginDemo('authority');
+        setOnboardStatus('Authority sign-in required at /login to activate a municipal tenant.');
+        return;
       }
       const res = await apiFetch<{
         mode: string;

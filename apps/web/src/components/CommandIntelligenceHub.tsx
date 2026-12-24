@@ -187,6 +187,8 @@ export function CommandIntelligenceHub({
           `Imagery Preview: ${res.corridor?.title} (${res.corridor?.surface_delta_pct}% surface delta in ${res.matched_ward?.name}).`
         );
       }
+    } catch (err) {
+      setSensingResult(err instanceof Error ? err.message : 'Imagery scan failed');
     } finally {
       setSensingBusy(null);
     }
@@ -215,6 +217,8 @@ export function CommandIntelligenceHub({
           `IoT Preview: ${res.sensor?.label} breached threshold at ${res.reading_value} ${res.sensor?.unit}.`
         );
       }
+    } catch (err) {
+      setSensingResult(err instanceof Error ? err.message : 'IoT ingest failed');
     } finally {
       setSensingBusy(null);
     }
@@ -243,6 +247,8 @@ export function CommandIntelligenceHub({
       } else {
         setSensingResult(`Social Geo-NER Preview: ${res.recommended_action}`);
       }
+    } catch (err) {
+      setSensingResult(err instanceof Error ? err.message : 'Social listening intake failed');
     } finally {
       setSensingBusy(null);
     }
@@ -267,6 +273,8 @@ export function CommandIntelligenceHub({
         onTicketCreated(`2G SMS Intake registered ${res.report.ticket_code} in ${res.report.ward_name}.`);
         loadTelemetry();
       }
+    } catch (err) {
+      setSensingResult(err instanceof Error ? err.message : 'SMS webhook intake failed');
     } finally {
       setSensingBusy(null);
     }
@@ -284,6 +292,8 @@ export function CommandIntelligenceHub({
         `CPGRAMS Bridge synchronized ${res.synced_now} ticket(s) (${res.total_synced} total national/state records).`
       );
       loadTelemetry();
+    } catch (err) {
+      onTicketCreated(err instanceof Error ? err.message : 'CPGRAMS synchronization failed');
     } finally {
       setSyncingCpgrams(false);
     }

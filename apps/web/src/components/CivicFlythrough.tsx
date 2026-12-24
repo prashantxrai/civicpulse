@@ -407,10 +407,10 @@ export function CivicFlythrough({
         >
           <div className="mx-auto flex max-w-[1440px] flex-col justify-between gap-6 md:flex-row md:items-end">
             <div className="max-w-2xl">
-              {/* Live Working Prototype & Creator Attribution Pill */}
+              {/* Production Cloud & Creator Attribution Pill */}
               <div className="mb-3 inline-flex flex-wrap items-center gap-2 rounded-full border border-[#e8b48a]/35 bg-[#150b04]/85 px-3.5 py-1 font-mono text-[10px] uppercase tracking-[0.16em] text-[#e8b48a] backdrop-blur-md">
                 <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-[#30d158] shadow-[0_0_8px_#30d158]" />
-                <span>Live Prototype</span>
+                <span>PostgreSQL Cloud Live</span>
                 <span className="text-white/35">·</span>
                 <span className="text-white/95">Prashant Rai, CSE Engineer</span>
               </div>
@@ -475,7 +475,7 @@ export function CivicFlythrough({
                   href="#live-workbench"
                   className="rounded-full border border-[#30d158]/40 bg-[#150b04]/80 px-4 py-3 font-mono text-xs font-medium text-[#30d158] transition hover:border-[#30d158] hover:bg-[#150b04]"
                 >
-                  Live Backend Console
+                  System Telemetry
                 </a>
               </div>
             </div>

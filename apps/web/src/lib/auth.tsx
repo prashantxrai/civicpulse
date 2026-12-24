@@ -66,18 +66,6 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     try {
       const data = await apiFetch<{ user: User }>('/api/auth/me');
       setUser(data.user);
-      setLoading(false);
-      return;
-    } catch {
-      // No active HttpOnly session cookie yet; auto-enter demo citizen session when enabled
-    }
-
-    try {
-      const res = await apiFetch<{ token: string; user: User }>('/api/auth/demo-login', {
-        method: 'POST',
-        body: JSON.stringify({ role: 'citizen' }),
-      });
-      setUser(res.user);
     } catch {
       setUser(null);
     } finally {

@@ -12,12 +12,13 @@ import {
   Globe2,
   HardHat,
   LogIn,
+  LogOut,
   Map as MapIcon,
   ShieldCheck,
   User as UserIcon,
   X,
 } from 'lucide-react';
-import { apiFetch, formatRelativeTime, type UserRole } from '@/lib/api';
+import { apiFetch, formatRelativeTime } from '@/lib/api';
 import { useAuth } from '@/lib/auth';
 
 const NAV_ITEMS = [
@@ -32,10 +33,9 @@ const NAV_ITEMS = [
 
 export function Navbar() {
   const pathname = usePathname();
-  const { user, notifications, unreadCount, toast, loginDemo, markAllRead, dismissToast } =
+  const { user, notifications, unreadCount, toast, logout, markAllRead, dismissToast } =
     useAuth();
   const [notifOpen, setNotifOpen] = useState(false);
-  const [switching, setSwitching] = useState<UserRole | null>(null);
   const [pushStatus, setPushStatus] = useState<'idle' | 'enabled' | 'unsupported'>('idle');
 
   const handleEnablePush = async () => {
@@ -63,15 +63,6 @@ export function Navbar() {
       setPushStatus('enabled');
     } catch {
       setPushStatus('unsupported');
-    }
-  };
-
-  const handleRoleSwitch = async (role: UserRole) => {
-    setSwitching(role);
-    try {
-      await loginDemo(role);
-    } finally {
-      setSwitching(null);
     }
   };
 
@@ -114,39 +105,8 @@ export function Navbar() {
             </nav>
           </div>
 
-          {/* Right: Role Switcher + Alerts + Sign In + Apricot Primary Pill */}
+          {/* Right: Alerts + Account Auth + Primary Report Pill */}
           <div className="flex items-center gap-2 sm:gap-3">
-            <div
-              className="hidden items-center rounded-full border border-[#e8b48a]/25 bg-[#150b04]/75 p-0.5 lg:flex"
-              role="group"
-              aria-label="Switch active role"
-            >
-              {(
-                [
-                  { role: 'citizen', label: 'Citizen' },
-                  { role: 'authority', label: 'Authority' },
-                  { role: 'field_worker', label: 'Field' },
-                ] as const
-              ).map(({ role, label }) => {
-                const isCurrent = user?.role === role;
-                return (
-                  <button
-                    key={role}
-                    type="button"
-                    disabled={switching !== null}
-                    onClick={() => handleRoleSwitch(role)}
-                    className={`cursor-pointer rounded-full px-2.5 py-1 text-[11px] font-medium whitespace-nowrap transition ${
-                      isCurrent
-                        ? 'bg-[#e8b48a] font-semibold text-[#2a1406]'
-                        : 'text-white/70 hover:text-white'
-                    }`}
-                  >
-                    {switching === role ? '…' : label}
-                  </button>
-                );
-              })}
-            </div>
-
             {/* Alerts Button */}
             <div className="relative">
               <button
@@ -230,29 +190,42 @@ export function Navbar() {
               )}
             </div>
 
-            {/* Account Link */}
-            <Link
-              href="/login"
-              className="inline-flex h-9 items-center gap-2 rounded-full border border-[#e8b48a]/25 bg-[#150b04]/70 px-3 text-xs font-medium text-white transition hover:border-[#e8b48a]/60"
-            >
-              {user ? (
-                <>
-                  {user.role === 'authority' ? (
-                    <ShieldCheck className="h-3.5 w-3.5 text-[#e8b48a]" />
-                  ) : user.role === 'field_worker' ? (
-                    <HardHat className="h-3.5 w-3.5 text-[#ff9f0a]" />
-                  ) : (
-                    <UserIcon className="h-3.5 w-3.5 text-[#30d158]" />
-                  )}
-                  <span className="hidden max-w-36 truncate sm:inline">{user.name}</span>
-                </>
-              ) : (
-                <>
-                  <LogIn className="h-3.5 w-3.5 text-[#e8b48a]" />
-                  <span>Login</span>
-                </>
+            {/* Account Link + Sign Out */}
+            <div className="flex items-center gap-1.5">
+              <Link
+                href="/login"
+                className="inline-flex h-9 items-center gap-2 rounded-full border border-[#e8b48a]/25 bg-[#150b04]/70 px-3 text-xs font-medium text-white transition hover:border-[#e8b48a]/60"
+              >
+                {user ? (
+                  <>
+                    {user.role === 'authority' ? (
+                      <ShieldCheck className="h-3.5 w-3.5 text-[#e8b48a]" />
+                    ) : user.role === 'field_worker' ? (
+                      <HardHat className="h-3.5 w-3.5 text-[#ff9f0a]" />
+                    ) : (
+                      <UserIcon className="h-3.5 w-3.5 text-[#30d158]" />
+                    )}
+                    <span className="hidden max-w-36 truncate sm:inline">{user.name}</span>
+                  </>
+                ) : (
+                  <>
+                    <LogIn className="h-3.5 w-3.5 text-[#e8b48a]" />
+                    <span>Sign in</span>
+                  </>
+                )}
+              </Link>
+              {user && (
+                <button
+                  type="button"
+                  onClick={() => void logout()}
+                  title="Sign out"
+                  aria-label="Sign out"
+                  className="flex h-9 w-9 cursor-pointer items-center justify-center rounded-full border border-white/12 bg-[#150b04]/70 text-white/75 transition hover:border-rose-400/50 hover:text-rose-300"
+                >
+                  <LogOut className="h-3.5 w-3.5" />
+                </button>
               )}
-            </Link>
+            </div>
 
             <Link
               href="/report"

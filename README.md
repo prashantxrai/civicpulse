@@ -6,7 +6,7 @@
 
 AI-Powered Multi-City Civic Intelligence, Spatial Hotspot GIS, Contractor Warranty Accountability & Citizen-Verified Resolution
 
-**Live Working Prototype · Engineered by Prashant Rai, CSE Engineer**
+**Production Municipal Cloud Platform · Backed by Neon PostgreSQL · Engineered by Prashant Rai, CSE Engineer**
 
 [![Live Demo](https://img.shields.io/badge/Live%20Demo-civicpulse--virid--six.vercel.app-0A84FF?style=for-the-badge)](https://civicpulse-virid-six.vercel.app)
 [![Next.js 15](https://img.shields.io/badge/Next.js-15.5-000000?style=for-the-badge&logo=nextdotjs)](https://nextjs.org)
@@ -65,7 +65,7 @@ Across Indian cities, citizens deal with infrastructure failures every day — p
 | Metric | Current Repository State |
 |---|---|
 | **Web UI Pages** (10) | `/`, `/contractors`, `/dashboard`, `/embed/ward/[code]`, `/field`, `/login`, `/onboarding`, `/report`, `/reports/[id]`, `/scorecard` |
-| **Serverless API Endpoints** | `40` Next.js App Router handlers (`/api/*`) |
+| **Serverless API Endpoints** | `41` Next.js App Router handlers (`/api/*`) |
 | **Active City Tenants** | `3` configured tenants — Bengaluru (BBMP), Pune (PMC), Indore (IMC) |
 | **Automated E2E Coverage** | `22` read-only production checks · `25` total full-write & security checks |
 | **Environment Variables** (`.env.example`) | `JWT_SECRET`, `GEMINI_API_KEY`, `NEXT_PUBLIC_VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`, `VAPID_SUBJECT`, `BLOB_READ_WRITE_TOKEN`, `DATABASE_URL`, `WHATSAPP_VERIFY_TOKEN`, `WHATSAPP_APP_SECRET`, `DISABLE_DEMO_LOGIN`, `UPSTASH_REDIS_REST_URL`, `UPSTASH_REDIS_REST_TOKEN`, `TURNSTILE_SECRET_KEY`, `NEXT_PUBLIC_TURNSTILE_SITE_KEY`, `NEXT_PUBLIC_WHATSAPP_NUMBER`, `IOT_WEBHOOK_SECRET`, `SMS_WEBHOOK_SECRET`, `RAZORPAY_KEY_ID` |
@@ -78,9 +78,9 @@ Across Indian cities, citizens deal with infrastructure failures every day — p
 | Layer | Technologies | Location |
 |---|---|---|
 | **Frontend, Motion & PWA** | Next.js 15 (`App Router`), React 19, TypeScript, Tailwind CSS v4, Lenis Smooth Scroll, GPU Transform Flythrough (`CivicFlythrough`), Leaflet + OpenStreetMap, Service Worker + IndexedDB | [`apps/web`](apps/web) |
-| **Serverless API** | Next.js Node.js API Routes (40 endpoints incl. Meta WhatsApp Cloud API webhook), HMAC-SHA256 JWT + `scrypt` RBAC, Web Push (`web-push` VAPID), SSE live notifications | [`apps/web/src/app/api`](apps/web/src/app/api) |
+| **Serverless API** | Next.js Node.js API Routes (41 endpoints incl. Meta WhatsApp Cloud API webhook), HMAC-SHA256 JWT + `scrypt` RBAC, Web Push (`web-push` VAPID), SSE live notifications | [`apps/web/src/app/api`](apps/web/src/app/api) |
 | **Vision AI, GIS & Ledger** | Gemini 3.5 Flash Lite Vision API, Edge CV fallback, 64-dim visual cosine similarity, Haversine & DBSCAN clustering, contractor warranty SLA ledger | [`apps/web/src/lib/server`](apps/web/src/lib/server) |
-| **Storage & Database** | Managed **PostgreSQL + PostGIS** adapter (`DATABASE_URL`) or Vercel Blob CDN / Local JSON with **AES-256-GCM** encrypted state snapshots (`v2`), plus standalone Express/FastAPI services | [`db/postgres-postgis.sql`](db/postgres-postgis.sql), [`apps/api`](apps/api), [`services/ai`](services/ai) |
+| **Storage & Database** | Live **Neon Serverless PostgreSQL** (`DATABASE_URL` / `POSTGRES_URL`) with normalized relational SQL tables (`civicpulse_users`, `civicpulse_wards`, `civicpulse_reports`, `civicpulse_events`) + **PostgreSQL Binary Media Storage** (`/api/media/[id]`) and **AES-256-GCM** encrypted state checkpoints | [`apps/web/src/lib/server/pgStore.ts`](apps/web/src/lib/server/pgStore.ts), [`db/postgres-postgis.sql`](db/postgres-postgis.sql) |
 
 ---
 
@@ -117,7 +117,7 @@ docker compose up --build
 
 ---
 
-## Live Demo Accounts (`/login` or 1-Click Role Switcher)
+## Provisioned Municipal Accounts (`/login`)
 
 | Role | Name | Email | Password |
 |---|---|---|---|
@@ -125,7 +125,7 @@ docker compose up --build
 | **Municipal Authority** | Rajesh Kulkarni, IAS | `authority@civicpulse.in` | `CivicPulse@2026` |
 | **Field Engineer** | Vikram Nair (Roads) | `field@civicpulse.in` | `CivicPulse@2026` |
 
-*(Public registration creates Citizen accounts only; set `DISABLE_DEMO_LOGIN=true` in production environments to disable 1-click role switching.)*
+*(Public self-registration via `/login` creates permanent Citizen accounts in Neon PostgreSQL; `DISABLE_DEMO_LOGIN=true` is enabled in production to enforce strict credentialed authentication.)*
 
 ---
 

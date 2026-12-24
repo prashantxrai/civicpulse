@@ -299,15 +299,15 @@ export function LiveBackendWorkbench() {
         <div>
           <div className="inline-flex flex-wrap items-center gap-2 rounded-full border border-[#30d158]/35 bg-[#30d158]/10 px-3 py-1 font-mono text-[10px] uppercase tracking-[0.18em] text-[#30d158]">
             <span className="h-2 w-2 animate-pulse rounded-full bg-[#30d158] shadow-[0_0_8px_#30d158]" />
-            Live Working Prototype · Engineered by Prashant Rai, CSE Engineer
+            Production PostgreSQL Cloud · Engineered by Prashant Rai, CSE Engineer
           </div>
           <h2 className="mt-3 font-display text-3xl font-extrabold uppercase text-white sm:text-4xl">
-            FULL-STACK <span className="text-[#e8b48a]">BACKEND</span> WORKBENCH
+            CLOUD <span className="text-[#e8b48a]">INFRASTRUCTURE</span> &amp; TELEMETRY
           </h2>
           <p className="mt-1.5 max-w-2xl text-sm text-white/70">
-            Every subsystem below is live on real APIs—click any service probe or run the full-stack
-            diagnostic to verify Vision AI, DBSCAN GIS, encrypted cloud storage, RBAC security, and
-            WhatsApp intake working together in real time.
+            Backed by permanent Neon PostgreSQL relational tables and binary media storage—run live
+            service diagnostics across Vision AI, GeoJSON Polygon GIS, SHA-256 audit chains, and
+            RBAC security.
           </p>
         </div>
 
@@ -401,16 +401,16 @@ export function LiveBackendWorkbench() {
           </div>
         </div>
 
-        {/* 3. Encrypted Cloud Store */}
+        {/* 3. PostgreSQL Cloud Database */}
         <div className="copper-surface flex flex-col justify-between gap-4 p-5">
           <div>
             <div className="flex items-center justify-between gap-2">
               <span className="inline-flex items-center gap-2 text-xs font-semibold text-white">
                 <Database className="h-4 w-4 text-[#e8b48a]" />
-                Encrypted State Store
+                PostgreSQL Cloud Database
               </span>
               <span className="rounded-full bg-[#30d158]/15 px-2 py-0.5 font-mono text-[10px] font-semibold text-[#30d158]">
-                AES-256-GCM
+                PERSISTENT SQL
               </span>
             </div>
             <p className="mt-2 font-mono text-xs text-[#e8b48a]">
@@ -544,7 +544,7 @@ export function LiveBackendWorkbench() {
               href="/scorecard"
               className="font-mono text-[11px] font-semibold text-[#e8b48a] hover:underline"
             >
-              Public Scorecard &amp; ROI Simulator →
+              Public Scorecard &amp; ROI Model →
             </Link>
           </div>
         </div>

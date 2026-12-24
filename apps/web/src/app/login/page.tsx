@@ -2,13 +2,12 @@
 
 import React, { useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { HardHat, LogOut, ShieldCheck, User as UserIcon } from 'lucide-react';
-import type { UserRole } from '@/lib/api';
+import { Database, HardHat, LogOut, ShieldCheck, User as UserIcon } from 'lucide-react';
 import { useAuth } from '@/lib/auth';
 
 export default function LoginPage() {
   const router = useRouter();
-  const { user, loginDemo, loginCredentials, registerAccount, logout } = useAuth();
+  const { user, loginCredentials, registerAccount, logout } = useAuth();
   const [mode, setMode] = useState<'login' | 'register'>('login');
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
@@ -23,10 +22,27 @@ export default function LoginPage() {
     try {
       if (mode === 'login') {
         await loginCredentials(email, password);
+        const nextUrl =
+          typeof window !== 'undefined'
+            ? new URLSearchParams(window.location.search).get('next')
+            : null;
+        if (nextUrl && nextUrl.startsWith('/') && !nextUrl.startsWith('//')) {
+          router.push(nextUrl);
+        } else if (email.trim().toLowerCase() === 'authority@civicpulse.in') {
+          router.push('/dashboard');
+        } else if (email.trim().toLowerCase() === 'field@civicpulse.in') {
+          router.push('/field');
+        } else {
+          router.push('/');
+        }
       } else {
         await registerAccount({ name, email, password, role: 'citizen' });
+        const nextUrl =
+          typeof window !== 'undefined'
+            ? new URLSearchParams(window.location.search).get('next')
+            : null;
+        router.push(nextUrl && nextUrl.startsWith('/') && !nextUrl.startsWith('//') ? nextUrl : '/');
       }
-      router.push('/');
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Authentication failed');
     } finally {
@@ -34,36 +50,31 @@ export default function LoginPage() {
     }
   };
 
-  const handleQuickDemo = async (demoRole: UserRole) => {
-    setBusy(true);
-    try {
-      await loginDemo(demoRole);
-      if (demoRole === 'authority') router.push('/dashboard');
-      else if (demoRole === 'field_worker') router.push('/field');
-      else router.push('/');
-    } finally {
-      setBusy(false);
-    }
+  const fillProvisionedAccount = (targetEmail: string) => {
+    setMode('login');
+    setEmail(targetEmail);
+    setPassword('');
+    setError(null);
   };
 
   return (
     <div className="mx-auto max-w-4xl space-y-6 px-4 pt-24 pb-24 sm:px-6 md:pb-12">
       <div className="border-b border-white/10 pb-5">
-        <span className="font-mono text-[10px] uppercase tracking-[0.2em] text-[#64d2ff]">
-          [ Access Control ] Municipal RBAC · Engineered by Prashant Rai, CSE Engineer
+        <span className="font-mono text-[10px] uppercase tracking-[0.2em] text-[#e8b48a]">
+          [ Municipal Identity &amp; RBAC ] Neon PostgreSQL Auth · Prashant Rai, CSE Engineer
         </span>
         <h1 className="mt-1.5 font-display text-3xl font-semibold text-white sm:text-4xl">
           Sign in to <em className="font-serif-accent">CivicPulse</em>
         </h1>
         <p className="mt-1 text-sm text-slate-400">
-          Switch instantly between demo municipal roles or authenticate with JWT credentials.
+          Authenticate with your permanent PostgreSQL account or register as a verified citizen reporter.
         </p>
       </div>
 
       {user && (
         <div className="vg-panel-strong flex flex-wrap items-center justify-between gap-3 border-emerald-400/30 p-4">
           <div className="text-sm text-slate-200">
-            Signed in as <strong className="text-white">{user.name}</strong> ({user.email}) ·{' '}
+            Active session: <strong className="text-white">{user.name}</strong> ({user.email}) ·{' '}
             <span className="text-sky-300">{user.role.replace('_', ' ')}</span>
           </div>
           <button type="button" onClick={logout} className="vg-btn-glass min-h-8 px-3 text-xs">
@@ -74,103 +85,25 @@ export default function LoginPage() {
       )}
 
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
-        <section className="space-y-3 lg:col-span-7">
-          <h2 className="text-sm font-semibold text-slate-300">Demo accounts</h2>
-          <div className="vg-panel divide-y divide-white/10 overflow-hidden">
-            <div className="flex items-center justify-between gap-4 p-5">
-              <div className="flex items-start gap-3">
-                <UserIcon className="mt-0.5 h-4 w-4 text-emerald-400" />
-                <div>
-                  <p className="text-sm font-semibold text-white">Aarav Sharma — Citizen</p>
-                  <p className="mt-0.5 font-mono text-[11px] text-sky-300/80">
-                    citizen@civicpulse.in
-                  </p>
-                  <p className="mt-0.5 text-xs text-slate-400">
-                    Report geo-tagged issues, upvote duplicates, and verify repairs.
-                  </p>
-                </div>
-              </div>
-              <button
-                type="button"
-                disabled={busy}
-                onClick={() => handleQuickDemo('citizen')}
-                className="vg-btn-glass min-h-8 shrink-0 px-3.5 text-xs"
-              >
-                Enter
-              </button>
-            </div>
-
-            <div className="flex items-center justify-between gap-4 p-5">
-              <div className="flex items-start gap-3">
-                <ShieldCheck className="mt-0.5 h-4 w-4 text-sky-400" />
-                <div>
-                  <p className="text-sm font-semibold text-white">
-                    Rajesh Kulkarni, IAS — Authority
-                  </p>
-                  <p className="mt-0.5 font-mono text-[11px] text-sky-300/80">
-                    authority@civicpulse.in
-                  </p>
-                  <p className="mt-0.5 text-xs text-slate-400">
-                    Monitor ward hotspots, assign engineers, and track SLA metrics.
-                  </p>
-                </div>
-              </div>
-              <button
-                type="button"
-                disabled={busy}
-                onClick={() => handleQuickDemo('authority')}
-                className="vg-btn-glass min-h-8 shrink-0 px-3.5 text-xs"
-              >
-                Enter
-              </button>
-            </div>
-
-            <div className="flex items-center justify-between gap-4 p-5">
-              <div className="flex items-start gap-3">
-                <HardHat className="mt-0.5 h-4 w-4 text-amber-400" />
-                <div>
-                  <p className="text-sm font-semibold text-white">
-                    Vikram Nair (Roads) — Field engineer
-                  </p>
-                  <p className="mt-0.5 font-mono text-[11px] text-sky-300/80">
-                    field@civicpulse.in
-                  </p>
-                  <p className="mt-0.5 text-xs text-slate-400">
-                    Open assigned GPS jobs and upload verified after-repair photos.
-                  </p>
-                </div>
-              </div>
-              <button
-                type="button"
-                disabled={busy}
-                onClick={() => handleQuickDemo('field_worker')}
-                className="vg-btn-glass min-h-8 shrink-0 px-3.5 text-xs"
-              >
-                Enter
-              </button>
-            </div>
-          </div>
-        </section>
-
-        <section className="vg-panel-strong p-6 lg:col-span-5">
+        <section className="vg-panel-strong p-6 lg:col-span-7">
           <div className="mb-5 grid grid-cols-2 rounded-full border border-white/10 bg-white/4 p-1">
             <button
               type="button"
               onClick={() => setMode('login')}
-              className={`cursor-pointer rounded-full py-1.5 text-xs font-semibold transition ${
-                mode === 'login' ? 'bg-white text-slate-950' : 'text-slate-400 hover:text-white'
+              className={`cursor-pointer rounded-full py-2 text-xs font-semibold transition ${
+                mode === 'login' ? 'bg-[#e8b48a] text-[#2a1406]' : 'text-slate-300 hover:text-white'
               }`}
             >
-              Sign in
+              Sign in with Email
             </button>
             <button
               type="button"
               onClick={() => setMode('register')}
-              className={`cursor-pointer rounded-full py-1.5 text-xs font-semibold transition ${
-                mode === 'register' ? 'bg-white text-slate-950' : 'text-slate-400 hover:text-white'
+              className={`cursor-pointer rounded-full py-2 text-xs font-semibold transition ${
+                mode === 'register' ? 'bg-[#e8b48a] text-[#2a1406]' : 'text-slate-300 hover:text-white'
               }`}
             >
-              Register
+              Create Citizen Account
             </button>
           </div>
 
@@ -189,20 +122,20 @@ export default function LoginPage() {
                   required
                   value={name}
                   onChange={(e) => setName(e.target.value)}
-                  placeholder="Priya Sharma"
+                  placeholder="Enter your full name"
                   className="vg-input mt-1"
                 />
               </div>
             )}
 
             <div>
-              <label className="block text-xs font-medium text-slate-300">Email</label>
+              <label className="block text-xs font-medium text-slate-300">Email address</label>
               <input
                 type="email"
                 required
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
-                placeholder="citizen@civicpulse.in"
+                placeholder="you@domain.com"
                 className="vg-input mt-1"
               />
             </div>
@@ -215,25 +148,82 @@ export default function LoginPage() {
                 minLength={6}
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
-                placeholder="••••••••"
+                placeholder="Minimum 6 characters"
                 className="vg-input mt-1"
               />
             </div>
 
             {mode === 'register' && (
               <p className="rounded-xl border border-white/10 bg-white/[0.03] px-3 py-2 text-[11px] text-slate-400">
-                New accounts are registered as <span className="text-emerald-300">Citizen</span>.
-                Municipal authority &amp; field engineer credentials are provisioned centrally.
+                Your account is stored permanently in Neon PostgreSQL with <code className="font-mono">scrypt</code> password hashing and <code className="font-mono">HttpOnly</code> session cookies.
               </p>
             )}
 
             <button type="submit" disabled={busy} className="vg-btn-primary min-h-11 w-full">
-              {busy ? 'Authenticating…' : mode === 'login' ? 'Sign in' : 'Create citizen account'}
+              {busy ? 'Authenticating…' : mode === 'login' ? 'Sign in' : 'Create permanent account'}
             </button>
           </form>
+        </section>
 
-          <p className="mt-4 text-xs text-slate-400">
-            Demo password: <code className="font-mono text-slate-200">CivicPulse@2026</code>
+        <section className="space-y-3 lg:col-span-5">
+          <div className="flex items-center gap-2 text-xs font-semibold text-slate-300">
+            <Database className="h-3.5 w-3.5 text-emerald-400" />
+            Provisioned Municipal Directory (PostgreSQL)
+          </div>
+          <div className="vg-panel divide-y divide-white/10 overflow-hidden">
+            <div className="flex items-center justify-between gap-3 p-4">
+              <div className="flex items-start gap-2.5">
+                <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-sky-400" />
+                <div>
+                  <p className="text-xs font-semibold text-white">Municipal Commissioner (IAS)</p>
+                  <p className="font-mono text-[11px] text-sky-300/85">authority@civicpulse.in</p>
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={() => fillProvisionedAccount('authority@civicpulse.in')}
+                className="vg-btn-glass min-h-8 shrink-0 px-3 text-[11px]"
+              >
+                Use Email
+              </button>
+            </div>
+
+            <div className="flex items-center justify-between gap-3 p-4">
+              <div className="flex items-start gap-2.5">
+                <HardHat className="mt-0.5 h-4 w-4 shrink-0 text-amber-400" />
+                <div>
+                  <p className="text-xs font-semibold text-white">Field Division Engineer</p>
+                  <p className="font-mono text-[11px] text-sky-300/85">field@civicpulse.in</p>
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={() => fillProvisionedAccount('field@civicpulse.in')}
+                className="vg-btn-glass min-h-8 shrink-0 px-3 text-[11px]"
+              >
+                Use Email
+              </button>
+            </div>
+
+            <div className="flex items-center justify-between gap-3 p-4">
+              <div className="flex items-start gap-2.5">
+                <UserIcon className="mt-0.5 h-4 w-4 shrink-0 text-emerald-400" />
+                <div>
+                  <p className="text-xs font-semibold text-white">Verified Citizen Account</p>
+                  <p className="font-mono text-[11px] text-sky-300/85">citizen@civicpulse.in</p>
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={() => fillProvisionedAccount('citizen@civicpulse.in')}
+                className="vg-btn-glass min-h-8 shrink-0 px-3 text-[11px]"
+              >
+                Use Email
+              </button>
+            </div>
+          </div>
+          <p className="text-[11px] text-slate-400">
+            Select any provisioned municipal directory entry to populate credentials, or register a new citizen profile on the left.
           </p>
         </section>
       </div>

@@ -60,7 +60,7 @@ interface DisputeItem {
 }
 
 export default function ContractorPortalPage() {
-  const { user, loginDemo } = useAuth();
+  const { user } = useAuth();
   const [contractors, setContractors] = useState<ContractorSummary[]>([]);
   const [workOrders, setWorkOrders] = useState<WorkOrderItem[]>([]);
   const [disputes, setDisputes] = useState<DisputeItem[]>([]);
@@ -96,10 +96,13 @@ export default function ContractorPortalPage() {
   const handleFileDispute = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!selectedTicketId || reason.trim().length < 8) return;
+    if (!user) {
+      setBanner('Please sign in at /login before filing a contractor escrow dispute.');
+      return;
+    }
     setSubmitting(true);
     setBanner(null);
     try {
-      if (!user) await loginDemo('field_worker');
       const res = await apiFetch<{ dispute: DisputeItem }>('/api/contractors/disputes', {
         method: 'POST',
         body: JSON.stringify({
@@ -123,9 +126,12 @@ export default function ContractorPortalPage() {
   };
 
   const handleAdjudicate = async (disputeId: string, decision: 'upheld_freeze' | 'released') => {
+    if (user?.role !== 'authority') {
+      setBanner('Authority sign-in required at /login to adjudicate contractor escrow disputes.');
+      return;
+    }
     setBanner(null);
     try {
-      if (user?.role !== 'authority') await loginDemo('authority');
       await apiFetch('/api/contractors/disputes', {
         method: 'POST',
         body: JSON.stringify({

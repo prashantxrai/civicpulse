@@ -12,13 +12,11 @@ import {
   Play,
   Radio,
   Route,
-  Sparkles,
   Upload,
 } from 'lucide-react';
 import { CivicMap } from '@/components/CivicMap';
 import { SeverityBadge, StatusBadge } from '@/components/StatusBadge';
 import {
-  API_BASE,
   apiFetch,
   CATEGORY_LABELS,
   formatRelativeTime,
@@ -31,17 +29,6 @@ import {
 import { useAuth } from '@/lib/auth';
 import { CITIES, type CityId } from '@/lib/cities';
 import { compressImageFile } from '@/lib/imageCompress';
-
-const SAMPLE_AFTER_BY_CATEGORY: Record<string, string> = {
-  pothole: '/uploads/seed/pothole_after.png',
-  garbage_dump: '/uploads/seed/garbage_after.png',
-  illegal_dumping: '/uploads/seed/garbage_after.png',
-  water_leakage: '/uploads/seed/water_after.png',
-  drainage_blockage: '/uploads/seed/water_after.png',
-  broken_streetlight: '/uploads/seed/streetlight_after.png',
-  open_manhole: '/uploads/seed/manhole_after.png',
-  damaged_infrastructure: '/uploads/seed/pothole_after.png',
-};
 
 interface RoutePlanData {
   stops: Array<{
@@ -66,7 +53,7 @@ interface RoutePlanData {
 }
 
 export default function FieldWorkerPage() {
-  const { user, loginDemo } = useAuth();
+  const { user } = useAuth();
   const [reports, setReports] = useState<CivicReport[]>([]);
   const [routePlan, setRoutePlan] = useState<RoutePlanData | null>(null);
   const [crews, setCrews] = useState<CrewLocationPing[]>([]);
@@ -116,7 +103,7 @@ export default function FieldWorkerPage() {
 
   const ensureWorker = async () => {
     if (user?.role !== 'field_worker' && user?.role !== 'authority') {
-      await loginDemo('field_worker');
+      throw new Error('Field Engineer or Authority sign-in required. Please sign in at /login.');
     }
   };
 
@@ -168,20 +155,6 @@ export default function FieldWorkerPage() {
     } finally {
       setBusyId(null);
     }
-  };
-
-  const attachSampleAfterPhoto = async (report: CivicReport) => {
-    const seedPath = SAMPLE_AFTER_BY_CATEGORY[report.category] || '/uploads/seed/pothole_after.png';
-    const resp = await fetch(`${API_BASE}${seedPath}`);
-    const blob = await resp.blob();
-    const file = new File([blob], `after_${report.ticket_code}.png`, { type: 'image/png' });
-    setFiles((prev) => ({ ...prev, [report.id]: file }));
-    setNotes((prev) => ({
-      ...prev,
-      [report.id]:
-        prev[report.id] ||
-        'Site repaired, surface cleared and inspected as per municipal standards.',
-    }));
   };
 
   const handleUploadResolution = async (report: CivicReport) => {
@@ -277,15 +250,11 @@ export default function FieldWorkerPage() {
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
-          {user?.role !== 'field_worker' && (
-            <button
-              type="button"
-              onClick={() => loginDemo('field_worker')}
-              className="vg-btn-glass text-xs"
-            >
+          {user?.role !== 'field_worker' && user?.role !== 'authority' && (
+            <Link href="/login?next=/field" className="vg-btn-glass text-xs">
               <HardHat className="h-3.5 w-3.5 text-amber-400" />
-              Switch to field worker
-            </button>
+              Field Engineer Sign-In
+            </Link>
           )}
           <div className="flex rounded-full border border-white/10 bg-white/4 p-1">
             <button
@@ -554,15 +523,6 @@ export default function FieldWorkerPage() {
                             className="hidden"
                           />
                         </label>
-
-                        <button
-                          type="button"
-                          onClick={() => attachSampleAfterPhoto(r)}
-                          className="vg-btn-glass min-h-9 px-3 text-xs"
-                        >
-                          <Sparkles className="h-3.5 w-3.5 text-amber-400" />
-                          Sample photo
-                        </button>
 
                         <button
                           type="button"

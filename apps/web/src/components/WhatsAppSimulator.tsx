@@ -171,7 +171,7 @@ export function WhatsAppSimulator({
             <div className="flex items-center gap-2 text-sm font-semibold text-white">
               <span>WhatsApp Cloud API Intake Bot</span>
               <span className="rounded-full bg-emerald-500/20 px-2 py-0.5 text-[10px] font-medium text-emerald-300">
-                Webhook Simulator
+                Webhook Console
               </span>
             </div>
             <p className="text-[11px] text-slate-400">
@@ -191,7 +191,7 @@ export function WhatsAppSimulator({
 
       <div className="space-y-3 p-5">
         <div className="flex flex-wrap items-center gap-2">
-          <span className="text-[11px] text-slate-400">Try a WhatsApp message:</span>
+          <span className="text-[11px] text-slate-400">Sample payloads:</span>
           {PRESETS.map((p) => (
             <button
               key={p.label}

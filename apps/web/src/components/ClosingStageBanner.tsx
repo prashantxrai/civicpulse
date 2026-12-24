@@ -25,7 +25,7 @@ export function ClosingStageBanner() {
 
       <div className="relative z-10 mx-auto flex max-w-[1440px] flex-col items-center px-5 pt-20 pb-28 text-center sm:px-8 md:py-24">
         <span className="font-mono text-[11px] uppercase tracking-[0.2em] text-[#e8b48a]">
-          [ 04 ] Live Working Prototype · Prashant Rai, CSE Engineer
+          [ 04 ] Production Civic Intelligence · Prashant Rai, CSE Engineer
         </span>
         <h2 className="mt-4 max-w-2xl font-display text-3xl font-extrabold uppercase tracking-[-0.025em] text-white sm:text-5xl">
           BUILT FOR CITIZENS.

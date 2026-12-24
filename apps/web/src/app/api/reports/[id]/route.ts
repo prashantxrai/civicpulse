@@ -1,7 +1,8 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { extractBearerToken, verifyToken } from '@/lib/server/auth';
 import { estimateReportBoq } from '@/lib/server/boq';
 import { computeAuditChain, inspectPhotoForensics } from '@/lib/server/forensics';
-import { loadState, stripEmbedding } from '@/lib/server/store';
+import { loadState, saveState, stripEmbedding } from '@/lib/server/store';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -58,4 +59,28 @@ export async function GET(
       chain_root_hash: chain.chain_root_hash,
     },
   });
+}
+
+export async function DELETE(
+  req: NextRequest,
+  context: { params: Promise<{ id: string }> }
+) {
+  const token = extractBearerToken(req);
+  const payload = token ? verifyToken(token) : null;
+  if (!payload || payload.role !== 'authority') {
+    return NextResponse.json({ error: 'Municipal authority access required to delete records' }, { status: 403 });
+  }
+
+  const { id } = await context.params;
+  const state = await loadState(true);
+  const idx = state.reports.findIndex((r) => r.id === id || r.ticket_code === id);
+  if (idx < 0) {
+    return NextResponse.json({ error: 'Report not found' }, { status: 404 });
+  }
+
+  const [removed] = state.reports.splice(idx, 1);
+  state.events = state.events.filter((e) => e.report_id !== removed.id);
+  await saveState(state);
+
+  return NextResponse.json({ deleted: true, id: removed.id, ticket_code: removed.ticket_code });
 }

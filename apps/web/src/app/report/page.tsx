@@ -21,8 +21,7 @@ import { compressImageFile } from '@/lib/imageCompress';
 import { SeverityBadge } from '@/components/StatusBadge';
 import { WhatsAppSimulator } from '@/components/WhatsAppSimulator';
 import {
-  API_BASE,
-  apiFetch,
+   apiFetch,
   CATEGORY_LABELS,
   type AiAnalysis,
   type CivicReport,
@@ -68,41 +67,9 @@ const PRESET_LOCATIONS = [
   },
 ];
 
-const SAMPLE_SCENARIOS = [
-  {
-    label: 'Pothole Crater',
-    seedUrl: '/uploads/seed/pothole_before.png',
-    title: 'Deep crater pothole outside Indiranagar bus bay',
-    description: 'Water-filled asphalt crater causing two-wheelers to skid near school crossing.',
-    lat: 12.9787,
-    lng: 77.6408,
-    address: '100 Feet Road, HAL 2nd Stage, Indiranagar',
-  },
-  {
-    label: 'Overflowing Garbage',
-    seedUrl: '/uploads/seed/garbage_before.png',
-    title: 'Uncollected garbage dump overflowing onto main road',
-    description:
-      'Plastic waste and wet garbage pile spilling across footpath for 3 days with strong odor.',
-    lat: 12.9355,
-    lng: 77.6246,
-    address: '80 Feet Road, 4th Block Koramangala',
-  },
-  {
-    label: 'Open Manhole',
-    seedUrl: '/uploads/seed/manhole_before.png',
-    title: 'Uncovered sewer manhole near pedestrian crosswalk',
-    description:
-      'Broken manhole lid leaving an open pit on the footpath, urgent safety emergency.',
-    lat: 12.9756,
-    lng: 77.6065,
-    address: 'Church Street, Shanthala Nagar, MG Road',
-  },
-];
-
 export default function ReportIssuePage() {
   const router = useRouter();
-  const { user, loginDemo } = useAuth();
+  const { user } = useAuth();
 
   const [title, setTitle] = useState('');
   const [description, setDescription] = useState('');
@@ -172,33 +139,6 @@ export default function ReportIssuePage() {
     runAiAnalysis(file, title, description, coords);
   };
 
-  const loadSampleScenario = async (sample: (typeof SAMPLE_SCENARIOS)[number]) => {
-    setTitle(sample.title);
-    setDescription(sample.description);
-    setCoords({ lat: sample.lat, lng: sample.lng });
-    setAddress(sample.address);
-    setCategory('auto');
-
-    try {
-      const resp = await fetch(`${API_BASE}${sample.seedUrl}`);
-      const blob = await resp.blob();
-      const file = new File([blob], `${sample.label.toLowerCase().replace(/\s+/g, '_')}.png`, {
-        type: 'image/png',
-      });
-      setImageFile(file);
-      setPreviewUrl(URL.createObjectURL(file));
-      await runAiAnalysis(file, sample.title, sample.description, {
-        lat: sample.lat,
-        lng: sample.lng,
-      });
-    } catch {
-      await runAiAnalysis(null, sample.title, sample.description, {
-        lat: sample.lat,
-        lng: sample.lng,
-      });
-    }
-  };
-
   const useBrowserGps = () => {
     if (!navigator.geolocation) {
       setError('Geolocation is not supported by your browser.');
@@ -221,8 +161,11 @@ export default function ReportIssuePage() {
   };
 
   const handleUpvoteDuplicate = async (reportId: string, ticketCode: string) => {
+    if (!user) {
+      setError('Please sign in or create a free citizen account at /login to upvote tickets.');
+      return;
+    }
     try {
-      if (!user) await loginDemo('citizen');
       await apiFetch(`/api/reports/${reportId}/upvote`, { method: 'POST' });
       setMergedSuccess(`Confirmed existing ticket ${ticketCode} (+5 civic score).`);
       setTimeout(() => router.push(`/reports/${reportId}`), 1100);
@@ -235,7 +178,11 @@ export default function ReportIssuePage() {
     e.preventDefault();
     setError(null);
     if (!title.trim() && !description.trim()) {
-      setError('Describe the issue or load a sample scenario first.');
+      setError('Describe the civic issue or attach a photograph first.');
+      return;
+    }
+    if (!user) {
+      setError('Please sign in or create a free citizen account at /login before filing a report.');
       return;
     }
 
@@ -260,7 +207,6 @@ export default function ReportIssuePage() {
         return;
       }
 
-      if (!user) await loginDemo('citizen');
       const form = new FormData();
       if (imageFile) {
         form.append('image', imageFile);
@@ -308,27 +254,16 @@ export default function ReportIssuePage() {
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
-          <span className="text-xs text-slate-400 whitespace-nowrap">Sample:</span>
-          {SAMPLE_SCENARIOS.map((s) => (
-            <button
-              key={s.label}
-              type="button"
-              onClick={() => loadSampleScenario(s)}
-              className="vg-btn-glass min-h-8 px-3 text-xs"
-            >
-              {s.label}
-            </button>
-          ))}
           <button
             type="button"
             onClick={() => setShowWhatsAppBot((v) => !v)}
-            className={`vg-btn-glass min-h-8 px-3 text-xs ${
+            className={`vg-btn-glass min-h-8 px-3.5 text-xs ${
               showWhatsAppBot
                 ? 'border-emerald-400/45 bg-emerald-500/20 text-emerald-200'
                 : 'text-emerald-300'
             }`}
           >
-            WhatsApp Bot
+            WhatsApp Cloud Intake
           </button>
         </div>
       </div>
@@ -552,7 +487,7 @@ export default function ReportIssuePage() {
 
               {!analysis ? (
                 <p className="mt-4 text-xs leading-relaxed text-slate-400">
-                  Upload a photograph or select a sample above to compute category, urgency index,
+                  Attach a street photograph or describe the civic hazard to compute category, urgency index,
                   ward routing, and nearby embedding duplicates.
                 </p>
               ) : (

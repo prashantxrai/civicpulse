@@ -9,16 +9,15 @@ import {
   Camera,
   Globe2,
   HardHat,
+  LogIn,
   Map as MapIcon,
   MessageSquare,
   Search,
   ShieldCheck,
   Terminal,
-  User as UserIcon,
   X,
 } from 'lucide-react';
-import { apiFetch, type CivicReport, type UserRole } from '@/lib/api';
-import { useAuth } from '@/lib/auth';
+import { apiFetch, type CivicReport } from '@/lib/api';
 
 interface PaletteItem {
   id: string;
@@ -31,7 +30,6 @@ interface PaletteItem {
 
 export function CommandPalette() {
   const router = useRouter();
-  const { loginDemo } = useAuth();
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState('');
   const [reports, setReports] = useState<CivicReport[]>([]);
@@ -66,11 +64,6 @@ export function CommandPalette() {
     router.push(href);
   };
 
-  const switchRole = async (role: UserRole) => {
-    setOpen(false);
-    await loginDemo(role).catch(() => undefined);
-  };
-
   const allItems = useMemo<PaletteItem[]>(() => {
     const nav: PaletteItem[] = [
       {
@@ -92,8 +85,8 @@ export function CommandPalette() {
       {
         id: 'nav-wa',
         group: 'Navigate',
-        label: 'WhatsApp Intake Simulator',
-        subtitle: 'Auto-open zero-install Cloud API webhook bot',
+        label: 'WhatsApp Cloud Intake',
+        subtitle: 'Open Meta Cloud API webhook console on /report?wa=1',
         icon: <MessageSquare className="h-4 w-4 text-emerald-400" />,
         action: () => go('/report?wa=1'),
       },
@@ -116,8 +109,8 @@ export function CommandPalette() {
       {
         id: 'nav-scorecard',
         group: 'Navigate',
-        label: 'Public Ward Scorecard & ROI Simulator',
-        subtitle: 'Transparency leaderboard & B2G municipal savings calculator',
+        label: 'Public Ward Scorecard & ROI Model',
+        subtitle: 'Transparency leaderboard & B2G municipal savings model',
         icon: <Award className="h-4 w-4 text-[#e8b48a]" />,
         action: () => go('/scorecard'),
       },
@@ -140,37 +133,18 @@ export function CommandPalette() {
       {
         id: 'nav-workbench',
         group: 'Navigate',
-        label: 'Live Full-Stack Backend Console',
-        subtitle: 'Run live HTTP probes & inspect audit ledger',
+        label: 'Cloud Infrastructure & Telemetry',
+        subtitle: 'Run live HTTP probes across Postgres, AI & audit ledger',
         icon: <Terminal className="h-4 w-4 text-emerald-400" />,
         action: () => go('/#live-workbench'),
       },
-    ];
-
-    const roles: PaletteItem[] = [
       {
-        id: 'role-citizen',
-        group: 'Switch Persona',
-        label: 'Switch to Citizen (Aarav Sharma)',
-        subtitle: 'Report issues, upvote duplicates & verify repairs',
-        icon: <UserIcon className="h-4 w-4 text-emerald-400" />,
-        action: () => void switchRole('citizen'),
-      },
-      {
-        id: 'role-authority',
-        group: 'Switch Persona',
-        label: 'Switch to Authority (Rajesh Kulkarni, IAS)',
-        subtitle: 'Dispatch field crews & enforce contractor escrow holds',
-        icon: <ShieldCheck className="h-4 w-4 text-sky-400" />,
-        action: () => void switchRole('authority'),
-      },
-      {
-        id: 'role-field',
-        group: 'Switch Persona',
-        label: 'Switch to Field Engineer (Vikram Nair)',
-        subtitle: 'Start assigned jobs & upload before/after proof',
-        icon: <HardHat className="h-4 w-4 text-amber-400" />,
-        action: () => void switchRole('field_worker'),
+        id: 'nav-login',
+        group: 'Navigate',
+        label: 'Municipal Sign-In & Registration',
+        subtitle: 'Authenticate or register a permanent PostgreSQL citizen account',
+        icon: <LogIn className="h-4 w-4 text-[#e8b48a]" />,
+        action: () => go('/login'),
       },
     ];
 
@@ -183,7 +157,7 @@ export function CommandPalette() {
       action: () => go(`/reports/${r.id}`),
     }));
 
-    return [...nav, ...roles, ...tickets];
+    return [...nav, ...tickets];
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [reports]);
 

@@ -39,13 +39,19 @@ export function SiteFooter() {
               CIVIC<span className="text-[#e8b48a]">PULSE</span>
             </span>
             <span className="rounded-full border border-[#e8b48a]/35 bg-[#e8b48a]/12 px-2.5 py-0.5 font-mono text-[10px] font-semibold uppercase tracking-wider text-[#e8b48a]">
-              Live Working Prototype
+              Production Cloud
             </span>
             <span className="inline-flex items-center gap-1.5 rounded-full border border-[#30d158]/35 bg-[#30d158]/10 px-2.5 py-0.5 font-mono text-[10px] text-[#30d158]">
               <span className="h-1.5 w-1.5 rounded-full bg-[#30d158]" />
               {health
-                ? `${health.storage === 'vercel-blob' ? 'Vercel Blob' : 'Encrypted Store'} · ${health.reports_count} Live Tickets`
-                : 'Backend Live'}
+                ? `${
+                    health.storage === 'postgresql-postgis'
+                      ? 'Neon PostgreSQL'
+                      : health.storage === 'vercel-blob'
+                        ? 'Vercel Blob'
+                        : 'Encrypted Store'
+                  } · ${health.reports_count} Persisted Records`
+                : 'PostgreSQL Live'}
             </span>
           </div>
           <p className="flex flex-wrap items-center gap-1.5 text-sm font-medium text-white">
@@ -56,9 +62,9 @@ export function SiteFooter() {
             </span>
           </p>
           <p className="font-mono text-[11px] text-white/50">
-            Full-Stack AI + GIS Prototype · Next.js 15 · Node.js API ·{' '}
-            {health?.gemini_vision_enabled ? 'Gemini Vision AI' : 'Edge CV'} · DBSCAN Hotspots ·
-            AES-256-GCM · Web Push
+            Municipal AI + Spatial GIS Platform · Next.js 15 · Neon PostgreSQL ·{' '}
+            {health?.gemini_vision_enabled ? 'Gemini Vision AI' : 'Edge CV'} · GeoJSON Polygons ·
+            SHA-256 RTI Chain · Web Push
           </p>
         </div>
 
