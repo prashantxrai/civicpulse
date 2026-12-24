@@ -52,8 +52,9 @@ jobs:
         working-directory: apps/web
         run: npm run build
 
-      - name: Run 13-test full write-lifecycle & security E2E suite
+      - name: Run unit tests, build & strict 28-test security E2E suite
         run: |
+          npm --prefix apps/web run test:unit
           nohup npm --prefix apps/web run start > /tmp/ci-next.log 2>&1 &
           for i in $(seq 1 30); do
             if curl -sf http://localhost:3000/api/health >/dev/null 2>&1; then break; fi

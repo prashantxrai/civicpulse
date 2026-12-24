@@ -323,6 +323,33 @@ export function LiveBackendWorkbench() {
           </button>
           <button
             type="button"
+            disabled={activeProbe !== null}
+            onClick={async () => {
+              setActiveProbe('telemetry');
+              const t0 = performance.now();
+              try {
+                const res = await fetch('/api/telemetry', { cache: 'no-store' });
+                const data = await res.json();
+                pushLog({
+                  label: 'SQL & Cron Telemetry',
+                  endpoint: 'GET /api/telemetry',
+                  status: res.ok ? 'ok' : 'error',
+                  httpCode: res.status,
+                  latencyMs: Math.round(performance.now() - t0),
+                  summary: res.ok
+                    ? `Rate Limiter: ${data.rate_limit_driver} · Cron: ${data.cron_schedule} · SQL Media Blobs: ${data.postgres?.tables?.media_blobs ?? 0} · Revoked JTI: ${data.postgres?.tables?.revoked_tokens ?? 0}`
+                    : 'Telemetry fetch failed',
+                });
+              } finally {
+                setActiveProbe(null);
+              }
+            }}
+            className="vg-btn-glass min-h-9 px-4 text-xs"
+          >
+            {activeProbe === 'telemetry' ? 'Querying…' : 'SQL Telemetry'}
+          </button>
+          <button
+            type="button"
             disabled={loading}
             onClick={() => loadStatus(true)}
             className="vg-btn-glass min-h-9 px-4 text-xs"

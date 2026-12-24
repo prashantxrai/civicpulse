@@ -3,7 +3,7 @@ import fs from 'node:fs/promises';
 import path from 'node:path';
 import { NextRequest, NextResponse } from 'next/server';
 import { verifyResolutionImages } from '@/lib/server/ai';
-import { extractBearerToken, verifyToken } from '@/lib/server/auth';
+import { extractBearerToken, verifyTokenActive } from '@/lib/server/auth';
 import { inspectPhotoForensics } from '@/lib/server/forensics';
 import { readMediaFromPostgres } from '@/lib/server/pgStore';
 import {
@@ -12,7 +12,7 @@ import {
   UploadValidationError,
   validateImageBuffer,
 } from '@/lib/server/media';
-import { checkRateLimit, getClientIp } from '@/lib/server/rateLimit';
+import { checkRateLimitDistributed, getClientIp } from '@/lib/server/rateLimit';
 import { loadState, pushNotification, saveState, stripEmbedding } from '@/lib/server/store';
 import { sendWhatsAppStatusPush } from '@/lib/server/whatsapp';
 
@@ -56,7 +56,7 @@ export async function POST(
   req: NextRequest,
   context: { params: Promise<{ id: string }> }
 ) {
-  const rl = checkRateLimit({
+  const rl = await checkRateLimitDistributed({
     key: `resolve:${getClientIp(req)}`,
     limit: 15,
     windowMs: 60_000,
@@ -69,7 +69,7 @@ export async function POST(
   }
 
   const token = extractBearerToken(req);
-  const payload = token ? verifyToken(token) : null;
+  const payload = token ? await verifyTokenActive(token) : null;
   if (!payload || (payload.role !== 'field_worker' && payload.role !== 'authority')) {
     return NextResponse.json({ error: 'Field or authority access required' }, { status: 403 });
   }

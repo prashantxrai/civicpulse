@@ -146,6 +146,14 @@ export function CommandPalette() {
         icon: <LogIn className="h-4 w-4 text-[#e8b48a]" />,
         action: () => go('/login'),
       },
+      {
+        id: 'nav-profile',
+        group: 'Navigate',
+        label: 'Profile, Password & 2FA Settings',
+        subtitle: 'Manage TOTP authenticator 2FA, password rotation & ticket history',
+        icon: <ShieldCheck className="h-4 w-4 text-emerald-400" />,
+        action: () => go('/profile'),
+      },
     ];
 
     const tickets: PaletteItem[] = reports.map((r) => ({

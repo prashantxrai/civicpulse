@@ -1,6 +1,7 @@
 import crypto from 'node:crypto';
 import type { NextRequest, NextResponse } from 'next/server';
 import type { User, UserRole } from '@/lib/api';
+import { isPostgresConfigured, isTokenRevokedPg, revokeTokenPg } from './pgStore';
 
 export const SESSION_COOKIE_NAME = 'civicpulse_session';
 const SESSION_TTL_SECONDS = 60 * 60 * 24 * 14;
@@ -18,6 +19,7 @@ export function getJwtSecret(): string {
 
 export interface StoredUser extends User {
   password_hash: string;
+  mfa_secret?: string | null;
 }
 
 export function hashPassword(password: string): string {
@@ -53,8 +55,11 @@ export interface TokenPayload {
   sub: string;
   role: UserRole;
   email: string;
+  jti?: string;
   exp: number;
 }
+
+const revokedJtiMemory = new Map<string, number>();
 
 export function signToken(user: Pick<User, 'id' | 'role' | 'email'>): string {
   const secret = getJwtSecret();
@@ -63,6 +68,7 @@ export function signToken(user: Pick<User, 'id' | 'role' | 'email'>): string {
     sub: user.id,
     role: user.role,
     email: user.email,
+    jti: crypto.randomUUID(),
     exp: Math.floor(Date.now() / 1000) + 60 * 60 * 24 * 14,
   };
   const body = base64UrlEncode(JSON.stringify(payload));
@@ -70,6 +76,46 @@ export function signToken(user: Pick<User, 'id' | 'role' | 'email'>): string {
     crypto.createHmac('sha256', secret).update(`${header}.${body}`).digest()
   );
   return `${header}.${body}.${sig}`;
+}
+
+export function isJtiRevokedInMemory(jti: string): boolean {
+  const expMs = revokedJtiMemory.get(jti);
+  if (!expMs) return false;
+  if (expMs < Date.now()) {
+    revokedJtiMemory.delete(jti);
+    return false;
+  }
+  return true;
+}
+
+export async function revokeJwtToken(token: string | null): Promise<void> {
+  if (!token) return;
+  const payload = verifyToken(token);
+  if (!payload?.jti) return;
+  const expMs = payload.exp * 1000;
+  revokedJtiMemory.set(payload.jti, expMs);
+  if (revokedJtiMemory.size > 4000) {
+    const now = Date.now();
+    for (const [k, v] of revokedJtiMemory.entries()) {
+      if (v < now) revokedJtiMemory.delete(k);
+    }
+  }
+  if (isPostgresConfigured()) {
+    await revokeTokenPg(payload.jti, expMs);
+  }
+}
+
+export async function verifyTokenActive(token: string): Promise<TokenPayload | null> {
+  const payload = verifyToken(token);
+  if (!payload) return null;
+  if (payload.jti) {
+    if (isJtiRevokedInMemory(payload.jti)) return null;
+    if (isPostgresConfigured() && (await isTokenRevokedPg(payload.jti))) {
+      revokedJtiMemory.set(payload.jti, payload.exp * 1000);
+      return null;
+    }
+  }
+  return payload;
 }
 
 export function verifyToken(token: string): TokenPayload | null {
@@ -160,5 +206,7 @@ export function sanitizeUser(user: StoredUser): User {
     department: user.department ?? null,
     ward_id: user.ward_id ?? null,
     civic_score: user.civic_score,
+    email_verified: Boolean(user.email_verified),
+    mfa_enabled: Boolean(user.mfa_enabled),
   };
 }

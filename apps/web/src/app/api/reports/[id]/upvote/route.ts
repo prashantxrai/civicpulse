@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { extractBearerToken, verifyToken } from '@/lib/server/auth';
-import { checkRateLimit, getClientIp } from '@/lib/server/rateLimit';
+import { extractBearerToken, verifyTokenActive } from '@/lib/server/auth';
+import { checkRateLimitDistributed, getClientIp } from '@/lib/server/rateLimit';
 import { loadState, saveState, stripEmbedding } from '@/lib/server/store';
 
 export const runtime = 'nodejs';
@@ -10,7 +10,7 @@ export async function POST(
   req: NextRequest,
   context: { params: Promise<{ id: string }> }
 ) {
-  const rl = checkRateLimit({
+  const rl = await checkRateLimitDistributed({
     key: `upvote:${getClientIp(req)}`,
     limit: 30,
     windowMs: 60_000,
@@ -23,7 +23,7 @@ export async function POST(
   }
 
   const token = extractBearerToken(req);
-  const payload = token ? verifyToken(token) : null;
+  const payload = token ? await verifyTokenActive(token) : null;
   if (!payload) {
     return NextResponse.json({ error: 'Sign in required to upvote' }, { status: 401 });
   }

@@ -102,12 +102,12 @@ export function SiteFooter() {
             <ExternalLink className="h-3 w-3" />
           </a>
           <a
-            href="/api/system/status"
+            href="/api/telemetry"
             target="_blank"
             rel="noreferrer"
             className="inline-flex items-center gap-1 font-mono text-[11px] text-[#e8b48a] transition hover:underline"
           >
-            /api/system/status
+            /api/telemetry
             <ExternalLink className="h-3 w-3" />
           </a>
           <a

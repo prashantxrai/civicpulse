@@ -20,21 +20,23 @@ import {
 } from 'lucide-react';
 import { apiFetch, formatRelativeTime } from '@/lib/api';
 import { useAuth } from '@/lib/auth';
+import { LOCALE_OPTIONS, useI18n, type LocaleCode } from '@/lib/i18n';
 
 const NAV_ITEMS = [
-  { href: '/', label: 'Maps', icon: MapIcon },
-  { href: '/report', label: 'Report', icon: Camera },
-  { href: '/dashboard', label: 'Authority', icon: Building2 },
-  { href: '/field', label: 'Field', icon: HardHat },
-  { href: '/contractors', label: 'Contractors', icon: ShieldCheck },
-  { href: '/onboarding', label: 'City SaaS', icon: Globe2 },
-  { href: '/scorecard', label: 'Scorecard', icon: Award },
+  { href: '/', key: 'nav.maps', label: 'Maps', icon: MapIcon },
+  { href: '/report', key: 'nav.report', label: 'Report', icon: Camera },
+  { href: '/dashboard', key: 'nav.authority', label: 'Authority', icon: Building2 },
+  { href: '/field', key: 'nav.field', label: 'Field', icon: HardHat },
+  { href: '/contractors', key: 'nav.contractors', label: 'Contractors', icon: ShieldCheck },
+  { href: '/onboarding', key: 'nav.saas', label: 'City SaaS', icon: Globe2 },
+  { href: '/scorecard', key: 'nav.scorecard', label: 'Scorecard', icon: Award },
 ];
 
 export function Navbar() {
   const pathname = usePathname();
   const { user, notifications, unreadCount, toast, logout, markAllRead, dismissToast } =
     useAuth();
+  const { locale, setLocale, t } = useI18n();
   const [notifOpen, setNotifOpen] = useState(false);
   const [pushStatus, setPushStatus] = useState<'idle' | 'enabled' | 'unsupported'>('idle');
 
@@ -92,7 +94,7 @@ export function Navbar() {
                       active ? 'text-[#e8b48a]' : 'text-white/80 hover:text-white'
                     }`}
                   >
-                    {item.label}
+                    {t(item.key, item.label)}
                     {active && (
                       <span
                         aria-hidden="true"
@@ -105,8 +107,20 @@ export function Navbar() {
             </nav>
           </div>
 
-          {/* Right: Alerts + Account Auth + Primary Report Pill */}
+          {/* Right: Language Selector + Alerts + Account Profile + Start Report */}
           <div className="flex items-center gap-2 sm:gap-3">
+            <select
+              aria-label="Interface Language"
+              value={locale}
+              onChange={(e) => setLocale(e.target.value as LocaleCode)}
+              className="hidden h-8 cursor-pointer rounded-full border border-[#e8b48a]/25 bg-[#150b04]/75 px-2.5 font-mono text-[11px] font-medium text-[#e8b48a] outline-none sm:inline-flex"
+            >
+              {LOCALE_OPTIONS.map((opt) => (
+                <option key={opt.code} value={opt.code} className="bg-[#150b04] text-white">
+                  {opt.label} · {opt.native}
+                </option>
+              ))}
+            </select>
             {/* Alerts Button */}
             <div className="relative">
               <button
@@ -193,7 +207,7 @@ export function Navbar() {
             {/* Account Link + Sign Out */}
             <div className="flex items-center gap-1.5">
               <Link
-                href="/login"
+                href={user ? '/profile' : '/login'}
                 className="inline-flex h-9 items-center gap-2 rounded-full border border-[#e8b48a]/25 bg-[#150b04]/70 px-3 text-xs font-medium text-white transition hover:border-[#e8b48a]/60"
               >
                 {user ? (
@@ -210,7 +224,7 @@ export function Navbar() {
                 ) : (
                   <>
                     <LogIn className="h-3.5 w-3.5 text-[#e8b48a]" />
-                    <span>Sign in</span>
+                    <span>{t('nav.signIn', 'Sign in')}</span>
                   </>
                 )}
               </Link>
@@ -231,7 +245,7 @@ export function Navbar() {
               href="/report"
               className="hidden h-9 items-center rounded-full bg-[#e8b48a] px-4 text-xs font-semibold text-[#2a1406] shadow-[0_8px_20px_rgba(192,107,53,0.35)] transition hover:brightness-105 sm:inline-flex"
             >
-              Start Report
+              {t('nav.startReport', 'Start Report')}
             </Link>
           </div>
         </div>

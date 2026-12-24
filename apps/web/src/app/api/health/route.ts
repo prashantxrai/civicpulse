@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server';
 import { isGeminiEnabled } from '@/lib/server/ai';
 import { isWebPushEnabled } from '@/lib/server/push';
-import { isDistributedRateLimitEnabled } from '@/lib/server/rateLimit';
+import { getRateLimitDriverLabel } from '@/lib/server/rateLimit';
 import { getStorageDriverLabel, loadState } from '@/lib/server/store';
 
 export const runtime = 'nodejs';
@@ -13,7 +13,7 @@ export async function GET() {
     ok: true,
     service: 'civicpulse-web-api',
     storage: getStorageDriverLabel(),
-    rate_limiter: isDistributedRateLimitEnabled() ? 'upstash-redis' : 'memory',
+    rate_limiter: getRateLimitDriverLabel(),
     gemini_vision_enabled: isGeminiEnabled(),
     web_push_enabled: isWebPushEnabled(),
     reports_count: state.reports.length,

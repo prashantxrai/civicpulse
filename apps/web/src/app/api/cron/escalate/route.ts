@@ -1,6 +1,8 @@
 import crypto from 'node:crypto';
 import { NextRequest, NextResponse } from 'next/server';
-import { extractBearerToken, verifyToken } from '@/lib/server/auth';
+import { extractBearerToken, verifyTokenActive } from '@/lib/server/auth';
+import { dispatchTransactionalEmail } from '@/lib/server/email';
+import { isPostgresConfigured, recordTelemetryPg } from '@/lib/server/pgStore';
 import { loadState, pushNotification, saveState } from '@/lib/server/store';
 
 export const runtime = 'nodejs';
@@ -17,7 +19,7 @@ async function runEscalationSweep(req: NextRequest) {
 
   if (!isCronAuthorized) {
     const token = extractBearerToken(req);
-    const payload = token ? verifyToken(token) : null;
+    const payload = token ? await verifyTokenActive(token) : null;
     if (!payload || payload.role !== 'authority') {
       return NextResponse.json(
         { error: 'Authority session or CRON_SECRET required to trigger SLA escalation' },
@@ -26,6 +28,7 @@ async function runEscalationSweep(req: NextRequest) {
     }
   }
 
+  const startedAt = Date.now();
   const state = await loadState(true);
   const nowMs = Date.now();
   const escalated: Array<{ id: string; ticket_code: string; tier: 'warning_75' | 'breached_100'; ward_name: string }> = [];
@@ -63,6 +66,11 @@ async function runEscalationSweep(req: NextRequest) {
             title: `SLA Breached · ${r.ticket_code}`,
             body: `${r.ward_name} ticket exceeded SLA deadline and was auto-escalated.`,
           });
+          void dispatchTransactionalEmail({
+            to: authUser.email,
+            subject: `[CivicPulse SLA Breach] ${r.ticket_code} (${r.ward_name})`,
+            text: `Critical SLA escalation notice: Ticket ${r.ticket_code} in ${r.ward_name} (${r.city || 'Bengaluru'}) exceeded its response deadline and was auto-escalated.`,
+          });
         }
       }
     } else if (elapsedPct >= 75) {
@@ -70,8 +78,18 @@ async function runEscalationSweep(req: NextRequest) {
     }
   }
 
-  state.events = state.events.slice(0, 400);
+  if (!isPostgresConfigured()) {
+    state.events = state.events.slice(0, 400);
+  }
   await saveState(state);
+
+  void recordTelemetryPg({
+    id: `tel-${crypto.randomUUID().slice(0, 8)}`,
+    route: '/api/cron/escalate',
+    method: req.method,
+    status_code: 200,
+    latency_ms: Math.max(1, Date.now() - startedAt),
+  });
 
   return NextResponse.json({
     ok: true,

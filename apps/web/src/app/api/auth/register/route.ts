@@ -1,6 +1,8 @@
 import crypto from 'node:crypto';
 import { NextRequest, NextResponse } from 'next/server';
 import { attachSessionCookie, hashPassword, sanitizeUser, signToken } from '@/lib/server/auth';
+import { dispatchTransactionalEmail } from '@/lib/server/email';
+import { isPostgresConfigured } from '@/lib/server/pgStore';
 import { checkRateLimitDistributed, getClientIp } from '@/lib/server/rateLimit';
 import { loadState, saveState } from '@/lib/server/store';
 
@@ -50,12 +52,22 @@ export async function POST(req: NextRequest) {
     department: null,
     ward_id: 'ward-01',
     civic_score: 50,
+    email_verified: false,
+    mfa_enabled: false,
     password_hash: hashPassword(password),
   };
 
   state.users.push(newUser);
-  state.users = state.users.slice(-200);
+  if (!isPostgresConfigured()) {
+    state.users = state.users.slice(-200);
+  }
   await saveState(state);
+
+  void dispatchTransactionalEmail({
+    to: newUser.email,
+    subject: 'Welcome to CivicPulse · Account Created',
+    text: `Welcome ${newUser.name}! Your permanent Citizen account is active on CivicPulse.`,
+  });
 
   const token = signToken(newUser);
   const res = NextResponse.json(

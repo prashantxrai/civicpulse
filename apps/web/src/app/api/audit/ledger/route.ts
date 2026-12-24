@@ -23,6 +23,10 @@ export async function GET(req: NextRequest) {
   }
 
   const chain = computeAuditChain(state.events, reportIdFilter);
+  const rawLimit = Number(req.nextUrl.searchParams.get('limit') || 60);
+  const rawOffset = Number(req.nextUrl.searchParams.get('offset') || 0);
+  const limit = Number.isFinite(rawLimit) && rawLimit > 0 ? Math.min(200, Math.floor(rawLimit)) : 60;
+  const offset = Number.isFinite(rawOffset) && rawOffset >= 0 ? Math.floor(rawOffset) : 0;
 
   if (format === 'rti') {
     const dossier = buildRtiDossierText({
@@ -49,6 +53,12 @@ export async function GET(req: NextRequest) {
     genesis_hash: chain.genesis_hash,
     chain_root_hash: chain.chain_root_hash,
     total_events: chain.total_events,
-    events: chain.events.slice(0, 60),
+    pagination: {
+      total: chain.events.length,
+      offset,
+      limit,
+      has_more: offset + limit < chain.events.length,
+    },
+    events: chain.events.slice(offset, offset + limit),
   });
 }

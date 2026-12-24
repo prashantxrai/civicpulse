@@ -11,6 +11,8 @@ export interface User {
   department?: string | null;
   ward_id?: string | null;
   civic_score: number;
+  email_verified?: boolean;
+  mfa_enabled?: boolean;
 }
 
 export interface WorkerSummary {

@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { extractBearerToken, verifyToken } from '@/lib/server/auth';
+import { extractBearerToken, verifyTokenActive } from '@/lib/server/auth';
 import { estimateReportBoq } from '@/lib/server/boq';
 import { computeAuditChain, inspectPhotoForensics } from '@/lib/server/forensics';
 import { loadState, saveState, stripEmbedding } from '@/lib/server/store';
@@ -66,7 +66,7 @@ export async function DELETE(
   context: { params: Promise<{ id: string }> }
 ) {
   const token = extractBearerToken(req);
-  const payload = token ? verifyToken(token) : null;
+  const payload = token ? await verifyTokenActive(token) : null;
   if (!payload || payload.role !== 'authority') {
     return NextResponse.json({ error: 'Municipal authority access required to delete records' }, { status: 403 });
   }

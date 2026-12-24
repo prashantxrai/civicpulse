@@ -1,7 +1,7 @@
 import crypto from 'node:crypto';
 import { NextRequest, NextResponse } from 'next/server';
-import { extractBearerToken, verifyToken } from '@/lib/server/auth';
-import { checkRateLimit, getClientIp } from '@/lib/server/rateLimit';
+import { extractBearerToken, verifyTokenActive } from '@/lib/server/auth';
+import { checkRateLimitDistributed, getClientIp } from '@/lib/server/rateLimit';
 import { loadState, pushNotification, saveState, stripEmbedding } from '@/lib/server/store';
 
 export const runtime = 'nodejs';
@@ -11,7 +11,7 @@ export async function PATCH(
   req: NextRequest,
   context: { params: Promise<{ id: string }> }
 ) {
-  const rl = checkRateLimit({
+  const rl = await checkRateLimitDistributed({
     key: `status:${getClientIp(req)}`,
     limit: 30,
     windowMs: 60_000,
@@ -24,7 +24,7 @@ export async function PATCH(
   }
 
   const token = extractBearerToken(req);
-  const payload = token ? verifyToken(token) : null;
+  const payload = token ? await verifyTokenActive(token) : null;
   if (!payload || (payload.role !== 'field_worker' && payload.role !== 'authority')) {
     return NextResponse.json({ error: 'Field or authority access required' }, { status: 403 });
   }

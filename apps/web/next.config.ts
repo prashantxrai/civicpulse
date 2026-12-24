@@ -2,12 +2,13 @@ import type { NextConfig } from 'next';
 
 const cspPolicy = [
   "default-src 'self'",
-  "script-src 'self' 'unsafe-inline'",
+  "script-src 'self' 'unsafe-inline' https://challenges.cloudflare.com",
   "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
   "font-src 'self' https://fonts.gstatic.com data:",
   "img-src 'self' data: blob: https://tile.openstreetmap.org https://*.tile.openstreetmap.org https://*.public.blob.vercel-storage.com",
   "media-src 'self' blob:",
-  "connect-src 'self' https://tile.openstreetmap.org https://*.tile.openstreetmap.org https://*.public.blob.vercel-storage.com",
+  "frame-src 'self' https://challenges.cloudflare.com",
+  "connect-src 'self' https://tile.openstreetmap.org https://*.tile.openstreetmap.org https://*.public.blob.vercel-storage.com https://challenges.cloudflare.com",
   "worker-src 'self'",
   "manifest-src 'self'",
   "frame-ancestors 'none'",
@@ -22,14 +23,24 @@ const securityHeaders = [
   { key: 'X-Content-Type-Options', value: 'nosniff' },
   { key: 'X-Frame-Options', value: 'DENY' },
   { key: 'Cross-Origin-Opener-Policy', value: 'same-origin' },
+  { key: 'X-DNS-Prefetch-Control', value: 'off' },
+  { key: 'X-Permitted-Cross-Domain-Policies', value: 'none' },
   { key: 'Referrer-Policy', value: 'strict-origin-when-cross-origin' },
-  { key: 'Permissions-Policy', value: 'camera=(self), geolocation=(self), microphone=()' },
+  { key: 'Permissions-Policy', value: 'camera=(self), geolocation=(self), microphone=(self)' },
 ];
 
 const nextConfig: NextConfig = {
   poweredByHeader: false,
   images: {
     unoptimized: true,
+  },
+  async rewrites() {
+    return [
+      {
+        source: '/sitemap.xml',
+        destination: '/api/seo/sitemap',
+      },
+    ];
   },
   async headers() {
     return [

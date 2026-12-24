@@ -17,7 +17,11 @@ interface AuthContextValue {
   unreadCount: number;
   toast: { title: string; body: string } | null;
   loginDemo: (role: UserRole) => Promise<void>;
-  loginCredentials: (email: string, password: string) => Promise<void>;
+  loginCredentials: (
+    email: string,
+    password: string,
+    totpCode?: string
+  ) => Promise<void>;
   registerAccount: (payload: {
     name: string;
     email: string;
@@ -130,14 +134,34 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     setTimeout(() => setToast(null), 3500);
   }, []);
 
-  const loginCredentials = useCallback(async (email: string, password: string) => {
-    const res = await apiFetch<{ token: string; user: User }>('/api/auth/login', {
-      method: 'POST',
-      body: JSON.stringify({ email, password }),
-    });
-    setStoredToken(null);
-    setUser(res.user);
-  }, []);
+  const loginCredentials = useCallback(
+    async (email: string, password: string, totpCode?: string) => {
+      const res = await fetch(`${API_BASE}/api/auth/login`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        credentials: 'same-origin',
+        cache: 'no-store',
+        body: JSON.stringify({
+          email,
+          password,
+          ...(totpCode ? { totp_code: totpCode } : {}),
+        }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        const err = new Error(data.error || `Sign-in failed (${res.status})`) as Error & {
+          mfaRequired?: boolean;
+        };
+        if (data.mfa_required || res.status === 428) {
+          err.mfaRequired = true;
+        }
+        throw err;
+      }
+      setStoredToken(null);
+      setUser(data.user);
+    },
+    []
+  );
 
   const registerAccount = useCallback(
     async (payload: { name: string; email: string; password: string; role: UserRole }) => {

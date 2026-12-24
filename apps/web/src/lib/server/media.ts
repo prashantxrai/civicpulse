@@ -43,6 +43,8 @@ export function detectImageType(buffer: Buffer): { mime: string; ext: string } |
   return null;
 }
 
+const POLYGLOT_PATTERNS = ['<script', '<?php', '<svg', 'javascript:', 'onerror=', 'onload='];
+
 export function validateImageBuffer(buffer: Buffer): { mime: string; ext: string } {
   if (!buffer || buffer.length === 0) {
     throw new UploadValidationError('Uploaded image file is empty.');
@@ -56,6 +58,21 @@ export function validateImageBuffer(buffer: Buffer): { mime: string; ext: string
       'Unsupported or corrupted file. Only valid JPEG, PNG, WebP, or GIF photos are accepted.'
     );
   }
+
+  // Guard against crafted image polyglots embedding script/PHP/SVG payloads in comments or trailing bytes
+  const headText = buffer.subarray(0, Math.min(buffer.length, 4096)).toString('latin1').toLowerCase();
+  const tailText = buffer
+    .subarray(Math.max(0, buffer.length - 4096))
+    .toString('latin1')
+    .toLowerCase();
+  for (const sig of POLYGLOT_PATTERNS) {
+    if (headText.includes(sig) || tailText.includes(sig)) {
+      throw new UploadValidationError(
+        'Security policy blocked embedded active script payload inside image file.'
+      );
+    }
+  }
+
   return detected;
 }
 

@@ -1,7 +1,7 @@
 import crypto from 'node:crypto';
 import { NextRequest, NextResponse } from 'next/server';
-import { extractBearerToken, verifyToken } from '@/lib/server/auth';
-import { checkRateLimit, getClientIp } from '@/lib/server/rateLimit';
+import { extractBearerToken, verifyTokenActive } from '@/lib/server/auth';
+import { checkRateLimitDistributed, getClientIp } from '@/lib/server/rateLimit';
 import { loadState, pushNotification, saveState, stripEmbedding } from '@/lib/server/store';
 import { sendWhatsAppStatusPush } from '@/lib/server/whatsapp';
 
@@ -12,7 +12,7 @@ async function handleAssign(
   req: NextRequest,
   context: { params: Promise<{ id: string }> }
 ) {
-  const rl = checkRateLimit({
+  const rl = await checkRateLimitDistributed({
     key: `assign:${getClientIp(req)}`,
     limit: 30,
     windowMs: 60_000,
@@ -25,7 +25,7 @@ async function handleAssign(
   }
 
   const token = extractBearerToken(req);
-  const payload = token ? verifyToken(token) : null;
+  const payload = token ? await verifyTokenActive(token) : null;
   if (!payload || payload.role !== 'authority') {
     return NextResponse.json({ error: 'Authority permissions required' }, { status: 403 });
   }

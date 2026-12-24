@@ -16,17 +16,19 @@ import {
 } from 'lucide-react';
 import { CivicMap } from '@/components/CivicMap';
 import { enqueueOfflineReport } from '@/components/PwaManager';
+import { TurnstileWidget } from '@/components/TurnstileWidget';
 import { VoiceBatchTools } from '@/components/VoiceBatchTools';
 import { compressImageFile } from '@/lib/imageCompress';
 import { SeverityBadge } from '@/components/StatusBadge';
 import { WhatsAppSimulator } from '@/components/WhatsAppSimulator';
 import {
-   apiFetch,
+  apiFetch,
   CATEGORY_LABELS,
   type AiAnalysis,
   type CivicReport,
 } from '@/lib/api';
 import { useAuth } from '@/lib/auth';
+import { useI18n } from '@/lib/i18n';
 
 const PRESET_LOCATIONS = [
   {
@@ -70,6 +72,7 @@ const PRESET_LOCATIONS = [
 export default function ReportIssuePage() {
   const router = useRouter();
   const { user } = useAuth();
+  const { t } = useI18n();
 
   const [title, setTitle] = useState('');
   const [description, setDescription] = useState('');
@@ -78,6 +81,7 @@ export default function ReportIssuePage() {
   const [coords, setCoords] = useState({ lat: 12.9787, lng: 77.6407 });
   const [imageFile, setImageFile] = useState<File | null>(null);
   const [previewUrl, setPreviewUrl] = useState<string | null>(null);
+  const [turnstileToken, setTurnstileToken] = useState<string>('');
 
   const [analyzing, setAnalyzing] = useState(false);
   const [analysis, setAnalysis] = useState<AiAnalysis | null>(null);
@@ -92,8 +96,32 @@ export default function ReportIssuePage() {
   const [showWhatsAppBot, setShowWhatsAppBot] = useState(false);
 
   useEffect(() => {
-    if (typeof window !== 'undefined' && new URLSearchParams(window.location.search).get('wa') === '1') {
+    if (typeof window === 'undefined') return;
+    if (new URLSearchParams(window.location.search).get('wa') === '1') {
       setShowWhatsAppBot(true);
+    }
+    try {
+      const saved = window.sessionStorage.getItem('civicpulse_report_draft');
+      if (saved) {
+        const draft = JSON.parse(saved) as Partial<{
+          title: string;
+          description: string;
+          category: string;
+          address: string;
+          lat: number;
+          lng: number;
+        }>;
+        if (draft.title) setTitle(draft.title);
+        if (draft.description) setDescription(draft.description);
+        if (draft.category) setCategory(draft.category);
+        if (draft.address) setAddress(draft.address);
+        if (typeof draft.lat === 'number' && typeof draft.lng === 'number') {
+          setCoords({ lat: draft.lat, lng: draft.lng });
+        }
+        window.sessionStorage.removeItem('civicpulse_report_draft');
+      }
+    } catch {
+      // ignore storage errors
     }
   }, []);
 
@@ -110,6 +138,7 @@ export default function ReportIssuePage() {
         form.append('lat', String(c.lat));
         form.append('lng', String(c.lng));
         if (category !== 'auto') form.append('category', category);
+        if (turnstileToken) form.append('cf-turnstile-response', turnstileToken);
 
         const res = await apiFetch<{
           analysis: AiAnalysis;
@@ -126,7 +155,7 @@ export default function ReportIssuePage() {
         setAnalyzing(false);
       }
     },
-    [category]
+    [category, turnstileToken]
   );
 
   const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -182,7 +211,22 @@ export default function ReportIssuePage() {
       return;
     }
     if (!user) {
-      setError('Please sign in or create a free citizen account at /login before filing a report.');
+      try {
+        window.sessionStorage.setItem(
+          'civicpulse_report_draft',
+          JSON.stringify({
+            title: title.trim(),
+            description: description.trim(),
+            category,
+            address: address.trim(),
+            lat: coords.lat,
+            lng: coords.lng,
+          })
+        );
+      } catch {
+        // ignore
+      }
+      router.push('/login?next=/report');
       return;
     }
 
@@ -245,11 +289,13 @@ export default function ReportIssuePage() {
             [ 01 ] Vision Triage Intake
           </span>
           <h1 className="mt-1.5 font-display text-3xl font-semibold text-white sm:text-4xl">
-            Report an <em className="font-serif-accent">issue</em>
+            {t('report.heading', 'Report an issue')}
           </h1>
           <p className="mt-1 text-sm text-slate-400">
-            Attach a photo and drop a pin. Vision triage scores urgency and checks nearby
-            duplicates before filing.
+            {t(
+              'report.subheading',
+              'Attach a photo and drop a pin. Vision triage scores urgency and checks nearby duplicates before filing.'
+            )}
           </p>
         </div>
 
@@ -605,13 +651,15 @@ export default function ReportIssuePage() {
               </section>
             )}
 
+            <TurnstileWidget onToken={setTurnstileToken} />
+
             <button
               type="submit"
               disabled={submitting}
               className="vg-btn-primary min-h-12 w-full"
             >
               <Send className="h-4 w-4" />
-              {submitting ? 'Submitting…' : 'Submit civic report'}
+              {submitting ? 'Submitting…' : t('report.submit', 'Submit civic report')}
             </button>
           </div>
         </aside>

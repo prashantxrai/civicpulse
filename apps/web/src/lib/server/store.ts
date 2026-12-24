@@ -9,6 +9,7 @@ import { buildWardPolygon, type WardRecord } from './gis';
 import {
   isPostgresConfigured,
   readEncryptedStateFromPostgres,
+  withPgTransactionLock,
   writeEncryptedStateToPostgres,
 } from './pgStore';
 import { sendWebPushToSubscriptions, type StoredPushSubscription } from './push';
@@ -133,9 +134,30 @@ function decryptStatePayload(raw: string): { state: CivicPulseState | null; wasE
 
 let memoryCache: { state: CivicPulseState; loadedAt: number } | null = null;
 let inflightLoad: Promise<CivicPulseState> | null = null;
+let localMutex: Promise<unknown> = Promise.resolve();
 
 function getCacheTtlMs(): number {
   return isPostgresConfigured() ? 2_500 : 10_000;
+}
+
+/**
+ * Atomic read-modify-write helper protected by PostgreSQL advisory locks
+ * (or local process mutex when DB is absent) so concurrent requests never clobber updates.
+ */
+export async function mutateState<T>(fn: (state: CivicPulseState) => Promise<T> | T): Promise<T> {
+  const run = async (): Promise<T> => {
+    const execute = async (): Promise<T> => {
+      const state = await loadState(true);
+      const result = await fn(state);
+      await saveState(state);
+      return result;
+    };
+    return isPostgresConfigured() ? withPgTransactionLock(execute) : execute();
+  };
+
+  const next = localMutex.then(run, run);
+  localMutex = next.catch(() => undefined);
+  return next;
 }
 
 function hoursAgo(h: number): string {

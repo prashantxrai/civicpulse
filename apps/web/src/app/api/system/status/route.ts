@@ -3,7 +3,7 @@ import { CITIES } from '@/lib/cities';
 import { isGeminiEnabled } from '@/lib/server/ai';
 import { detectHotspots } from '@/lib/server/gis';
 import { isWebPushEnabled } from '@/lib/server/push';
-import { isDistributedRateLimitEnabled } from '@/lib/server/rateLimit';
+import { getRateLimitDriverLabel, isDistributedRateLimitEnabled } from '@/lib/server/rateLimit';
 import { getStorageDriverLabel, loadState, stripEmbedding } from '@/lib/server/store';
 
 export const runtime = 'nodejs';
@@ -88,9 +88,16 @@ export async function GET() {
         },
         security_rbac: {
           status: 'online',
-          auth: 'HttpOnly Cookie + HS256 JWT + scrypt',
-          headers: `CSP · HSTS · COOP · ${isDistributedRateLimitEnabled() ? 'Redis Rate-Limited' : 'Rate-Limited'}`,
+          auth: 'HttpOnly Cookie + HS256 JWT + JTI Revocation + TOTP 2FA',
+          headers: `CSP · HSTS · COOP · ${
+            getRateLimitDriverLabel() === 'upstash-redis'
+              ? 'Redis Rate-Limited'
+              : getRateLimitDriverLabel() === 'postgresql-distributed'
+                ? 'PostgreSQL Distributed Rate-Limited'
+                : 'Rate-Limited'
+          }`,
           demo_switching: process.env.DISABLE_DEMO_LOGIN !== 'true',
+          strict_distributed_rl: isDistributedRateLimitEnabled(),
         },
         whatsapp_webhook: {
           status: 'online',

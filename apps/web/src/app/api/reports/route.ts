@@ -1,7 +1,7 @@
 import crypto from 'node:crypto';
 import { NextRequest, NextResponse } from 'next/server';
 import { analyzeReportImage, computeImageEmbedding, findDuplicates } from '@/lib/server/ai';
-import { extractBearerToken, verifyToken } from '@/lib/server/auth';
+import { extractBearerToken, verifyTokenActive } from '@/lib/server/auth';
 import { estimateReportBoq } from '@/lib/server/boq';
 import { inspectPhotoForensics } from '@/lib/server/forensics';
 import { cityNameFromParam, normalizeCityParam } from '@/lib/cities';
@@ -9,6 +9,7 @@ import { findNearestWard, haversineMeters } from '@/lib/server/gis';
 import { saveUploadedPhoto, MAX_UPLOAD_BYTES, UploadValidationError } from '@/lib/server/media';
 import { CATEGORY_LABELS } from '@/lib/api';
 import { checkRateLimitDistributed, getClientIp } from '@/lib/server/rateLimit';
+import { isPostgresConfigured } from '@/lib/server/pgStore';
 import { loadState, pushNotification, saveState, stripEmbedding } from '@/lib/server/store';
 
 export const runtime = 'nodejs';
@@ -47,7 +48,33 @@ export async function GET(req: NextRequest) {
   }
 
   list.sort((a, b) => b.urgency_score - a.urgency_score);
-  return NextResponse.json({ reports: list });
+  const total = list.length;
+  const rawLimit = searchParams.get('limit');
+  const rawOffset = Number(searchParams.get('offset') || 0);
+  const offset = Number.isFinite(rawOffset) && rawOffset > 0 ? Math.floor(rawOffset) : 0;
+
+  let paged = list;
+  let limit: number | null = null;
+  if (rawLimit !== null && rawLimit !== '') {
+    const parsedLimit = Number(rawLimit);
+    if (Number.isFinite(parsedLimit) && parsedLimit > 0) {
+      limit = Math.min(200, Math.floor(parsedLimit));
+      paged = list.slice(offset, offset + limit);
+    }
+  } else if (offset > 0) {
+    paged = list.slice(offset);
+  }
+
+  return NextResponse.json({
+    reports: paged,
+    pagination: {
+      total,
+      offset,
+      limit,
+      has_more: limit !== null ? offset + paged.length < total : false,
+      next_offset: limit !== null && offset + paged.length < total ? offset + paged.length : null,
+    },
+  });
 }
 
 export async function POST(req: NextRequest) {
@@ -64,7 +91,7 @@ export async function POST(req: NextRequest) {
   }
 
   const token = extractBearerToken(req);
-  const payload = token ? verifyToken(token) : null;
+  const payload = token ? await verifyTokenActive(token) : null;
   if (!payload) {
     return NextResponse.json({ error: 'Please sign in to submit a civic report' }, { status: 401 });
   }
@@ -224,14 +251,16 @@ export async function POST(req: NextRequest) {
   };
 
   state.reports.unshift(newReport);
-  if (state.reports.length > 120) {
-    // Preserve core seeded reports across cities when pruning overflow entries
+  if (!isPostgresConfigured() && state.reports.length > 120) {
+    // Only cap size when using single-file fallback without Postgres
     const keepRegex = /^rep-(10(0[1-9]|1[0-4])|pnq-\d+|idr-\d+)$/;
     const keepSeed = state.reports.filter((r) => keepRegex.test(r.id));
     const live = state.reports.filter((r) => !keepRegex.test(r.id)).slice(0, 100);
     state.reports = [...live, ...keepSeed];
   }
-  state.events = state.events.slice(0, 400);
+  if (!isPostgresConfigured()) {
+    state.events = state.events.slice(0, 400);
+  }
   user.civic_score += 25;
   state.events.unshift({
     id: `evt-${crypto.randomUUID().slice(0, 8)}`,

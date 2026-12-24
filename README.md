@@ -64,11 +64,11 @@ Across Indian cities, citizens deal with infrastructure failures every day — p
 
 | Metric | Current Repository State |
 |---|---|
-| **Web UI Pages** (10) | `/`, `/contractors`, `/dashboard`, `/embed/ward/[code]`, `/field`, `/login`, `/onboarding`, `/report`, `/reports/[id]`, `/scorecard` |
-| **Serverless API Endpoints** | `41` Next.js App Router handlers (`/api/*`) |
+| **Web UI Pages** (11) | `/`, `/contractors`, `/dashboard`, `/embed/ward/[code]`, `/field`, `/login`, `/onboarding`, `/profile`, `/report`, `/reports/[id]`, `/scorecard` |
+| **Serverless API Endpoints** | `45` Next.js App Router handlers (`/api/*`) |
 | **Active City Tenants** | `3` configured tenants — Bengaluru (BBMP), Pune (PMC), Indore (IMC) |
-| **Automated E2E Coverage** | `22` read-only production checks · `25` total full-write & security checks |
-| **Environment Variables** (`.env.example`) | `JWT_SECRET`, `GEMINI_API_KEY`, `NEXT_PUBLIC_VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`, `VAPID_SUBJECT`, `BLOB_READ_WRITE_TOKEN`, `DATABASE_URL`, `WHATSAPP_VERIFY_TOKEN`, `WHATSAPP_APP_SECRET`, `DISABLE_DEMO_LOGIN`, `UPSTASH_REDIS_REST_URL`, `UPSTASH_REDIS_REST_TOKEN`, `TURNSTILE_SECRET_KEY`, `NEXT_PUBLIC_TURNSTILE_SITE_KEY`, `NEXT_PUBLIC_WHATSAPP_NUMBER`, `IOT_WEBHOOK_SECRET`, `SMS_WEBHOOK_SECRET`, `RAZORPAY_KEY_ID` |
+| **Automated E2E Coverage** | `24` read-only production checks · `27` total full-write & security checks |
+| **Environment Variables** (`.env.example`) | `JWT_SECRET`, `GEMINI_API_KEY`, `NEXT_PUBLIC_VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`, `VAPID_SUBJECT`, `BLOB_READ_WRITE_TOKEN`, `DATABASE_URL`, `WHATSAPP_VERIFY_TOKEN`, `WHATSAPP_APP_SECRET`, `DISABLE_DEMO_LOGIN`, `UPSTASH_REDIS_REST_URL`, `UPSTASH_REDIS_REST_TOKEN`, `TURNSTILE_SECRET_KEY`, `NEXT_PUBLIC_TURNSTILE_SITE_KEY`, `NEXT_PUBLIC_WHATSAPP_NUMBER`, `IOT_WEBHOOK_SECRET`, `SMS_WEBHOOK_SECRET`, `CRON_SECRET`, `RESEND_API_KEY`, `RAZORPAY_KEY_ID` |
 <!-- AUTO-SYNC:END -->
 
 ---
@@ -78,9 +78,9 @@ Across Indian cities, citizens deal with infrastructure failures every day — p
 | Layer | Technologies | Location |
 |---|---|---|
 | **Frontend, Motion & PWA** | Next.js 15 (`App Router`), React 19, TypeScript, Tailwind CSS v4, Lenis Smooth Scroll, GPU Transform Flythrough (`CivicFlythrough`), Leaflet + OpenStreetMap, Service Worker + IndexedDB | [`apps/web`](apps/web) |
-| **Serverless API** | Next.js Node.js API Routes (41 endpoints incl. Meta WhatsApp Cloud API webhook), HMAC-SHA256 JWT + `scrypt` RBAC, Web Push (`web-push` VAPID), SSE live notifications | [`apps/web/src/app/api`](apps/web/src/app/api) |
+| **Serverless API** | Next.js Node.js API Routes (45 endpoints incl. Meta WhatsApp Cloud API webhook), HMAC-SHA256 JWT + `scrypt` RBAC, Web Push (`web-push` VAPID), SSE live notifications | [`apps/web/src/app/api`](apps/web/src/app/api) |
 | **Vision AI, GIS & Ledger** | Gemini 3.5 Flash Lite Vision API, Edge CV fallback, 64-dim visual cosine similarity, Haversine & DBSCAN clustering, contractor warranty SLA ledger | [`apps/web/src/lib/server`](apps/web/src/lib/server) |
-| **Storage & Database** | Live **Neon Serverless PostgreSQL** (`DATABASE_URL` / `POSTGRES_URL`) with normalized relational SQL tables (`civicpulse_users`, `civicpulse_wards`, `civicpulse_reports`, `civicpulse_events`) + **PostgreSQL Binary Media Storage** (`/api/media/[id]`) and **AES-256-GCM** encrypted state checkpoints | [`apps/web/src/lib/server/pgStore.ts`](apps/web/src/lib/server/pgStore.ts), [`db/postgres-postgis.sql`](db/postgres-postgis.sql) |
+- **Storage & Database** | Live **Neon Serverless PostgreSQL** (`DATABASE_URL` / `POSTGRES_URL`) with transactional advisory locks (`pg_advisory_xact_lock`), unlimited indexed SQL rows (`civicpulse_users`, `civicpulse_wards`, `civicpulse_reports`, `civicpulse_events`, `civicpulse_revoked_tokens`, `civicpulse_rate_limits`, `civicpulse_password_resets`, `civicpulse_email_outbox`, `civicpulse_telemetry`) + **PostgreSQL Binary Media Storage** (`/api/media/[id]`) | [`apps/web/src/lib/server/pgStore.ts`](apps/web/src/lib/server/pgStore.ts), [`db/postgres-postgis.sql`](db/postgres-postgis.sql) |
 
 ---
 
@@ -132,8 +132,8 @@ docker compose up --build
 ## Security & Verification
 
 - **Encryption at Rest:** Application state (both Vercel Blob high-entropy versioned snapshots and local `.civicpulse-state.json` files) is encrypted with **AES-256-GCM** using a `JWT_SECRET`-derived key.
-- **RBAC, JWT & IDOR Protection:** `HttpOnly; Secure; SameSite=Lax` session cookies + `HS256` algorithm/expiry validation (header/cookie auth only on standard APIs, query tokens rejected on `/api/auth/me`), staff email/phone PII redaction on `/api/auth/workers` for non-authorities, optional **Upstash Redis** distributed rate limiting (`UPSTASH_REDIS_REST_URL`) + **Cloudflare Turnstile** protection (`TURNSTILE_SECRET_KEY`), and ticket ownership + state-machine checks on verification & dispatch endpoints.
-- **Upload, SSRF & Secret Hygiene:** Server-side JPEG/PNG/WebP/GIF magic-byte inspection with pre-buffer `4.2 MB` size checks, strict HTTPS/path allowlists for before-image verification fetches, and header-based `x-goog-api-key` authentication for Gemini Vision requests (never passed in URL query strings).
+- **RBAC, JWT Revocation, 2FA & Distributed Protection:** `HttpOnly; Secure; SameSite=Lax` session cookies + `HS256` JWT validation with `jti` revocation blocklists (`/api/auth/logout`), optional **RFC 6238 TOTP 2FA** + password change/reset (`/profile`, `/api/profile`, `/api/auth/password-reset`), staff PII redaction, **PostgreSQL/Upstash Redis distributed rate limiting**, and Cloudflare Turnstile verification on `/report` & `/api/reports/analyze`.
+- **Upload Polyglot, SSRF & Automated Cron Hygiene:** Server-side JPEG/PNG/WebP/GIF magic-byte + `<script`/`<?php` polyglot payload inspection, `CRON_SECRET`-protected daily automated SLA sweeps ([`vercel.json`](apps/web/vercel.json)), and header-based `x-goog-api-key` authentication for Gemini Vision requests.
 - **HTTP & CSP Hardening:** Strict `Content-Security-Policy` (`media-src 'self' blob:`, scoped `img-src`, `font-src`), `Strict-Transport-Security`, `Cross-Origin-Opener-Policy: same-origin`, `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`, `Referrer-Policy`, `Permissions-Policy`, `Cache-Control: no-store` on `/api/*`, `poweredByHeader: false`, and formula-safe RFC-4180 CSV export (`sanitizeCsvCell`).
 - **Webhook Security:** Meta WhatsApp Cloud API endpoint (`/api/webhooks/whatsapp`) verifies `X-Hub-Signature-256` HMAC-SHA256 digests and runs in non-mutating `sandbox_preview` mode when app secrets are absent.
 
@@ -147,9 +147,9 @@ docker compose up --build
 
 Run the automated E2E API, multi-city, webhook, security, and PWA verification suite:
 ```bash
-# 22 read-only checks against live production
+# 24 read-only checks against live production
 node scripts/test-e2e.mjs https://civicpulse-virid-six.vercel.app
 
-# Full 25-test write-lifecycle verification against local server
+# Full 27-test write-lifecycle verification against local server
 node scripts/test-e2e.mjs http://localhost:3000 --write-tests
 ```

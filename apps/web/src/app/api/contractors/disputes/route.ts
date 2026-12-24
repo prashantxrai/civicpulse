@@ -1,7 +1,7 @@
 import crypto from 'node:crypto';
 import { NextRequest, NextResponse } from 'next/server';
-import { extractBearerToken, verifyToken } from '@/lib/server/auth';
-import { checkRateLimit, getClientIp } from '@/lib/server/rateLimit';
+import { extractBearerToken, verifyTokenActive } from '@/lib/server/auth';
+import { checkRateLimitDistributed, getClientIp } from '@/lib/server/rateLimit';
 import { loadState, saveState, stripEmbedding } from '@/lib/server/store';
 
 export const runtime = 'nodejs';
@@ -133,7 +133,7 @@ export async function GET(req: NextRequest) {
 }
 
 export async function POST(req: NextRequest) {
-  const rl = checkRateLimit({
+  const rl = await checkRateLimitDistributed({
     key: `contractor-dispute:${getClientIp(req)}`,
     limit: 15,
     windowMs: 60_000,
@@ -143,7 +143,7 @@ export async function POST(req: NextRequest) {
   }
 
   const token = extractBearerToken(req);
-  const payload = token ? verifyToken(token) : null;
+  const payload = token ? await verifyTokenActive(token) : null;
   if (!payload) {
     return NextResponse.json({ error: 'Sign in required to submit or adjudicate a contractor dispute' }, { status: 401 });
   }

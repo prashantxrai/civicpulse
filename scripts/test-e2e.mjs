@@ -68,6 +68,12 @@ await test('GET /api/health returns service status, storage, Gemini & Web Push',
   assert(data.reports_count >= 24, `Expected >=24 multi-city reports, got ${data.reports_count}`);
   assert(data.wards_count >= 16, `Expected >=16 multi-city wards, got ${data.wards_count}`);
   assert(data.web_push_enabled === true, 'Expected web_push_enabled === true');
+  if (data.storage === 'postgresql-postgis') {
+    assert(
+      data.rate_limiter === 'postgresql-distributed' || data.rate_limiter === 'upstash-redis',
+      `Expected distributed rate limiter with Postgres, got ${data.rate_limiter}`
+    );
+  }
 });
 
 await test('GET /api/system/status returns live workbench telemetry & creator metadata', async () => {
@@ -302,6 +308,17 @@ await test('Security: SSRF push endpoint & RBAC/state-regression bypasses blocke
     body: JSON.stringify({ approved: true, feedback: 'Score farming check' }),
   });
   assert(dupVerifyRes.status === 409, `Expected 409 repeat-verify guard, got ${dupVerifyRes.status}`);
+
+  // Image polyglot payload guard must reject PNG magic header + trailing <script> payload
+  const polyglotBuf = Buffer.concat([
+    Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 0x00, 0x00, 0x00, 0x0d]),
+    Buffer.from('IHDR_TEST<script>alert(1)</script>'),
+  ]);
+  const polyFd = new FormData();
+  polyFd.append('image', new Blob([polyglotBuf], { type: 'image/png' }), 'polyglot.png');
+  polyFd.append('title', 'Polyglot test');
+  const polyRes = await netFetch(`${BASE}/api/reports/analyze`, { method: 'POST', body: polyFd });
+  assert(polyRes.status === 400, `Expected 400 blocking polyglot image, got ${polyRes.status}`);
 });
 
 await test('Multi-city tenancy (?city=pune, ?city=indore) & contractor ROI analytics return valid data', async () => {
@@ -474,6 +491,47 @@ await test('GovTech & B2G SaaS: CPGRAMS Sync, City GeoJSON Onboarding, SaaS Bill
   assert(onbPreview.validated_wards?.length >= 2, 'Expected >=2 validated GeoJSON polygons');
   assert(quote.breakdown?.gst_18_pct_inr > 0 && quote.order_id.startsWith('order_cp_'), 'Invalid GST quote');
   assert(conData.contractors?.length >= 5 && conData.work_orders?.length >= 10, 'Invalid contractor portal payload');
+});
+
+await test('Observability, Pagination, SEO (/robots.txt, /sitemap.xml), Telemetry & /profile serve cleanly', async () => {
+  const [telRes, pagRes, robRes, sitRes, profRes] = await Promise.all([
+    netFetch(`${BASE}/api/telemetry`),
+    netFetch(`${BASE}/api/reports?limit=5&offset=0`),
+    netFetch(`${BASE}/robots.txt`),
+    netFetch(`${BASE}/sitemap.xml`),
+    netFetch(`${BASE}/profile`),
+  ]);
+  assert(telRes.ok && pagRes.ok && robRes.ok && sitRes.ok && profRes.ok, 'Telemetry/SEO/Pagination failed');
+  const tel = await telRes.json();
+  const pag = await pagRes.json();
+  assert(tel.ok === true && tel.cron_schedule.includes('0 6 * * *'), 'Missing cron telemetry');
+  assert(pag.reports?.length === 5 && pag.pagination?.has_more === true, 'Pagination contract mismatch');
+});
+
+await test('Security: JTI token revocation immediately invalidates logged-out Bearer tokens', async () => {
+  const loginRes = await netFetch(`${BASE}/api/auth/login`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ email: 'citizen@civicpulse.in', password: 'CivicPulse@2026' }),
+  });
+  assert(loginRes.ok, 'Token revocation test login failed');
+  const tempToken = (await loginRes.json()).token;
+
+  const beforeLogout = await netFetch(`${BASE}/api/auth/me`, {
+    headers: { Authorization: `Bearer ${tempToken}` },
+  });
+  assert(beforeLogout.ok, 'Fresh token rejected before logout');
+
+  const logoutRes = await netFetch(`${BASE}/api/auth/logout`, {
+    method: 'POST',
+    headers: { Authorization: `Bearer ${tempToken}` },
+  });
+  assert(logoutRes.ok && (await logoutRes.json()).revoked === true, 'Logout did not revoke JTI');
+
+  const afterLogout = await netFetch(`${BASE}/api/auth/me`, {
+    headers: { Authorization: `Bearer ${tempToken}` },
+  });
+  assert(afterLogout.status === 401, `Expected 401 for revoked Bearer token, got ${afterLogout.status}`);
 });
 
 if (RUN_WRITE_TESTS) {
@@ -657,6 +715,35 @@ if (RUN_WRITE_TESTS) {
       }),
     });
     assert(adjRes.ok, `Dispute adjudication failed (${adjRes.status})`);
+
+    // Profile PATCH & Password Reset Outbox verification
+    const profRes = await netFetch(`${BASE}/api/profile`, {
+      method: 'PATCH',
+      headers: {
+        Authorization: `Bearer ${escalatedToken}`,
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({ action: 'verify_email' }),
+    });
+    assert(profRes.ok && (await profRes.json()).user?.email_verified === true, 'Profile email verify failed');
+
+    const pwReqRes = await netFetch(`${BASE}/api/auth/password-reset`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ action: 'request', email: 'citizen@civicpulse.in' }),
+    });
+    assert(pwReqRes.ok && (await pwReqRes.json()).ok === true, 'Password reset outbox failed');
+
+    const forgedConfirm = await netFetch(`${BASE}/api/auth/password-reset`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        action: 'confirm',
+        token: 'forged-invalid-token-123456',
+        new_password: 'NewPassword@2026',
+      }),
+    });
+    assert(forgedConfirm.status === 400, `Expected 400 rejecting forged reset token, got ${forgedConfirm.status}`);
   });
 }
 

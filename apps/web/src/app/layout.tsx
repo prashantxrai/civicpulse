@@ -7,11 +7,25 @@ import { ScrollProgressPill } from '@/components/ScrollProgressPill';
 import { SiteFooter } from '@/components/SiteFooter';
 import { SmoothScroll } from '@/components/SmoothScroll';
 import { AuthProvider } from '@/lib/auth';
+import { I18nProvider } from '@/lib/i18n';
 
 export const metadata: Metadata = {
+  metadataBase: new URL(
+    process.env.NEXT_PUBLIC_SITE_URL?.trim() || 'https://civicpulse-virid-six.vercel.app'
+  ),
   title: 'CivicPulse — Municipal AI & Spatial GIS Command Platform by Prashant Rai, CSE Engineer',
   description:
     'Production municipal civic intelligence platform engineered by Prashant Rai, CSE Engineer — backed by Neon PostgreSQL, Vision AI triage, GeoJSON ward polygons, contractor escrow locks, and citizen-verified repairs.',
+  openGraph: {
+    title: 'CivicPulse — Municipal AI & Spatial GIS Command Platform',
+    description:
+      'Every street seen. Every fix verified. Neon PostgreSQL, Vision AI triage, DBSCAN spatial GIS, contractor escrow & citizen verification.',
+    images: [{ url: '/api/og', width: 1200, height: 630 }],
+  },
+  twitter: {
+    card: 'summary_large_image',
+    images: ['/api/og'],
+  },
   authors: [{ name: 'Prashant Rai, CSE Engineer' }],
   creator: 'Prashant Rai, CSE Engineer',
   manifest: '/manifest.webmanifest',
@@ -56,12 +70,14 @@ export default function RootLayout({
         <ScrollProgressPill />
         <SmoothScroll />
         <PwaManager />
-        <AuthProvider>
-          <CommandPalette />
-          <Navbar />
-          <main>{children}</main>
-          <SiteFooter />
-        </AuthProvider>
+        <I18nProvider>
+          <AuthProvider>
+            <CommandPalette />
+            <Navbar />
+            <main>{children}</main>
+            <SiteFooter />
+          </AuthProvider>
+        </I18nProvider>
       </body>
     </html>
   );
