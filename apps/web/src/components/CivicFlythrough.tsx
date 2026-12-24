@@ -409,18 +409,20 @@ export function CivicFlythrough({
             )}
 
             {/* Bottom Centered Porcelain Floating Pill Dock */}
-            <div className="vg-pill absolute inset-x-4 bottom-3 z-20 mx-auto flex w-fit max-w-full flex-wrap items-center justify-center gap-3 px-4 py-1.5 text-[11px] font-medium text-slate-800">
-              <span className="inline-flex items-center gap-1.5">
+            <div className="vg-pill absolute inset-x-3 bottom-3 z-20 mx-auto flex w-fit max-w-[calc(100%-24px)] flex-wrap items-center justify-center gap-x-2.5 gap-y-1 px-3 py-1.5 text-[11px] font-medium text-slate-800 sm:inset-x-4 sm:gap-3 sm:px-4">
+              <span className="inline-flex items-center gap-1.5 whitespace-nowrap">
                 <span className="h-2 w-2 rounded-full bg-[#0b2b26]" />
-                <strong>{resolutionRate}%</strong> Verified Closure
+                <strong>{resolutionRate}%</strong> Verified
+                <span className="hidden sm:inline">Closure</span>
               </span>
               <span className="h-3 w-px bg-slate-900/15" />
-              <span className="inline-flex items-center gap-1.5">
+              <span className="inline-flex items-center gap-1.5 whitespace-nowrap">
                 <span className="h-2 w-2 rounded-full bg-[#ff4f00]" />
-                <strong>{openCount}</strong> Active Issues
+                <strong>{openCount}</strong> Active
+                <span className="hidden sm:inline">Issues</span>
               </span>
               <span className="hidden h-3 w-px bg-slate-900/15 sm:inline-block" />
-              <span className="hidden items-center gap-1.5 sm:inline-flex">
+              <span className="hidden items-center gap-1.5 whitespace-nowrap sm:inline-flex">
                 <span className="h-2 w-2 rounded-full bg-[#06b6d4]" />
                 DBSCAN Geo-Fenced
               </span>

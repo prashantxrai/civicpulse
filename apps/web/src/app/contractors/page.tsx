@@ -288,11 +288,11 @@ export default function ContractorPortalPage() {
 
       {/* Work Orders & Warranty Clocks */}
       <section className="vg-panel overflow-hidden">
-        <div className="flex items-center justify-between border-b border-slate-900/10 px-4 py-4 sm:px-6">
+        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-900/10 px-4 py-4 sm:px-6">
           <h2 className="text-base font-bold text-slate-900">
             Work orders &amp; 180-day warranty countdowns
           </h2>
-          <span className="font-mono text-xs text-slate-500">{workOrders.length} work orders</span>
+          <span className="shrink-0 font-mono text-xs text-slate-500">{workOrders.length} work orders</span>
         </div>
 
         {/* Mobile Stacked Cards (Zero horizontal table scrolling on 390px) */}
