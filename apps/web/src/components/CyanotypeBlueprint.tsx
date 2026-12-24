@@ -277,17 +277,18 @@ export function SubsurfaceBlueprintHero({
 
         {/* CAD Dimension Callout Leader Lines */}
         <g stroke="rgba(224,242,254,0.75)" strokeWidth="1" fill="none">
-          <path d="M510 112 L595 88 L630 88" />
-          <path d="M540 162 L605 142 L630 142" />
-          <path d="M415 292 L585 202 L630 202" />
+          <path d="M510 112 L582 88 L610 88" />
+          <path d="M540 162 L588 142 L610 142" />
+          <path d="M415 292 L572 202 L610 202" />
           <path d="M224 282 L145 256 L115 256" />
         </g>
-        <g fill="#e8f3ff" fontSize="11" fontFamily="monospace">
-          <text x="636" y="92">ASPHALT COURSE · 75MM</text>
-          <text x="636" y="146">HYDRAULIC GRADE · 1.8%</text>
-          <text x="636" y="206" fill="#7dd3fc">CULVERT DN900 · 3.4 m³/s</text>
+        <g fill="#e8f3ff" fontSize="10.5" fontFamily="monospace">
+          <text x="616" y="92">ASPHALT COURSE · 75MM</text>
+          <text x="616" y="146">HYDRAULIC GRADE · 1.8%</text>
+          <text x="616" y="206" fill="#7dd3fc">CULVERT DN900 · 3.4 m³/s</text>
           <text x="36" y="252" fill="#7dd3fc">NODE #MH-401</text>
           <text x="415" y="348" fill="#fdba74" fontWeight="bold">#MH-402 (-4.85m)</text>
+          <text x="562" y="274" fill="#7dd3fc">#MH-403</text>
         </g>
 
         {/* Embossed Architectural Seal (Bottom Right) */}
@@ -464,8 +465,8 @@ export function WardGeoJsonCadPreview({
   const lngSpan = Math.max(0.01, maxLng - minLng);
 
   const project = (lat: number, lng: number): [number, number] => {
-    const x = 60 + ((lng - minLng) / lngSpan) * 440;
-    const y = 210 - ((lat - minLat) / latSpan) * 160;
+    const x = 68 + ((lng - minLng) / lngSpan) * 424;
+    const y = 186 - ((lat - minLat) / latSpan) * 140;
     return [x, y];
   };
 
@@ -534,7 +535,7 @@ export function WardGeoJsonCadPreview({
         })}
 
         <text x="530" y="212" textAnchor="end" fill="#e8f3ff" fontSize="9" fontFamily="monospace">
-          {wards.length > 0 ? 'VALIDATED POLYGONS' : 'SAMPLE PREVIEW'} · {municipalBody.slice(0, 26)}
+          {wards.length > 0 ? 'VALIDATED POLYGONS' : 'SAMPLE PREVIEW'} · {(municipalBody.match(/\(([^)]+)\)/)?.[1] || municipalBody).slice(0, 18)}
         </text>
       </svg>
     </div>
