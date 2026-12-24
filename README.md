@@ -77,7 +77,7 @@ Across Indian cities, citizens deal with infrastructure failures every day — p
 
 | Layer | Technologies | Location |
 |---|---|---|
-| **Frontend, Motion & PWA** | Next.js 15 (`App Router`), React 19, TypeScript, Tailwind CSS v4, Lenis Smooth Scroll, Spatial Digital Twin + Tactical AR Hero (`CivicFlythrough`), Leaflet + OpenStreetMap, Service Worker + IndexedDB | [`apps/web`](apps/web) |
+| **Frontend, Motion & PWA** | Next.js 15 (`App Router`), React 19, TypeScript, Tailwind CSS v4, Lenis Smooth Scroll, Spatial Digital Twin + Tactical AR Hero (`CivicFlythrough`), Leaflet + OpenStreetMap, Service Worker + IndexedDB, Vercel Web Analytics (`@vercel/analytics`) | [`apps/web`](apps/web) |
 | **Serverless API** | Next.js Node.js API Routes (45 endpoints incl. Meta WhatsApp Cloud API webhook), HMAC-SHA256 JWT + `scrypt` RBAC, Web Push (`web-push` VAPID), SSE live notifications | [`apps/web/src/app/api`](apps/web/src/app/api) |
 | **Vision AI, GIS & Ledger** | Gemini 3.5 Flash Lite Vision API, Edge CV fallback, 64-dim visual cosine similarity, Haversine & DBSCAN clustering, contractor warranty SLA ledger | [`apps/web/src/lib/server`](apps/web/src/lib/server) |
 - **Storage & Database** | Live **Neon Serverless PostgreSQL** (`DATABASE_URL` / `POSTGRES_URL`) with transactional advisory locks (`pg_advisory_xact_lock`), unlimited indexed SQL rows (`civicpulse_users`, `civicpulse_wards`, `civicpulse_reports`, `civicpulse_events`, `civicpulse_revoked_tokens`, `civicpulse_rate_limits`, `civicpulse_password_resets`, `civicpulse_email_outbox`, `civicpulse_telemetry`) + **PostgreSQL Binary Media Storage** (`/api/media/[id]`) | [`apps/web/src/lib/server/pgStore.ts`](apps/web/src/lib/server/pgStore.ts), [`db/postgres-postgis.sql`](db/postgres-postgis.sql) |

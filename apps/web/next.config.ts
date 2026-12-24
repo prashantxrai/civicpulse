@@ -2,13 +2,13 @@ import type { NextConfig } from 'next';
 
 const cspPolicy = [
   "default-src 'self'",
-  "script-src 'self' 'unsafe-inline' https://challenges.cloudflare.com",
+  "script-src 'self' 'unsafe-inline' https://challenges.cloudflare.com https://va.vercel-scripts.com",
   "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
   "font-src 'self' https://fonts.gstatic.com data:",
   "img-src 'self' data: blob: https://tile.openstreetmap.org https://*.tile.openstreetmap.org https://*.public.blob.vercel-storage.com",
   "media-src 'self' blob:",
   "frame-src 'self' https://challenges.cloudflare.com",
-  "connect-src 'self' https://tile.openstreetmap.org https://*.tile.openstreetmap.org https://*.public.blob.vercel-storage.com https://challenges.cloudflare.com",
+  "connect-src 'self' https://tile.openstreetmap.org https://*.tile.openstreetmap.org https://*.public.blob.vercel-storage.com https://challenges.cloudflare.com https://vitals.vercel-insights.com https://va.vercel-scripts.com",
   "worker-src 'self'",
   "manifest-src 'self'",
   "frame-ancestors 'none'",
